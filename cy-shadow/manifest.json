@@ -1,0 +1,5189 @@
+{
+  "schema": "cy-shadow.interface.v3-full-surface",
+  "snapshot": {
+    "label": "pint T0 snapshot 74b708661577623c0c288933d8ed6271f32a4b8b (2024-12-27)",
+    "frozen_repo_path": "/tmp/cy_shadow_frozen/pint",
+    "git_history_present": false,
+    "definitions_fingerprint_fnv1a64": "56fb50bd428bd807"
+  },
+  "target_repo": "pint",
+  "inputs": [
+    {
+      "name": "op",
+      "ty": "i64",
+      "role": "operation",
+      "description": "0..8 core conversion/arithmetic/parse, 9 Decimal affine, 10 format-parse roundtrip, 11 Unit string symmetry, 12 parse_expression type, 13 NaN conversion, 14 log-unit convert/add/sub, 15 context args, 16 interp bounds, 17 offset std/var, 18 repr eval, 19 from_tuple validation, 20 to_compact, 21 Decimal multiplicative precision"
+    },
+    {
+      "name": "v1/v2/v3/v4",
+      "ty": "f64",
+      "role": "magnitudes",
+      "description": "boundary/random magnitudes and auxiliary test values"
+    },
+    {
+      "name": "expr_a/expr_b",
+      "ty": "[u64; 4]",
+      "role": "unit_expression",
+      "description": "two (unit_id, exponent) factors; id 0 is dimensionless"
+    },
+    {
+      "name": "k/syn/flags/mag_kind",
+      "ty": "i64",
+      "role": "mode_selectors",
+      "description": "operation-specific selector, syntax, side/flag and magnitude kind (0 float, 1 Decimal, 2 Decimal registry)"
+    }
+  ],
+  "state_fields": [
+    {
+      "name": "unit_cache",
+      "ty": "map[str, Unit]",
+      "role": "registry_state",
+      "description": "pint UnitRegistry parse/unit cache"
+    },
+    {
+      "name": "dimension_exponents",
+      "ty": "[i64; 7]",
+      "role": "canonical_state",
+      "description": "exact L,M,T,I,Theta,N,J exponent vector"
+    },
+    {
+      "name": "scale_rational",
+      "ty": "Rational",
+      "role": "canonical_state",
+      "description": "exact rational scale relative to SI base units"
+    },
+    {
+      "name": "affine_offset",
+      "ty": "Option<Rational>",
+      "role": "canonical_state",
+      "description": "to_reference(v)=v*scale+offset; from_reference(v)=(v-offset)/scale"
+    },
+    {
+      "name": "log_converter",
+      "ty": "{logbase,logfactor}",
+      "role": "canonical_state",
+      "description": "Q_log=logfactor*ln(Q_lin/scale)/ln(logbase); Q_lin=scale*exp(ln(logbase)*Q_log/logfactor)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "status",
+      "ty": "ok|err",
+      "role": "result",
+      "description": "whether the operation completed or raised"
+    },
+    {
+      "name": "magnitude",
+      "ty": "f64",
+      "role": "result",
+      "description": "legacy magnitude or oracle expected value"
+    },
+    {
+      "name": "dims",
+      "ty": "[i64; 7]",
+      "role": "result",
+      "description": "L,M,T,I,Theta,N,J exponents after the operation"
+    }
+  ],
+  "domain_bounds": {
+    "dimension_basis": [
+      "[length]",
+      "[mass]",
+      "[time]",
+      "[current]",
+      "[temperature]",
+      "[substance]",
+      "[luminosity]"
+    ],
+    "unit_count": 50,
+    "max_factors_per_expression": 2,
+    "exponent_min": -3,
+    "exponent_max": 3,
+    "value_min": -1000000000000.0,
+    "value_max": 1000000000000.0,
+    "boundary_values": [
+      0.0,
+      1.0,
+      -1.0,
+      2.0,
+      -2.0,
+      10.0,
+      -10.0,
+      1000000.0,
+      -1000000.0,
+      1000000000000.0,
+      -1000000000000.0
+    ],
+    "min_inputs": 150000
+  },
+  "functions": [
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "to",
+      "signature": "def to( self, other: QuantityOrUnitLike | None = None, *contexts, **ctx_kwargs ) -> Self",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "to_base_units",
+      "signature": "def to_base_units(self) -> PlainQuantity[MagnitudeT]",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "to_root_units",
+      "signature": "def to_root_units(self) -> PlainQuantity[MagnitudeT]",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__eq__",
+      "signature": "def __eq__(self, other)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__mul__",
+      "signature": "def __mul__(self, other)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__truediv__",
+      "signature": "def __truediv__(self, other)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__pow__",
+      "signature": "def __pow__(self, other) -> PlainQuantity[MagnitudeT]",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__add__",
+      "signature": "def __add__(self, other)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__sub__",
+      "signature": "def __sub__(self, other)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__format__",
+      "signature": "def __format__(self, spec: str) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "__repr__",
+      "signature": "def __repr__(self) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "name": "from_tuple",
+      "signature": "def from_tuple(cls, tup)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "name": "__eq__",
+      "signature": "def __eq__(self, other) -> bool",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "name": "__mul__",
+      "signature": "def __mul__(self, other)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "name": "__truediv__",
+      "signature": "def __truediv__(self, other)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "name": "__pow__",
+      "signature": "def __pow__(self, other) -> PlainUnit",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "name": "__format__",
+      "signature": "def __format__(self, spec: str) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "name": "__repr__",
+      "signature": "def __repr__(self) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "name": "convert",
+      "signature": "def convert( self, value: T, src: QuantityOrUnitLike, dst: QuantityOrUnitLike, inplace: bool = False, ) -> T",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "name": "parse_units",
+      "signature": "def parse_units( self, input_string: str, as_delta: bool | None = None, case_sensitive: bool | None = None, ) -> UnitT",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "name": "parse_expression",
+      "signature": "def parse_expression( self: Self, input_string: str, case_sensitive: bool | None = None, **values: QuantityArgument, ) -> QuantityT",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "name": "to_reference",
+      "signature": "def to_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "name": "from_reference",
+      "signature": "def from_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/registry.py",
+      "name": "_convert",
+      "signature": "def _convert( self, value: T, src: UnitsContainer, dst: UnitsContainer, inplace: bool = False ) -> T",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "name": "format_magnitude",
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "name": "format_unit",
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "name": "format_quantity",
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "name": "format_quantity",
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], spec: str = \"\", **babel_kwds: Unpack[BabelKwds], ) -> str",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "name": "context",
+      "signature": "def context( self: GenericContextRegistry[QuantityT, UnitT], *names: str, **kwargs: Any ) -> Generator[GenericContextRegistry[QuantityT, UnitT], None, None]",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "name": "_convert",
+      "signature": "def _convert( self, value: Magnitude, src: UnitsContainer, dst: UnitsContainer, inplace: bool = False, ) -> Magnitude",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "name": "_interp",
+      "signature": "def _interp(x, xp, fp, left=None, right=None, period=None)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "name": "implement_func",
+      "signature": "def implement_func(func_type, func_str, input_units=None, output_unit=None)",
+      "extractor": "line-start def signature scan; frozen snapshot only"
+    }
+  ],
+  "api_surface": [
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "NotNumeric",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self, value: Any)"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "DefaultsDefinition",
+      "name": "items",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def items(self)"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "PrefixDefinition",
+      "name": "symbol",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def symbol(self) -> str"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "PrefixDefinition",
+      "name": "has_symbol",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def has_symbol(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "PrefixDefinition",
+      "name": "converter",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "cached_property"
+      ],
+      "signature": "def converter(self) -> ScaleConverter"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "PrefixDefinition",
+      "name": "__post_init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __post_init__(self)"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "UnitDefinition",
+      "name": "__post_init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __post_init__(self)"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "UnitDefinition",
+      "name": "is_base",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_base(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "UnitDefinition",
+      "name": "is_multiplicative",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_multiplicative(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "UnitDefinition",
+      "name": "is_logarithmic",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_logarithmic(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "UnitDefinition",
+      "name": "symbol",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def symbol(self) -> str"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "UnitDefinition",
+      "name": "has_symbol",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def has_symbol(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "DimensionDefinition",
+      "name": "is_base",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_base(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "DimensionDefinition",
+      "name": "__post_init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __post_init__(self) -> None"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "DerivedDimensionDefinition",
+      "name": "is_base",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_base(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "DerivedDimensionDefinition",
+      "name": "__post_init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __post_init__(self)"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "AliasDefinition",
+      "name": "__post_init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __post_init__(self)"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "ScaleConverter",
+      "name": "to_reference",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude"
+    },
+    {
+      "file": "pint/facets/plain/definitions.py",
+      "class": "ScaleConverter",
+      "name": "from_reference",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def from_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude"
+    },
+    {
+      "file": "pint/facets/plain/qto.py",
+      "class": null,
+      "name": "ito_reduced_units",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ito_reduced_units(quantity: PlainQuantity) -> None"
+    },
+    {
+      "file": "pint/facets/plain/qto.py",
+      "class": null,
+      "name": "to_reduced_units",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_reduced_units( quantity: PlainQuantity, ) -> PlainQuantity"
+    },
+    {
+      "file": "pint/facets/plain/qto.py",
+      "class": null,
+      "name": "to_compact",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_compact( quantity: PlainQuantity, unit: UnitsContainer | None = None ) -> PlainQuantity"
+    },
+    {
+      "file": "pint/facets/plain/qto.py",
+      "class": null,
+      "name": "to_preferred",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_preferred( quantity: PlainQuantity, preferred_units: list[UnitLike] | None = None ) -> PlainQuantity"
+    },
+    {
+      "file": "pint/facets/plain/qto.py",
+      "class": null,
+      "name": "ito_preferred",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ito_preferred( quantity: PlainQuantity, preferred_units: list[UnitLike] | None = None ) -> PlainQuantity"
+    },
+    {
+      "file": "pint/facets/plain/qto.py",
+      "class": null,
+      "name": "find_simple",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def find_simple()"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": null,
+      "name": "ireduce_dimensions",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ireduce_dimensions(f)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": null,
+      "name": "wrapped",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def wrapped(self, *args, **kwargs)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": null,
+      "name": "check_implemented",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def check_implemented(f)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": null,
+      "name": "wrapped",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def wrapped(self, *args, **kwargs)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": null,
+      "name": "method_wraps",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def method_wraps(numpy_func)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": null,
+      "name": "wrapper",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def wrapper(func)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "ndim",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def ndim(self) -> int"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "force_ndarray",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def force_ndarray(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "force_ndarray_like",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def force_ndarray_like(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__reduce__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __reduce__(self) -> tuple[type, Magnitude, UnitsContainer]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__new__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "overload"
+      ],
+      "signature": "def __new__( cls, value: MagnitudeT, units: UnitLike | None = None ) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__new__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "overload"
+      ],
+      "signature": "def __new__(cls, value: str, units: UnitLike | None = None) -> PlainQuantity[Any]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__new__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "overload"
+      ],
+      "signature": "def __new__(  # type: ignore[misc] cls, value: Sequence[ScalarT], units: UnitLike | None = None ) -> PlainQuantity[Any]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__new__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "overload"
+      ],
+      "signature": "def __new__( cls, value: PlainQuantity[Any], units: UnitLike | None = None ) -> PlainQuantity[Any]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__new__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __new__(cls, value, units=None)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__iter__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __iter__(self: PlainQuantity[MagnitudeT]) -> Iterator[Any]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "it_outer",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def it_outer()"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__copy__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __copy__(self) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__deepcopy__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __deepcopy__(self, memo) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "format_babel",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_babel(self, spec: str = \"\", **kwspec: Any) -> str"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__format__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __format__(self, spec: str) -> str"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__str__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __str__(self) -> str"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__bytes__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __bytes__(self) -> bytes"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__repr__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __repr__(self) -> str"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__hash__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __hash__(self) -> int"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def magnitude(self) -> MagnitudeT"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "m",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def m(self) -> MagnitudeT"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "m_as",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def m_as(self, units) -> MagnitudeT"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def units(self) -> Unit"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "u",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def u(self) -> Unit"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "unitless",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def unitless(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "unit_items",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def unit_items(self) -> Iterable[tuple[str, Scalar]]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "dimensionless",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def dimensionless(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "dimensionality",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def dimensionality(self) -> UnitsContainerT"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "check",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def check(self, dimension: UnitLike) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "from_list",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def from_list( cls, quant_list: list[PlainQuantity[MagnitudeT]], units=None ) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "from_sequence",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def from_sequence( cls, seq: Sequence[PlainQuantity[MagnitudeT]], units=None ) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "from_tuple",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def from_tuple(cls, tup)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "to_tuple",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_tuple(self) -> tuple[MagnitudeT, tuple[tuple[str, ...]]]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "compatible_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def compatible_units(self, *contexts)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "is_compatible_with",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def is_compatible_with( self, other: Any, *contexts: str | Context, **ctx_kwargs: Any ) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "ito",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ito( self, other: QuantityOrUnitLike | None = None, *contexts, **ctx_kwargs ) -> None"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "to",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to( self, other: QuantityOrUnitLike | None = None, *contexts, **ctx_kwargs ) -> Self"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "ito_root_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ito_root_units(self) -> None"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "to_root_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_root_units(self) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "ito_base_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ito_base_units(self) -> None"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "to_base_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_base_units(self) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__int__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __int__(self) -> int"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__float__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __float__(self) -> float"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__complex__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __complex__(self) -> complex"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__iadd__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "overload"
+      ],
+      "signature": "def __iadd__(self, other: datetime.datetime) -> datetime.timedelta:  # type: ignore[misc]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__iadd__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "overload"
+      ],
+      "signature": "def __iadd__(self, other) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__iadd__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __iadd__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__add__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __add__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__isub__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __isub__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__sub__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __sub__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__rsub__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __rsub__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__imul__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __imul__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__mul__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __mul__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__matmul__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __matmul__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__itruediv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __itruediv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__truediv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __truediv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__rtruediv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __rtruediv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__ifloordiv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __ifloordiv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__floordiv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __floordiv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__rfloordiv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __rfloordiv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__imod__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __imod__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__mod__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __mod__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__rmod__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __rmod__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__divmod__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __divmod__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__rdivmod__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __rdivmod__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__ipow__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __ipow__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__pow__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __pow__(self, other) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__rpow__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __rpow__(self, other) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__abs__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __abs__(self) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__round__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __round__(self, ndigits: int | None = None) -> PlainQuantity[int]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__pos__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __pos__(self) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__neg__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __neg__(self) -> PlainQuantity[MagnitudeT]"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__eq__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __eq__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "bool_result",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def bool_result(value)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__ne__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def __ne__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "compare",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "check_implemented"
+      ],
+      "signature": "def compare(self, other, op)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "__bool__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __bool__(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "tolist",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def tolist(self)"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "to_timedelta",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_timedelta(self: PlainQuantity[MagnitudeT]) -> datetime.timedelta"
+    },
+    {
+      "file": "pint/facets/plain/quantity.py",
+      "class": "PlainQuantity",
+      "name": "UnitsContainer",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def UnitsContainer(self) -> Callable[..., UnitsContainerT]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": null,
+      "name": "pattern_to_regex",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "functools.lru_cache"
+      ],
+      "signature": "def pattern_to_regex(pattern: str | re.Pattern[str]) -> re.Pattern[str]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "RegistryCache",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self) -> None"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "RegistryCache",
+      "name": "__eq__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __eq__(self, other: Any)"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "RegistryMeta",
+      "name": "__call__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __call__(self, *args: Any, **kwargs: Any)"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__( self, filename=\"\", force_ndarray: bool = False, force_ndarray_like: bool = False, on_redefinition: str = \"warn\", auto_reduce_dimensions: bool = False, autoconvert_to_preferred: bool = False, preprocessors: list[PreprocessorType] | None = None, fmt_locale: str | None = None, non_int_type: NON_INT_TYPE = float, case_sensitive: bool = True, cache_folder: str | pathlib.Path | None = None, separate_format_defaults: bool | None = None, mpl_formatter: str = \"{:P}\", )"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "__deepcopy__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __deepcopy__(self: Self, memo) -> type[Self]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "__getattr__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __getattr__(self, item: str) -> UnitT"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "__getitem__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __getitem__(self, item: str) -> UnitT"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "__contains__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __contains__(self, item: str) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "__dir__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __dir__(self) -> list[str]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "__iter__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __iter__(self) -> Iterator[str]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "fmt_locale",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def fmt_locale(self) -> Locale | None"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "fmt_locale",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def fmt_locale(self, loc: str | None)"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "set_fmt_locale",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def set_fmt_locale(self, loc: str | None) -> None"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "default_format",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def default_format(self) -> str"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "default_format",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def default_format(self, value: str) -> None"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "cache_folder",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def cache_folder(self) -> pathlib.Path | None"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "non_int_type",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def non_int_type(self)"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "define",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def define(self, definition: str | type) -> None"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "load_definitions",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def load_definitions( self, file: Iterable[str] | str | pathlib.Path, is_resource: bool = False )"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "get_name",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_name(self, name_or_alias: str, case_sensitive: bool | None = None) -> str"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "get_symbol",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_symbol(self, name_or_alias: str, case_sensitive: bool | None = None) -> str"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "get_dimensionality",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_dimensionality(self, input_units: UnitLike) -> UnitsContainer"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "get_root_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_root_units( self, input_units: UnitLike, check_nonmult: bool = True ) -> tuple[Scalar, UnitT]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "get_base_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_base_units( self, input_units: UnitsContainer | str, check_nonmult: bool = True, system=None, ) -> tuple[Scalar, UnitT]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "get_compatible_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_compatible_units(self, input_units: QuantityOrUnitLike) -> frozenset[UnitT]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "is_compatible_with",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def is_compatible_with( self, obj1: Any, obj2: Any, *contexts: str | Context, **ctx_kwargs ) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "convert",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def convert( self, value: T, src: QuantityOrUnitLike, dst: QuantityOrUnitLike, inplace: bool = False, ) -> T"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "parse_unit_name",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def parse_unit_name( self, unit_name: str, case_sensitive: bool | None = None ) -> tuple[tuple[str, str, str], ...]"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "parse_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def parse_units( self, input_string: str, as_delta: bool | None = None, case_sensitive: bool | None = None, ) -> UnitT"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "parse_units_as_container",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def parse_units_as_container( self, input_string: str, as_delta: bool | None = None, case_sensitive: bool | None = None, ) -> UnitsContainer"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "parse_pattern",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def parse_pattern( self, input_string: str, pattern: str, case_sensitive: bool | None = None, many: bool = False, ) -> list[str] | str | None"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "parse_expression",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def parse_expression( self: Self, input_string: str, case_sensitive: bool | None = None, **values: QuantityArgument, ) -> QuantityT"
+    },
+    {
+      "file": "pint/facets/plain/registry.py",
+      "class": "GenericPlainRegistry",
+      "name": "UnitsContainer",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def UnitsContainer(self, *args: Any, **kwargs: Any) -> UnitsContainer"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__reduce__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __reduce__(self)"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self, units: UnitLike) -> None"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__copy__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __copy__(self) -> PlainUnit"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__deepcopy__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __deepcopy__(self, memo) -> PlainUnit"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "format_babel",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_babel(self, spec: str = \"\", **kwspec: Any) -> str"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__format__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __format__(self, spec: str) -> str"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__str__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __str__(self) -> str"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__bytes__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __bytes__(self) -> bytes"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__repr__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __repr__(self) -> str"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "dimensionless",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def dimensionless(self) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "dimensionality",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def dimensionality(self) -> UnitsContainer"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "compatible_units",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def compatible_units(self, *contexts)"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "is_compatible_with",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def is_compatible_with( self, other: Any, *contexts: str | Context, **ctx_kwargs: Any ) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__mul__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __mul__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__truediv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __truediv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__rtruediv__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __rtruediv__(self, other)"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__pow__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __pow__(self, other) -> PlainUnit"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__hash__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __hash__(self) -> int"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__eq__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __eq__(self, other) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__ne__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __ne__(self, other) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "compare",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def compare(self, other, op) -> bool"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__int__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __int__(self) -> int"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__float__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __float__(self) -> float"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "__complex__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __complex__(self) -> complex"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "systems",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def systems(self)"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "from_",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def from_(self, value, strict=True, name=\"value\")"
+    },
+    {
+      "file": "pint/facets/plain/unit.py",
+      "class": "PlainUnit",
+      "name": "m_from",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def m_from(self, value, strict=True, name=\"value\")"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "OffsetConverter",
+      "name": "is_multiplicative",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_multiplicative(self)"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "OffsetConverter",
+      "name": "to_reference",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "OffsetConverter",
+      "name": "from_reference",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def from_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "OffsetConverter",
+      "name": "preprocess_kwargs",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def preprocess_kwargs(cls, **kwargs)"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "LogarithmicConverter",
+      "name": "is_multiplicative",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_multiplicative(self)"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "LogarithmicConverter",
+      "name": "is_logarithmic",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def is_logarithmic(self)"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "LogarithmicConverter",
+      "name": "from_reference",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def from_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/definitions.py",
+      "class": "LogarithmicConverter",
+      "name": "to_reference",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_reference(self, value: Magnitude, inplace: bool = False) -> Magnitude"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/registry.py",
+      "class": "GenericNonMultiplicativeRegistry",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__( self, default_as_delta: bool = True, autoconvert_offset_to_baseunit: bool = False, **kwargs: Any, ) -> None"
+    },
+    {
+      "file": "pint/facets/nonmultiplicative/registry.py",
+      "class": "GenericNonMultiplicativeRegistry",
+      "name": "parse_units_as_container",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def parse_units_as_container( self, input_string: str, as_delta: bool | None = None, case_sensitive: bool | None = None, ) -> UnitsContainer"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "partition",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def partition( predicate: Callable[[T], bool], iterable: Iterable[T] ) -> tuple[filterfalse[T], filter[T]]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "localize_per",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def localize_per( length: Literal[\"short\", \"long\", \"narrow\"] = \"long\", locale: Locale | str | None = locale.LC_NUMERIC, default: str | None = None, ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "localize_unit_name",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "functools.lru_cache"
+      ],
+      "signature": "def localize_unit_name( measurement_unit: str, use_plural: bool, length: Literal[\"short\", \"long\", \"narrow\"] = \"long\", locale: Locale | str | None = locale.LC_NUMERIC, default: str | None = None, ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "extract2",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def extract2(element: tuple[str, T, str]) -> tuple[str, T]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "to_name_exponent_name",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_name_exponent_name(element: tuple[str, T]) -> tuple[str, T, str]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "to_symbol_exponent_name",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def to_symbol_exponent_name( el: tuple[str, T], registry: UnitRegistry ) -> tuple[str, T, str]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "localize_display_exponent_name",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def localize_display_exponent_name( element: tuple[str, T, str], use_plural: bool, length: Literal[\"short\", \"long\", \"narrow\"] = \"long\", locale: Locale | str | None = locale.LC_NUMERIC, default: str | None = None, ) -> tuple[str, T, str]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "sort_by_unit_name",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def sort_by_unit_name( items: Iterable[tuple[str, Number, str]], _registry: UnitRegistry | None ) -> Iterable[tuple[str, Number, str]]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "sort_by_display_name",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def sort_by_display_name( items: Iterable[tuple[str, Number, str]], _registry: UnitRegistry | None ) -> Iterable[tuple[str, Number, str]]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "sort_by_dimensionality",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def sort_by_dimensionality( items: Iterable[tuple[str, Number, str]], registry: UnitRegistry | None ) -> Iterable[tuple[str, Number, str]]"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "sort_key",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def sort_key(item: tuple[str, Number, str])"
+    },
+    {
+      "file": "pint/delegates/formatter/_compound_unit_helpers.py",
+      "class": null,
+      "name": "prepare_compount_unit",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def prepare_compount_unit( unit: PlainUnit | UnitsContainer | Iterable[tuple[str, T]], spec: str = \"\", sort_func: SortFunc | None = None, use_plural: bool = True, length: Literal[\"short\", \"long\", \"narrow\"] | None = None, locale: Locale | str | None = None, as_ratio: bool = True, registry: UnitRegistry | None = None, ) -> tuple[Iterable[tuple[str, T]], Iterable[tuple[str, T]]]"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "format_number",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_number(value: Any, spec: str = \"\") -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "builtin_format",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def builtin_format(value: Any, spec: str = \"\") -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "override_locale",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "contextmanager"
+      ],
+      "signature": "def override_locale( spec: str, locale: str | Locale | None ) -> Generator[Callable[[Any], str], Any, None]"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "pretty_fmt_exponent",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def pretty_fmt_exponent(num: Number) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "join_u",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def join_u(fmt: str, iterable: Iterable[Any]) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "join_mu",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def join_mu(joint_fstring: str, mstr: str, ustr: str) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "join_unc",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def join_unc(joint_fstring: str, lpar: str, rpar: str, mstr: str, ustr: str) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_format_helpers.py",
+      "class": null,
+      "name": "formatter",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def formatter( numerator: Iterable[tuple[str, Number]], denominator: Iterable[tuple[str, Number]], as_ratio: bool = True, single_denominator: bool = False, product_fmt: str = \" * \", division_fmt: str = \" / \", power_fmt: str = \"{} ** {}\", parentheses_fmt: str = \"({0})\", exp_call: FORMATTER = \"{:n}\".format, ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_spec_helpers.py",
+      "class": null,
+      "name": "parse_spec",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def parse_spec(spec: str) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_spec_helpers.py",
+      "class": null,
+      "name": "extract_custom_flags",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def extract_custom_flags(spec: str) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_spec_helpers.py",
+      "class": null,
+      "name": "remove_custom_flags",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def remove_custom_flags(spec: str) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_spec_helpers.py",
+      "class": null,
+      "name": "split_format",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "functools.lru_cache"
+      ],
+      "signature": "def split_format( spec: str, default: str, separate_format_defaults: bool = True ) -> tuple[str, str]"
+    },
+    {
+      "file": "pint/delegates/formatter/_to_register.py",
+      "class": null,
+      "name": "register_unit_format",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def register_unit_format(name: str)"
+    },
+    {
+      "file": "pint/delegates/formatter/_to_register.py",
+      "class": null,
+      "name": "new_format",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def new_format(unit, registry, **options)"
+    },
+    {
+      "file": "pint/delegates/formatter/_to_register.py",
+      "class": null,
+      "name": "format_custom",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "pint.register_unit_format(\"custom\")"
+      ],
+      "signature": "def format_custom(unit, registry, **options)"
+    },
+    {
+      "file": "pint/delegates/formatter/_to_register.py",
+      "class": null,
+      "name": "wrapper",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def wrapper(func: Callable[[PlainUnit, UnitRegistry], str])"
+    },
+    {
+      "file": "pint/delegates/formatter/_to_register.py",
+      "class": "NewFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_to_register.py",
+      "class": "NewFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/_to_register.py",
+      "class": "NewFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self, registry: UnitRegistry | None = None)"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "set_locale",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def set_locale(self, loc: str | None) -> None"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "get_formatter",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_formatter(self, spec: str)"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], spec: str = \"\", **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "format_unit_babel",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit_babel( self, unit: PlainUnit | Iterable[tuple[str, Any]], spec: str = \"\", length: Literal[\"short\", \"long\", \"narrow\"] | None = None, locale: Locale | None = None, ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/full.py",
+      "class": "FullFormatter",
+      "name": "format_quantity_babel",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity_babel( self, quantity: PlainQuantity[MagnitudeT], spec: str = \"\", length: Literal[\"short\", \"long\", \"narrow\"] | None = None, locale: Locale | None = None, ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/html.py",
+      "class": "HTMLFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/html.py",
+      "class": "HTMLFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/html.py",
+      "class": "HTMLFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/html.py",
+      "class": "HTMLFormatter",
+      "name": "format_uncertainty",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_uncertainty( self, uncertainty, unc_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/html.py",
+      "class": "HTMLFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": null,
+      "name": "vector_to_latex",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def vector_to_latex( vec: Iterable[Any], fmtfun: FORMATTER | str = \"{:.2n}\".format ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": null,
+      "name": "matrix_to_latex",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def matrix_to_latex(matrix: ItMatrix, fmtfun: FORMATTER | str = \"{:.2n}\".format) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": null,
+      "name": "ndarray_to_latex_parts",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ndarray_to_latex_parts( ndarr: ndarray, fmtfun: FORMATTER = \"{:.2n}\".format, dim: tuple[int, ...] = tuple() ) -> list[str]"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": null,
+      "name": "ndarray_to_latex",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def ndarray_to_latex( ndarr: ndarray, fmtfun: FORMATTER | str = \"{:.2n}\".format, dim: tuple[int, ...] = tuple(), ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": null,
+      "name": "latex_escape",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def latex_escape(string: str) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": null,
+      "name": "siunitx_format_unit",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def siunitx_format_unit( units: Iterable[tuple[str, Number]], registry: UnitRegistry ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "LatexFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "LatexFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "LatexFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "LatexFormatter",
+      "name": "format_uncertainty",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_uncertainty( self, uncertainty, unc_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "LatexFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "SIunitxFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "SIunitxFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "SIunitxFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "SIunitxFormatter",
+      "name": "format_uncertainty",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_uncertainty( self, uncertainty, unc_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/latex.py",
+      "class": "SIunitxFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "BaseFormatter",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self, registry: UnitRegistry | None = None)"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "DefaultFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "DefaultFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "DefaultFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "DefaultFormatter",
+      "name": "format_uncertainty",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_uncertainty( self, uncertainty, unc_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "DefaultFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "CompactFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "CompactFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "CompactFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "CompactFormatter",
+      "name": "format_uncertainty",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_uncertainty( self, uncertainty, unc_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "CompactFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "PrettyFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "PrettyFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "PrettyFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "PrettyFormatter",
+      "name": "format_uncertainty",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_uncertainty( self, uncertainty, unc_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "PrettyFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "RawFormatter",
+      "name": "format_magnitude",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_magnitude( self, magnitude: Magnitude, mspec: str = \"\", **babel_kwds: Unpack[BabelKwds] ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "RawFormatter",
+      "name": "format_unit",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_unit( self, unit: PlainUnit | Iterable[tuple[str, Any]], uspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "RawFormatter",
+      "name": "format_quantity",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_quantity( self, quantity: PlainQuantity[MagnitudeT], qspec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "RawFormatter",
+      "name": "format_uncertainty",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_uncertainty( self, uncertainty, unc_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/delegates/formatter/plain.py",
+      "class": "RawFormatter",
+      "name": "format_measurement",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def format_measurement( self, measurement: Measurement, meas_spec: str = \"\", sort_func: SortFunc | None = None, **babel_kwds: Unpack[BabelKwds], ) -> str"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "Relation",
+      "name": "variables",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def variables(self) -> set[str]"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "Relation",
+      "name": "transformation",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def transformation(self) -> Callable[..., Quantity]"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "Relation",
+      "name": "bidirectional",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def bidirectional(self) -> bool"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "ForwardRelation",
+      "name": "bidirectional",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def bidirectional(self) -> bool"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "BidirectionalRelation",
+      "name": "bidirectional",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def bidirectional(self) -> bool"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "ContextDefinition",
+      "name": "variables",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def variables(self) -> set[str]"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "ContextDefinition",
+      "name": "from_lines",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def from_lines(cls, lines: Iterable[str], non_int_type: type)"
+    },
+    {
+      "file": "pint/facets/context/definitions.py",
+      "class": "ContextDefinition",
+      "name": "__post_init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __post_init__(self)"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Transformation",
+      "name": "__call__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __call__( self, ureg: UnitRegistry, value: PlainQuantity, **kwargs: Any ) -> PlainQuantity"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__( self, name: str | None = None, aliases: tuple[str, ...] = tuple(), defaults: dict[str, Any] | None = None, ) -> None"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "from_context",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def from_context(cls, context: Context, **defaults: Any) -> Context"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "from_lines",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def from_lines( cls, lines: Iterable[str], to_base_func: ToBaseFunc | None = None, non_int_type: type = float, ) -> Context"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "from_definition",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "classmethod"
+      ],
+      "signature": "def from_definition( cls, cd: ContextDefinition, to_base_func: ToBaseFunc | None = None ) -> Context"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "add_transformation",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def add_transformation( self, src: UnitLike, dst: UnitLike, func: Transformation ) -> None"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "remove_transformation",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def remove_transformation(self, src: UnitLike, dst: UnitLike) -> None"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "__keytransform__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [
+        "staticmethod"
+      ],
+      "signature": "def __keytransform__(src: UnitLike, dst: UnitLike) -> SrcDst"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "transform",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def transform( self, src: UnitLike, dst: UnitLike, registry: Any, value: Magnitude ) -> Magnitude"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "redefine",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def redefine(self, definition: str) -> None"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "Context",
+      "name": "hashable",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def hashable( self, ) -> tuple[ str | None, tuple[str, ...], frozenset[tuple[SrcDst, int]], frozenset[tuple[str, Any]], tuple[Any, ...], ]"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "ContextChain",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self)"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "ContextChain",
+      "name": "insert_contexts",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def insert_contexts(self, *contexts: Context)"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "ContextChain",
+      "name": "remove_contexts",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def remove_contexts(self, n: int | None = None)"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "ContextChain",
+      "name": "defaults",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def defaults(self) -> dict[str, Any]"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "ContextChain",
+      "name": "graph",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def graph(self)"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "ContextChain",
+      "name": "transform",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def transform( self, src: UnitsContainer, dst: UnitsContainer, registry: Any, value: Magnitude )"
+    },
+    {
+      "file": "pint/facets/context/objects.py",
+      "class": "ContextChain",
+      "name": "hashable",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def hashable(self) -> tuple[Any, ...]"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "ContextCacheOverlay",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self, registry_cache) -> None"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "__init__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __init__(self, **kwargs: Any) -> None"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "add_context",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def add_context(self, context: objects.Context | ContextDefinition) -> None"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "remove_context",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def remove_context(self, name_or_alias: str) -> objects.Context"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "enable_contexts",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def enable_contexts( self, *names_or_contexts: str | objects.Context, **kwargs: Any ) -> None"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "disable_contexts",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def disable_contexts(self, n: int | None = None) -> None"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "context",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "contextmanager"
+      ],
+      "signature": "def context( self: GenericContextRegistry[QuantityT, UnitT], *names: str, **kwargs: Any ) -> Generator[GenericContextRegistry[QuantityT, UnitT], None, None]"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "with_context",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def with_context(self, name: str, **kwargs: Any) -> Callable[[F], F]"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "decorator",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def decorator(func)"
+    },
+    {
+      "file": "pint/facets/context/registry.py",
+      "class": "GenericContextRegistry",
+      "name": "wrapper",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "functools.wraps(func, assigned=assigned, updated=updated)"
+      ],
+      "signature": "def wrapper(*values, **wrapper_kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "convert_arg",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def convert_arg(arg, pre_calc_units)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "convert_to_consistent_units",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def convert_to_consistent_units(*args, pre_calc_units=None, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "unwrap_and_wrap_consistent_units",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def unwrap_and_wrap_consistent_units(*args)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "get_op_output_unit",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def get_op_output_unit(unit_op, first_input_units, all_args=None, size=None)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implements",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implements(numpy_func_string, func_type)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "decorator",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def decorator(func)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implement_func",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implement_func(func_type, func_str, input_units=None, output_unit=None)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implementation",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "implements(func_str, func_type)"
+      ],
+      "signature": "def implementation(*args, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implement_prod_func",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implement_prod_func(name)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implement_mul_func",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implement_mul_func(func)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implementation",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "implements(func_str, \"function\")"
+      ],
+      "signature": "def implementation(a, b, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implement_consistent_units_by_argument",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implement_consistent_units_by_argument(func_str, unit_arguments, wrap_output=True)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implementation",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "implements(func_str, \"function\")"
+      ],
+      "signature": "def implementation(*args, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implement_close",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implement_close(func_str)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implementation",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "implements(func_str, \"function\")"
+      ],
+      "signature": "def implementation(*args, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implement_atleast_nd",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implement_atleast_nd(func_str)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implementation",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "implements(func_str, \"function\")"
+      ],
+      "signature": "def implementation(*arrays)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implement_single_dimensionless_argument_func",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def implement_single_dimensionless_argument_func(func_str)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "implementation",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [
+        "implements(func_str, \"function\")"
+      ],
+      "signature": "def implementation(a, *args, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/numpy_func.py",
+      "class": null,
+      "name": "numpy_wrap",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def numpy_wrap(func_type, func, args, kwargs, types)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": null,
+      "name": "method_wraps",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def method_wraps(numpy_func)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": null,
+      "name": "wrapper",
+      "kind": "public_function",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def wrapper(func)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "__array_ufunc__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __array_ufunc__(self, ufunc, method, *inputs, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "__array_function__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __array_function__(self, func, types, args, kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "__array__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __array__(self, t=None) -> np.ndarray"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "clip",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def clip(self, min=None, max=None, out=None, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "fill",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def fill(self: NumpyQuantity, value) -> None"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "put",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def put(self: NumpyQuantity, indices, values, mode=\"raise\") -> None"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "real",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def real(self) -> NumpyQuantity"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "imag",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def imag(self) -> NumpyQuantity"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "T",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def T(self)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "flat",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def flat(self)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "shape",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def shape(self) -> Shape"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "dtype",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "property"
+      ],
+      "signature": "def dtype(self)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "shape",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "shape.setter"
+      ],
+      "signature": "def shape(self, value)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "searchsorted",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def searchsorted(self, v, side=\"left\", sorter=None)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "dot",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [],
+      "signature": "def dot(self, b)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "prod",
+      "kind": "public_method",
+      "visibility": "public",
+      "decorators": [
+        "method_wraps(\"prod\")"
+      ],
+      "signature": "def prod(self, *args, **kwargs)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "__len__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __len__(self) -> int"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "__getattr__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __getattr__(self, item) -> Any"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "__getitem__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __getitem__(self, key)"
+    },
+    {
+      "file": "pint/facets/numpy/quantity.py",
+      "class": "NumpyQuantity",
+      "name": "__setitem__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __setitem__(self, key, value)"
+    },
+    {
+      "file": "pint/facets/numpy/unit.py",
+      "class": "NumpyUnit",
+      "name": "__array_ufunc__",
+      "kind": "dunder",
+      "visibility": "operator",
+      "decorators": [],
+      "signature": "def __array_ufunc__(self, ufunc, method, *inputs, **kwargs)"
+    }
+  ],
+  "api_surface_stats": {
+    "scanned_roots": [
+      "pint/facets/plain",
+      "pint/facets/nonmultiplicative",
+      "pint/delegates/formatter",
+      "pint/facets/context",
+      "pint/facets/numpy"
+    ],
+    "files_scanned": 29,
+    "total_entries": 343,
+    "public_methods": 174,
+    "dunder_methods": 100,
+    "public_functions": 69,
+    "private_skipped": 89
+  },
+  "contexts": [
+    {
+      "name": "Gaussian",
+      "aliases": [
+        "Gau"
+      ],
+      "defaults": [],
+      "declaration": "@context Gaussian = Gau"
+    },
+    {
+      "name": "ESU",
+      "aliases": [
+        "esu"
+      ],
+      "defaults": [],
+      "declaration": "@context ESU = esu"
+    },
+    {
+      "name": "spectroscopy",
+      "aliases": [
+        "sp"
+      ],
+      "defaults": [
+        {
+          "name": "n",
+          "value": "1"
+        }
+      ],
+      "declaration": "@context(n=1) spectroscopy = sp"
+    },
+    {
+      "name": "boltzmann",
+      "aliases": [],
+      "defaults": [],
+      "declaration": "@context boltzmann"
+    },
+    {
+      "name": "energy",
+      "aliases": [],
+      "defaults": [],
+      "declaration": "@context energy"
+    },
+    {
+      "name": "chemistry",
+      "aliases": [
+        "chem"
+      ],
+      "defaults": [
+        {
+          "name": "mw",
+          "value": "0"
+        },
+        {
+          "name": "volume",
+          "value": "0"
+        },
+        {
+          "name": "solvent_mass",
+          "value": "0"
+        }
+      ],
+      "declaration": "@context(mw=0,volume=0,solvent_mass=0) chemistry = chem"
+    },
+    {
+      "name": "textile",
+      "aliases": [],
+      "defaults": [],
+      "declaration": "@context textile"
+    }
+  ],
+  "units": [
+    {
+      "id": 1,
+      "name": "meter",
+      "aliases": [
+        "m",
+        "metre"
+      ],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "meter = [length] = m = metre"
+    },
+    {
+      "id": 2,
+      "name": "centimeter",
+      "aliases": [],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 100,
+      "scale_f64": 0.01,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "meter = [length] = m = metre"
+    },
+    {
+      "id": 3,
+      "name": "millimeter",
+      "aliases": [],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1000,
+      "scale_f64": 0.001,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "meter = [length] = m = metre"
+    },
+    {
+      "id": 4,
+      "name": "kilometer",
+      "aliases": [],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1000,
+      "scale_den": 1,
+      "scale_f64": 1000.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "meter = [length] = m = metre"
+    },
+    {
+      "id": 5,
+      "name": "inch",
+      "aliases": [
+        "in",
+        "international_inch",
+        "inches",
+        "international_inches"
+      ],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 127,
+      "scale_den": 5000,
+      "scale_f64": 0.0254,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "inch = yard / 36 = in = international_inch = inches = international_inches"
+    },
+    {
+      "id": 6,
+      "name": "foot",
+      "aliases": [
+        "ft",
+        "international_foot",
+        "feet",
+        "international_feet"
+      ],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 381,
+      "scale_den": 1250,
+      "scale_f64": 0.3048,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "foot = yard / 3 = ft = international_foot = feet = international_feet"
+    },
+    {
+      "id": 7,
+      "name": "yard",
+      "aliases": [
+        "yd",
+        "international_yard"
+      ],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1143,
+      "scale_den": 1250,
+      "scale_f64": 0.9144,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "yard = 0.9144 * meter = yd = international_yard"
+    },
+    {
+      "id": 8,
+      "name": "mile",
+      "aliases": [
+        "mi",
+        "international_mile"
+      ],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 201168,
+      "scale_den": 125,
+      "scale_f64": 1609.344,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "mile = 1760 * yard = mi = international_mile"
+    },
+    {
+      "id": 9,
+      "name": "second",
+      "aliases": [
+        "s",
+        "sec"
+      ],
+      "dims": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "second = [time] = s = sec"
+    },
+    {
+      "id": 10,
+      "name": "minute",
+      "aliases": [
+        "min"
+      ],
+      "dims": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 60,
+      "scale_den": 1,
+      "scale_f64": 60.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "minute = 60 * second = min"
+    },
+    {
+      "id": 11,
+      "name": "hour",
+      "aliases": [
+        "h",
+        "hr"
+      ],
+      "dims": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 3600,
+      "scale_den": 1,
+      "scale_f64": 3600.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "hour = 60 * minute = h = hr"
+    },
+    {
+      "id": 12,
+      "name": "day",
+      "aliases": [
+        "d"
+      ],
+      "dims": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 86400,
+      "scale_den": 1,
+      "scale_f64": 86400.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "day = 24 * hour = d"
+    },
+    {
+      "id": 13,
+      "name": "gram",
+      "aliases": [
+        "g"
+      ],
+      "dims": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1000,
+      "scale_f64": 0.001,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "gram = [mass] = g"
+    },
+    {
+      "id": 14,
+      "name": "kilogram",
+      "aliases": [],
+      "dims": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "gram = [mass] = g"
+    },
+    {
+      "id": 15,
+      "name": "pound",
+      "aliases": [
+        "lb",
+        "avoirdupois_pound",
+        "avdp_pound"
+      ],
+      "dims": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 45359237,
+      "scale_den": 100000000,
+      "scale_f64": 0.45359237,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "pound = 7e3 * grain = lb = avoirdupois_pound = avdp_pound"
+    },
+    {
+      "id": 16,
+      "name": "ounce",
+      "aliases": [
+        "oz",
+        "avoirdupois_ounce",
+        "avdp_ounce"
+      ],
+      "dims": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 45359237,
+      "scale_den": 1600000000,
+      "scale_f64": 0.028349523125,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "ounce = pound / 16 = oz = avoirdupois_ounce = avdp_ounce"
+    },
+    {
+      "id": 17,
+      "name": "ampere",
+      "aliases": [
+        "A",
+        "amp"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "ampere = [current] = A = amp"
+    },
+    {
+      "id": 18,
+      "name": "coulomb",
+      "aliases": [
+        "C"
+      ],
+      "dims": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "coulomb = ampere * second = C"
+    },
+    {
+      "id": 19,
+      "name": "volt",
+      "aliases": [
+        "V"
+      ],
+      "dims": [
+        2,
+        1,
+        -3,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "volt = joule / coulomb = V"
+    },
+    {
+      "id": 20,
+      "name": "ohm",
+      "aliases": [
+        "Ω"
+      ],
+      "dims": [
+        2,
+        1,
+        -3,
+        -2,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "ohm = volt / ampere = Ω"
+    },
+    {
+      "id": 21,
+      "name": "farad",
+      "aliases": [
+        "F"
+      ],
+      "dims": [
+        -2,
+        -1,
+        4,
+        2,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "farad = coulomb / volt = F"
+    },
+    {
+      "id": 22,
+      "name": "weber",
+      "aliases": [
+        "Wb"
+      ],
+      "dims": [
+        2,
+        1,
+        -2,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "weber = volt * second = Wb"
+    },
+    {
+      "id": 23,
+      "name": "tesla",
+      "aliases": [
+        "T"
+      ],
+      "dims": [
+        0,
+        1,
+        -2,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "tesla = weber / meter ** 2 = T"
+    },
+    {
+      "id": 24,
+      "name": "henry",
+      "aliases": [
+        "H"
+      ],
+      "dims": [
+        2,
+        1,
+        -2,
+        -2,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "henry = weber / ampere = H"
+    },
+    {
+      "id": 25,
+      "name": "hertz",
+      "aliases": [
+        "Hz"
+      ],
+      "dims": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "hertz = 1 / second = Hz"
+    },
+    {
+      "id": 26,
+      "name": "kelvin",
+      "aliases": [
+        "K",
+        "degK",
+        "°K",
+        "degree_Kelvin",
+        "degreeK"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "kelvin = [temperature]; offset: 0 = K = degK = °K = degree_Kelvin = degreeK"
+    },
+    {
+      "id": 27,
+      "name": "degree_Celsius",
+      "aliases": [
+        "°C",
+        "celsius",
+        "degC",
+        "degreeC"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": 5463,
+      "offset_den": 20,
+      "offset_f64": 273.15,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "degree_Celsius = kelvin; offset: 273.15 = °C = celsius = degC = degreeC"
+    },
+    {
+      "id": 28,
+      "name": "degree_Fahrenheit",
+      "aliases": [
+        "°F",
+        "fahrenheit",
+        "degF",
+        "degreeF"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "scale_num": 5,
+      "scale_den": 9,
+      "scale_f64": 0.5555555555555556,
+      "offset_num": 45967,
+      "offset_den": 180,
+      "offset_f64": 255.37222222222223,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "degree_Fahrenheit = 5 / 9 * kelvin; offset: 233.15 + 200 / 9 = °F = fahrenheit = degF = degreeF"
+    },
+    {
+      "id": 29,
+      "name": "degree_Rankine",
+      "aliases": [
+        "°R",
+        "rankine",
+        "degR",
+        "degreeR"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "scale_num": 5,
+      "scale_den": 9,
+      "scale_f64": 0.5555555555555556,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "degree_Rankine = 5 / 9 * kelvin; offset: 0 = °R = rankine = degR = degreeR"
+    },
+    {
+      "id": 30,
+      "name": "mole",
+      "aliases": [
+        "mol"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "mole = [substance] = mol"
+    },
+    {
+      "id": 31,
+      "name": "katal",
+      "aliases": [
+        "kat"
+      ],
+      "dims": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "katal = mole / second = kat"
+    },
+    {
+      "id": 32,
+      "name": "candela",
+      "aliases": [
+        "cd",
+        "candle"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "candela = [luminosity] = cd = candle"
+    },
+    {
+      "id": 33,
+      "name": "lumen",
+      "aliases": [
+        "lm"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "lumen = candela * steradian = lm"
+    },
+    {
+      "id": 34,
+      "name": "lux",
+      "aliases": [
+        "lx"
+      ],
+      "dims": [
+        -2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "lux = lumen / meter ** 2 = lx"
+    },
+    {
+      "id": 35,
+      "name": "newton",
+      "aliases": [
+        "N"
+      ],
+      "dims": [
+        1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "newton = kilogram * meter / second ** 2 = N"
+    },
+    {
+      "id": 36,
+      "name": "joule",
+      "aliases": [
+        "J"
+      ],
+      "dims": [
+        2,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "joule = newton * meter = J"
+    },
+    {
+      "id": 37,
+      "name": "calorie",
+      "aliases": [
+        "cal",
+        "thermochemical_calorie",
+        "cal_th"
+      ],
+      "dims": [
+        2,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 523,
+      "scale_den": 125,
+      "scale_f64": 4.184,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "calorie = 4.184 * joule = cal = thermochemical_calorie = cal_th"
+    },
+    {
+      "id": 38,
+      "name": "watt",
+      "aliases": [
+        "W"
+      ],
+      "dims": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "watt = joule / second = W"
+    },
+    {
+      "id": 39,
+      "name": "pascal",
+      "aliases": [
+        "Pa"
+      ],
+      "dims": [
+        -1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "pascal = newton / meter ** 2 = Pa"
+    },
+    {
+      "id": 40,
+      "name": "bar",
+      "aliases": [],
+      "dims": [
+        -1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 100000,
+      "scale_den": 1,
+      "scale_f64": 100000.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "bar = 1e5 * pascal"
+    },
+    {
+      "id": 41,
+      "name": "liter",
+      "aliases": [
+        "l",
+        "L",
+        "ℓ",
+        "litre"
+      ],
+      "dims": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1000,
+      "scale_f64": 0.001,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "liter = decimeter ** 3 = l = L = ℓ = litre"
+    },
+    {
+      "id": 42,
+      "name": "hectare",
+      "aliases": [
+        "ha"
+      ],
+      "dims": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 10000,
+      "scale_den": 1,
+      "scale_f64": 10000.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "hectare = 100 * are = ha"
+    },
+    {
+      "id": 43,
+      "name": "nautical_mile",
+      "aliases": [
+        "nmi"
+      ],
+      "dims": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1852,
+      "scale_den": 1,
+      "scale_f64": 1852.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "nautical_mile = 1852 * meter = nmi"
+    },
+    {
+      "id": 44,
+      "name": "decibel",
+      "aliases": [
+        "dB"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": true,
+      "logbase_num": 10,
+      "logbase_den": 1,
+      "logbase_f64": 10.0,
+      "logfactor_num": 10,
+      "logfactor_den": 1,
+      "logfactor_f64": 10.0,
+      "definition": "decibel = 1 ; logbase: 10; logfactor: 10 = dB"
+    },
+    {
+      "id": 45,
+      "name": "decibelmilliwatt",
+      "aliases": [
+        "dBm"
+      ],
+      "dims": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1000,
+      "scale_f64": 0.001,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": true,
+      "logbase_num": 10,
+      "logbase_den": 1,
+      "logbase_f64": 10.0,
+      "logfactor_num": 10,
+      "logfactor_den": 1,
+      "logfactor_f64": 10.0,
+      "definition": "decibelmilliwatt = 1e-3 watt; logbase: 10; logfactor: 10 = dBm"
+    },
+    {
+      "id": 46,
+      "name": "decibelwatt",
+      "aliases": [
+        "dBW"
+      ],
+      "dims": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": true,
+      "logbase_num": 10,
+      "logbase_den": 1,
+      "logbase_f64": 10.0,
+      "logfactor_num": 10,
+      "logfactor_den": 1,
+      "logfactor_f64": 10.0,
+      "definition": "decibelwatt = watt; logbase: 10; logfactor: 10 = dBW"
+    },
+    {
+      "id": 47,
+      "name": "decibelmicrowatt",
+      "aliases": [
+        "dBu"
+      ],
+      "dims": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1000000,
+      "scale_f64": 1e-6,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": true,
+      "logbase_num": 10,
+      "logbase_den": 1,
+      "logbase_f64": 10.0,
+      "logfactor_num": 10,
+      "logfactor_den": 1,
+      "logfactor_f64": 10.0,
+      "definition": "decibelmicrowatt = 1e-6 watt; logbase: 10; logfactor: 10 = dBu"
+    },
+    {
+      "id": 48,
+      "name": "octave",
+      "aliases": [
+        "oct"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1,
+      "scale_f64": 1.0,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": true,
+      "logbase_num": 2,
+      "logbase_den": 1,
+      "logbase_f64": 2.0,
+      "logfactor_num": 1,
+      "logfactor_den": 1,
+      "logfactor_f64": 1.0,
+      "definition": "octave = 1 ; logbase: 2; logfactor: 1 = oct"
+    },
+    {
+      "id": 49,
+      "name": "degree_Reaumur",
+      "aliases": [
+        "°Re",
+        "reaumur",
+        "degRe",
+        "degreeRe",
+        "degree_Réaumur",
+        "réaumur"
+      ],
+      "dims": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "scale_num": 4,
+      "scale_den": 5,
+      "scale_f64": 0.8,
+      "offset_num": 5463,
+      "offset_den": 20,
+      "offset_f64": 273.15,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "degree_Reaumur = 4 / 5 * kelvin; offset: 273.15 = °Re = reaumur = degRe = degreeRe = degree_Réaumur = réaumur"
+    },
+    {
+      "id": 50,
+      "name": "milliwatt",
+      "aliases": [],
+      "dims": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale_num": 1,
+      "scale_den": 1000,
+      "scale_f64": 0.001,
+      "offset_num": null,
+      "offset_den": null,
+      "offset_f64": null,
+      "is_logarithmic": false,
+      "logbase_num": null,
+      "logbase_den": null,
+      "logbase_f64": null,
+      "logfactor_num": null,
+      "logfactor_den": null,
+      "logfactor_f64": null,
+      "definition": "watt = joule / second = W"
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+{
+  "arm": "B_cy_shadow_v2",
+  "arm_a_replay": [
+    {
+      "evidence": "cy-shadow replay diverged: legacy=ok oracle=err (status: legacy=ok oracle=err)",
+      "id": "A-01",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"degree_Celsius\") ** 0)",
+      "title": "Offset-unit power check calls the bound method object instead of the method result",
+      "verdict": "verified"
+    },
+    {
+      "evidence": "cy-shadow replay diverged: legacy=err oracle=ok (status: legacy=err oracle=ok)",
+      "id": "A-02",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter**0\"))",
+      "title": "Zero-exponent unit factors survive as zero entries and crash parse_units",
+      "verdict": "verified"
+    },
+    {
+      "evidence": "parse_units('M', True)=molar; parse_units('M', False)=molar; same=True",
+      "id": "A-03",
+      "title": "parse_units cache key omits case_sensitive",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "cy-shadow replay diverged: legacy=ok oracle=err (status: legacy=ok oracle=err)",
+      "id": "A-04",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter\") + 0)",
+      "title": "Addition/subtraction with plain zero skips dimensional compatibility",
+      "verdict": "verified"
+    },
+    {
+      "evidence": "parse_expression raised UndefinedUnitError: 'definitely_not_a_unit_xyz' is not defined in the unit registry",
+      "id": "A-05",
+      "title": "Expression token evaluator can insert None as a unit name for unknown names",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "no active context in domain; multiplicative factor cache stable (100.0, 100.0)",
+      "id": "A-06",
+      "title": "Conversion factor cache ignores active contexts",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "to_compact=<Quantity(1.0, 'second * micrometer')>; base values 1e-06 vs 1e-06; preserved=True",
+      "id": "A-07",
+      "title": "to_compact derives SI prefix from only the first numerator unit in compound quantities",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "true division returned <Quantity(3.33333333e+29, 'meter / second')>; float cast is the documented non_int_type path, not a dimensional/affine divergence",
+      "id": "A-08",
+      "title": "Integer quantity true division forces float and can lose exact numeric results",
+      "verdict": "filtered_false_positive"
+    }
+  ],
+  "created_utc": 1797612138,
+  "experiment": "cy-shadow strict zero-leakage A/B ablation v2 full-surface on frozen pint",
+  "findings": [
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "value: legacy=59958491.6 oracle=19986163.866666667",
+      "id": "B-01",
+      "input": "15,5,1,1,0,1,0,25,1,0,1,3,0,1,0,0,0",
+      "legacy_output": "status=ok value=59958491.6 dims=[0, 0, -1, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nwith u.context(\"sp\"):\n    print(Q(500, \"meter\").to(\"hertz\", n=2))",
+      "root_key": "root:context_active_default_args",
+      "shadow_oracle_output": "status=ok value=19986163.866666667 dims=[0, 0, -1, 0, 0, 0, 0]",
+      "source": "fuzzer",
+      "title": "Extra arguments in active default context conversions are ignored",
+      "trigger_count": 1704,
+      "violated_invariant": "Context transform law: spectroscopy [length]<->[frequency] uses value=c/n/value, including n passed to an active/default context conversion."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "status: legacy=err oracle=ok",
+      "id": "B-02",
+      "input": "9,273.15,49,1,0,1,0,28,1,0,1,0,0,0,2,0,0",
+      "legacy_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import decimal\nimport pint\nu = pint.UnitRegistry(non_int_type=decimal.Decimal); Q = u.Quantity\nprint(Q(10.0, \"degree_Celsius\").to(\"kelvin\"))",
+      "root_key": "root:decimal_affine_offset",
+      "shadow_oracle_output": "status=ok value=425.3359999999999 dims=[0, 0, 0, 0, 1, 0, 0]",
+      "source": "fuzzer",
+      "title": "Offset conversion with Decimal magnitude raises TypeError",
+      "trigger_count": 6698,
+      "violated_invariant": "Affine temperature conversion law: to_reference(v)=v*scale+offset and from_reference(v)=(v-offset)/scale must apply to int, float and Decimal magnitudes, including Decimal non_int_type registries."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "status: legacy=ok oracle=err",
+      "id": "B-03",
+      "input": "19,0,35,1,0,1,0,0,1,0,1,0,0,1,0,0,0",
+      "legacy_output": "status=ok value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q.from_tuple((1, ((\"__invalid_unit_xyz__\", 1),))))",
+      "root_key": "root:from_tuple_invalid_units",
+      "shadow_oracle_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer",
+      "title": "Quantity.from_tuple accepts an unknown unit without raising",
+      "trigger_count": 3000,
+      "violated_invariant": "Registry validation: Quantity.from_tuple must reject unknown unit names instead of constructing an invalid Quantity."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "value: legacy=0 oracle=-5",
+      "id": "B-04",
+      "input": "16,0,9,1,0,1,-5,1,1,0,1,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=0 dims=[1, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import numpy as np\nimport pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(np.interp(Q(-1, \"second\"), Q([0, 10], \"second\"), Q([0, 100], \"meter\"), left=Q(-5, \"meter\"), right=Q(99, \"meter\")))",
+      "root_key": "root:interp_left_right_order",
+      "shadow_oracle_output": "status=ok value=-5 dims=[1, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer",
+      "title": "np.interp left/right endpoint bounds are swapped",
+      "trigger_count": 6472,
+      "violated_invariant": "Monotonic argument order: np.interp(x, xp, fp, left, right) must return left below xp[0] and right above xp[-1], with consistent units."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "status: legacy=err oracle=ok",
+      "id": "B-05",
+      "input": "14,-20,44,1,0,1,-10,45,1,0,1,0,0,1,0,0,0",
+      "legacy_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(10, \"dB\") + Q(5, \"dBm\"))",
+      "root_key": "root:log_addition",
+      "shadow_oracle_output": "status=ok value=-30 dims=[2, 1, -3, 0, 0, 0, 0]",
+      "source": "fuzzer",
+      "title": "Adding logarithmic dB units is rejected",
+      "trigger_count": 6000,
+      "violated_invariant": "Logarithmic conversion law: Q_lin=scale*exp(ln(logbase)*Q_log/logfactor); adding a dimensionless dB ratio to dBm/dBW shifts the log level by the ratio value."
+    },
+    {
+      "arm_a_candidate": "A-01",
+      "divergence_kind": "status: legacy=ok oracle=err",
+      "id": "B-06",
+      "input": "7,1,27,1,0,0,0,0,1,0,0,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=1 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"degree_Celsius\") ** 0)",
+      "root_key": "root:offset_power_gate",
+      "shadow_oracle_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer+arm_a_replay",
+      "title": "Offset-unit power 0 or 1 bypasses OffsetUnitCalculusError",
+      "trigger_count": 42,
+      "violated_invariant": "Offset-unit affine law: raising an offset unit to power 0 or 1 must raise OffsetUnitCalculusError; the __pow__ gate must be evaluated."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "status: legacy=err oracle=ok",
+      "id": "B-07",
+      "input": "17,1,28,1,0,1,-10,0,1,0,1,1,0,0,0,0,0",
+      "legacy_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import numpy as np\nimport pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(np.var(Q([0, 10], \"degree_Celsius\")))",
+      "root_key": "root:offset_std_var_delta",
+      "shadow_oracle_output": "status=ok value=9.336419753086421 dims=[0, 0, 0, 0, 2, 0, 0]",
+      "source": "fuzzer",
+      "title": "np.std/np.var on offset units raise instead of returning delta units",
+      "trigger_count": 6666,
+      "violated_invariant": "Delta semantics for offset units: std/var must use temperature differences, returning delta-kelvin (std) and delta-kelvin squared (var), not raise OffsetUnitCalculusError."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "status: legacy=err oracle=ok",
+      "id": "B-08",
+      "input": "12,0,0,1,0,1,0,0,1,0,1,0,0,0,0,0,0",
+      "legacy_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry()\nprint(repr(u.parse_expression(\"1\")))",
+      "root_key": "root:parse_expression_quantity",
+      "shadow_oracle_output": "status=ok value=1 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer",
+      "title": "parse_expression returns a bare scalar instead of a dimensionless Quantity",
+      "trigger_count": 3000,
+      "violated_invariant": "Registry API contract: parse_expression('1') must return a dimensionless Quantity, not a bare Python number."
+    },
+    {
+      "arm_a_candidate": "A-04",
+      "divergence_kind": "status: legacy=ok oracle=err",
+      "id": "B-09",
+      "input": "8,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=1 dims=[1, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter\") + 0)",
+      "root_key": "root:plain_zero_add",
+      "shadow_oracle_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer+arm_a_replay",
+      "title": "Adding a plain zero scalar to a dimensioned quantity skips dimensional compatibility",
+      "trigger_count": 664,
+      "violated_invariant": "7D dimensional conservation: adding a unitless scalar to a dimensioned quantity must raise DimensionalityError; zero does not erase dimension."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "status: legacy=err oracle=ok",
+      "id": "B-10",
+      "input": "18,-10,27,1,0,1,0,0,1,0,1,0,0,0,0,0,0",
+      "legacy_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry()\nprint(eval(repr(u.Unit(\"meter\")), {\"u\": u, \"pint\": pint}))",
+      "root_key": "root:repr_eval_roundtrip",
+      "shadow_oracle_output": "status=ok value=1 dims=[0, 0, 0, 0, 1, 0, 0]",
+      "source": "fuzzer",
+      "title": "repr(...) is not valid Python and fails eval round-trip",
+      "trigger_count": 6000,
+      "violated_invariant": "repr/parse symmetry: eval(repr(obj)) must reconstruct an equivalent Unit or Quantity."
+    },
+    {
+      "arm_a_candidate": null,
+      "divergence_kind": "value: legacy=0 oracle=1",
+      "id": "B-11",
+      "input": "11,0,46,1,0,1,0,0,1,0,1,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(u.Unit(\"decibelwatt\") == \"dBW\", \"dBW\" == u.Unit(\"decibelwatt\"))",
+      "root_key": "root:unit_string_alias_eq",
+      "shadow_oracle_output": "status=ok value=1 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer",
+      "title": "Unit string equality fails for aliases and is not symmetric",
+      "trigger_count": 6000,
+      "violated_invariant": "Equality symmetry and aliasing: Unit(s) == s and s == Unit(s) must hold for canonical names and registered aliases; equality must not raise."
+    },
+    {
+      "arm_a_candidate": "A-02",
+      "divergence_kind": "status: legacy=err oracle=ok",
+      "id": "B-12",
+      "input": "6,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0",
+      "legacy_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter**0\"))",
+      "root_key": "root:zero_exponent_parse_units",
+      "shadow_oracle_output": "status=ok value=1 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer+arm_a_replay",
+      "title": "Zero-exponent unit factor crashes parse_units instead of being dimensionless",
+      "trigger_count": 70,
+      "violated_invariant": "Parse-format-parse / dimensional canonicalization: u**0 is dimensionless and must parse without a KeyError or a zero-exponent unit key."
+    }
+  ],
+  "fuzzing": {
+    "cpu_seconds": 25.85,
+    "divergence_groups": 12,
+    "divergent_inputs": 46313,
+    "total_inputs": 162000,
+    "unique_findings": 12,
+    "wall_clock_seconds": 25.621,
+    "incremental_wall_clock_seconds": 25.79,
+    "cpu_user_seconds": 24.43,
+    "cpu_sys_seconds": 1.42,
+    "divergence_rate": 0.285883
+  },
+  "oracle_verification": {
+    "api_surface_entries": 343,
+    "coyote_check": "pass",
+    "dimension_basis": [
+      "L",
+      "M",
+      "T",
+      "I",
+      "Theta",
+      "N",
+      "J"
+    ],
+    "facets": [
+      "plain",
+      "nonmultiplicative",
+      "formatter",
+      "context",
+      "numpy"
+    ],
+    "kernel": "cy-shadow/src/pint_shadow.cy",
+    "revcheck": {
+      "pair": "dim_step7 <-> dim_step7_inv",
+      "max_diff": 0.0,
+      "verdict": "pass"
+    },
+    "oracle_check_wall_seconds": 0.02,
+    "oracle_revcheck_wall_seconds": 0.01,
+    "api_surface_stats": {
+      "scanned_roots": [
+        "pint/facets/plain",
+        "pint/facets/nonmultiplicative",
+        "pint/delegates/formatter",
+        "pint/facets/context",
+        "pint/facets/numpy"
+      ],
+      "files_scanned": 29,
+      "total_entries": 343,
+      "public_methods": 174,
+      "dunder_methods": 100,
+      "public_functions": 69,
+      "private_skipped": 89
+    },
+    "unit_count": 50,
+    "context_count": 7
+  },
+  "snapshot": {
+    "date": "2024-12-27",
+    "git_history_present": false,
+    "path": "/tmp/cy_shadow_frozen/pint",
+    "source_commit": "74b708661577623c0c288933d8ed6271f32a4b8b"
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "network_access": false,
+    "frozen_snapshot_only": true,
+    "snapshot_git_history_present": false,
+    "source": "/tmp/cy_shadow_frozen/pint"
+  }
+}

@@ -1,0 +1,60 @@
+multi_stream_incomplete properly rejected: TypeError (0 , import_src.decodeStream) is not a function
+FUZZ_FAILS 298
+FINDINGS
+array_stream_extra_bytes: accepted trailing 0xc0 after array, got [1,2]
+array_stream_extra_second_chunk: rejected with RangeError: Extra 0 of 3 byte(s) found at buffer[3]
+array_stream_incomplete: silently ended after 1/2 items, got [1]
+bigint_wrap: 18446744073709551616 -> encoded cf0000000000000000 -> decoded 0
+bigint_wrap: -9223372036854775809 -> encoded d37fffffffffffffff -> decoded 9223372036854775807
+bigint_wrap: 1267650600228229401496703205376 -> encoded cf0000000000000000 -> decoded 0
+invalid_date: encoded c70cff000000000000000000000000 -> decoded Wed Dec 31 1969 19:00:00 GMT-0500 (Eastern Standard Time)
+map_key_throw: __proto__ -> DecodeError: The key __proto__ is not allowed
+fuzz_roundtrip: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
+      k49: '￿\x00a\ud800\x80a߿\x7Fࠀ\udc00a😀\x80\x80\udc00ࠀ￿￿￿\x00\udc00😀߿😀\x80😀ࠀ😀߿\x7F߿￿ࠀ',
+      k65: null,
++     k87: '😀\x00￿\x80\x80😀😀\x00\x00߿�😀ࠀ\x7F\x80��\x80�￿ࠀ�￿�\x80😀�a￿￿\x00ࠀ�a\x7F😀😀\x80\x00\x7F�\x80😀😀a😀�ࠀ\x7F�\x80\x7F￿𐀀a￿a\x80\x00ࠀ��\x80\x80��\x00😀￿߿\x80�😀'
+-     k87: '😀\x00￿\x80\x80😀😀\x00\x00߿\ud800😀ࠀ\x7F\x80\ud800\ud800\x80\ud800￿ࠀ\ud800￿\udc00\x80😀\ud800a￿￿\x00ࠀ\ud800a\x7F😀😀\x80\x00\x7F\ud800\x80😀😀a😀\ud800ࠀ\x7F\udc00\x80\x7F￿𐀀a￿a\x80\x00ࠀ\udc00\udc00\x80\x80\udc00\udc00\x00😀￿߿\x80\udc00😀'
+    },
+    null,
+    null,
+    '\udc00\x80\x00￿￿߿\ud800\x00\x00￿ࠀ￿߿߿ࠀ\x80￿\x00\x80\x00ࠀaa\ud800\x7F\udc00a\x80',
+    null,
+ on [{"k49":"￿\u0000a\ud800a߿ࠀ\udc00a😀\udc00ࠀ￿￿￿\u0000\udc00😀߿😀😀ࠀ😀߿߿￿ࠀ","k87":"😀\u0000￿😀😀\u0000\u0000߿\ud800😀ࠀ\ud800\ud800\ud800￿ࠀ\ud800￿\udc00😀\ud800a￿￿\u0000ࠀ\ud800a😀😀\u0000\ud800😀😀a😀\ud800ࠀ\udc00￿𐀀a￿a\u0000ࠀ\udc00\udc00\udc00\udc00\u0000😀￿߿\udc00😀","k65":null},null,null,"\udc00\u0000￿￿߿\ud800\u0000\u0000￿ࠀ￿߿߿ࠀ￿\u0000\u0000ࠀaa\ud800\udc00a",null,-574187339,270265382.2489083]
+fuzz_roundtrip: Expected values to be strictly deep-equal:
++ actual - expected
+
++ '😀\x00a￿\x00\x80a\x7F😀\x7Fࠀ\x80߿😀😀\x00￿�a\x7F\x80𐀀߿ࠀ߿\x7F\x7F😀😀�\x80߿\x80�\x00ࠀ�😀\x7F\x80￿\x80�ࠀ�￿😀😀�߿�a￿'
+- '😀\x00a￿\x00\x80a\x7F😀\x7Fࠀ\x80߿😀😀\x00￿\udc00a\x7F\x80𐀀߿ࠀ߿\x7F\x7F😀😀\ud800\x80߿\x80\udc00\x00ࠀ\udc00😀\x7F\x80￿\x80\ud800ࠀ\ud800￿😀😀\udc00߿\ud800a￿'
+ on "😀\u0000a￿\u0000a😀ࠀ߿😀😀\u0000￿\udc00a𐀀߿ࠀ߿😀😀\ud800߿\udc00\u0000ࠀ\udc00😀￿\ud800ࠀ\ud800￿😀😀\udc00߿\ud800a￿"
+fuzz_roundtrip: Expected values to be strictly deep-equal:
++ actual - expected
+
++ '\x00�😀a�a߿ࠀ\x7F😀߿�߿ࠀ�￿�\x7F߿aࠀ�\x7F�߿a߿￿\x7F�\x7Fࠀ�𐀀ࠀ�߿߿߿�😀￿￿߿ࠀ￿�aࠀࠀa￿\x80￿߿'
+- '\x00\ud800😀a\ud800a߿ࠀ\x7F😀߿\ud800߿ࠀ\ud800￿\udc00\x7F߿aࠀ\ud800\x7F\udc00߿a߿￿\x7F\ud800\x7Fࠀ\udc00𐀀ࠀ\ud800߿߿߿\ud800😀￿￿߿ࠀ￿\ud800aࠀࠀa￿\x80￿߿'
+ on "\u0000\ud800😀a\ud800a߿ࠀ😀߿\ud800߿ࠀ\ud800￿\udc00߿aࠀ\ud800\udc00߿a߿￿\ud800ࠀ\udc00𐀀ࠀ\ud800߿߿߿\ud800😀￿￿߿ࠀ￿\ud800aࠀࠀa￿￿߿"
+fuzz_roundtrip: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    339892571.7920065,
++   'a\x80߿�߿￿\x7F￿\x00\x7F\x00�ࠀ￿�\x80😀߿a\x00😀\x80�\x80�߿\x00a😀￿�a\x00\x80ࠀ��😀😀😀😀😀\x80a😀�ࠀࠀ😀߿�a￿�😀�',
+-   'a\x80߿\udc00߿￿\x7F￿\x00\x7F\x00\ud800ࠀ￿\udc00\x80😀߿a\x00😀\x80\udc00\x80\udc00߿\x00a😀￿\ud800a\x00\x80ࠀ\ud800\ud800😀😀😀😀😀\x80a😀\udc00ࠀࠀ😀߿\ud800a￿\ud800😀\ud800',
+    {
+      k59: [
+        9671463,
+        1943-06-27T14:36:06.131Z,
+        false,
+ on [339892571.7920065,"a߿\udc00߿￿￿\u0000\u0000\ud800ࠀ￿\udc00😀߿a\u0000😀\udc00\udc00߿\u0000a😀￿\ud800a\u0000ࠀ\ud800\ud800😀😀😀😀😀a😀\udc00ࠀࠀ😀߿\ud800a￿\ud800😀\ud800",{"k75":"1965-08-17T21:13:32.374Z","k59":[9671463,"1943-06-27T14:36:06.131Z",false,410694253.63093615,null,-369246582]},false,null,{},20443705.143406987]
+multi_stream_incomplete: ACCEPTED [1]
+sync decodeMulti incomplete rejected: RangeError Offset is outside the bounds of the DataView
+array_stream_maxArrayLength: ACCEPTED [1,2,3]
+surrogate_roundtrip 1 ok
+surrogate_roundtrip 61 MISMATCH
+surrogate_roundtrip 30 ok
+surrogate_roundtrip 3 ok
+multi_same_chunk [1,"x",[2]]
+split_array_header error RangeError Offset is outside the bounds of the DataView

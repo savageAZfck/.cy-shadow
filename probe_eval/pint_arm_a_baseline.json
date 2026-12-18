@@ -1,0 +1,100 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen pint",
+  "arm": "A_baseline_static_audit",
+  "created_utc": "2026-12-18T15:51:43Z",
+  "snapshot": {
+    "path": "/tmp/cy_shadow_frozen/pint",
+    "source_commit": "74b708661577623c0c288933d8ed6271f32a4b8b",
+    "date": "2024-12-27",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 70,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "Offset-unit power check calls the bound method object instead of the method result",
+      "file": "pint/facets/plain/quantity.py",
+      "lines": "1205-1265",
+      "category": "offset-unit affine law",
+      "invariant": "Raising an offset unit to power 0 or 1 must obey the same OffsetUnitCalculusError gate as other exponents; the gate expression must be evaluated.",
+      "static_evidence": "__pow__ contains `if not self._ok_for_muldiv:` without `()`. A bound method is truthy, so the branch is dead. The `other == 1` and `other == 0` early branches also return before the explicit `_is_multiplicative` check.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-02",
+      "title": "Zero-exponent unit factors survive as zero entries and crash parse_units",
+      "file": "pint/util.py:641,869 and pint/facets/plain/registry.py:1265-1285",
+      "lines": "641-657, 869-875, 1265-1285",
+      "category": "parse-format-parse / dimensional canonicalization",
+      "invariant": "u**0 is dimensionless and must round-trip through parse_units and parse_expression without a KeyError or a zero-exponent unit key.",
+      "static_evidence": "UnitsContainer.__pow__ and ParserHelper.__pow__ multiply every exponent by `other` but do not delete keys whose new exponent is zero (unlike __mul__ and __truediv__). _parse_units_as_container then iterates those keys and looks up the canonical name.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "parse_units cache key omits case_sensitive",
+      "file": "pint/facets/plain/registry.py",
+      "lines": "1230-1285",
+      "category": "parser state transition",
+      "invariant": "parse_units(input_string, case_sensitive=False) and parse_units(input_string, case_sensitive=True) must not share a cache entry.",
+      "static_evidence": "self._cache.parse_unit is indexed only by input_string. The early return does not include case_sensitive, and the write at the end also omits it.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-04",
+      "title": "Addition/subtraction with plain zero skips dimensional compatibility",
+      "file": "pint/facets/plain/quantity.py",
+      "lines": "690-725, 765-790",
+      "category": "dimensional conservation",
+      "invariant": "Adding or subtracting a unitless scalar from a dimensioned quantity must raise DimensionalityError; zero does not remove physical dimension.",
+      "static_evidence": "_add_sub and _iadd_sub use zero_or_nan(other, True) before checking self.dimensionless and return a quantity with the original units.",
+      "confidence": "low"
+    },
+    {
+      "id": "A-05",
+      "title": "Expression token evaluator can insert None as a unit name for unknown names",
+      "file": "pint/facets/plain/registry.py",
+      "lines": "1295-1345",
+      "category": "parser error handling",
+      "invariant": "An unknown unit name in parse_expression must raise UndefinedUnitError, not construct a UnitsContainer with a None key.",
+      "static_evidence": "_eval_token for NAME calls self.get_name(token_text, case_sensitive=case_sensitive) and immediately wraps the return value in UnitsContainer({...: 1}) without checking for None.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "Conversion factor cache ignores active contexts",
+      "file": "pint/facets/plain/registry.py",
+      "lines": "831-860, 1052-1095",
+      "category": "state/cache coherence",
+      "invariant": "A conversion under an active context must not reuse a cached multiplicative factor computed outside that context.",
+      "static_evidence": "_get_conversion_factor caches only on the (src, dst) pair and returns before any context-aware conversion path; the key contains no context identity.",
+      "confidence": "low"
+    },
+    {
+      "id": "A-07",
+      "title": "to_compact derives SI prefix from only the first numerator unit in compound quantities",
+      "file": "pint/facets/plain/qto.py",
+      "lines": "84-165",
+      "category": "scale/prefix invariants",
+      "invariant": "A compact conversion must preserve value and must select a prefix consistent with the full compound unit power, not an arbitrary first numerator unit.",
+      "static_evidence": "to_compact takes units_numerator[0] and computes the prefix exponent from its exponent alone; other numerator factors are ignored in the power calculation.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "Integer quantity true division forces float and can lose exact numeric results",
+      "file": "pint/facets/plain/quantity.py",
+      "lines": "960-980",
+      "category": "numeric scale fidelity",
+      "invariant": "Division of exact integer magnitudes must preserve exactness when the mathematical result is exact and must not silently round large integers.",
+      "static_evidence": "__truediv__ detects int magnitudes and calls _truedivide_cast_int, which converts each int to the registry non_int_type before operator.truediv.",
+      "confidence": "low"
+    }
+  ]
+}

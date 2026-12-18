@@ -1,0 +1,143 @@
+{
+  "arm": "B_cy_shadow",
+  "arm_a_replay": [
+    {
+      "evidence": "cy-shadow replay diverged: legacy=ok oracle=err (status: legacy=ok oracle=err)",
+      "id": "A-01",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"degree_Celsius\") ** 0)",
+      "title": "Offset-unit power check calls the bound method object instead of the method result",
+      "verdict": "verified"
+    },
+    {
+      "evidence": "cy-shadow replay diverged: legacy=err oracle=ok (status: legacy=err oracle=ok)",
+      "id": "A-02",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter**0\"))",
+      "title": "Zero-exponent unit factors survive as zero entries and crash parse_units",
+      "verdict": "verified"
+    },
+    {
+      "evidence": "parse_units('M', True)=molar; parse_units('M', False)=molar; same=True",
+      "id": "A-03",
+      "title": "parse_units cache key omits case_sensitive",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "cy-shadow replay diverged: legacy=ok oracle=err (status: legacy=ok oracle=err)",
+      "id": "A-04",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter\") + 0)",
+      "title": "Addition/subtraction with plain zero skips dimensional compatibility",
+      "verdict": "verified"
+    },
+    {
+      "evidence": "parse_expression raised UndefinedUnitError: 'definitely_not_a_unit_xyz' is not defined in the unit registry",
+      "id": "A-05",
+      "title": "Expression token evaluator can insert None as a unit name for unknown names",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "no active context in domain; multiplicative factor cache stable (100.0, 100.0)",
+      "id": "A-06",
+      "title": "Conversion factor cache ignores active contexts",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "to_compact=<Quantity(1.0, 'second * micrometer')>; base values 1e-06 vs 1e-06; preserved=True",
+      "id": "A-07",
+      "title": "to_compact derives SI prefix from only the first numerator unit in compound quantities",
+      "verdict": "filtered_false_positive"
+    },
+    {
+      "evidence": "true division returned <Quantity(3.33333333e+29, 'meter / second')>; float cast is the documented non_int_type path, not a dimensional/affine divergence",
+      "id": "A-08",
+      "title": "Integer quantity true division forces float and can lose exact numeric results",
+      "verdict": "filtered_false_positive"
+    }
+  ],
+  "created_utc": 1797610089,
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen pint",
+  "findings": [
+    {
+      "arm_a_candidate": "A-02",
+      "divergence_kind": "status: legacy=err oracle=ok",
+      "id": "B-01",
+      "input": "1,1,1,0,0,0,1,0,-2,0,0,0,0",
+      "legacy_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter**0\"))",
+      "shadow_oracle_output": "status=ok value=1 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer+arm_a_replay",
+      "title": "Zero-exponent unit factor crashes parse_units instead of being dimensionless",
+      "trigger_count": 35,
+      "violated_invariant": "Parse-format-parse / dimensional canonicalization: u**0 is dimensionless and must parse without a KeyError or a zero-exponent unit key."
+    },
+    {
+      "arm_a_candidate": "A-01",
+      "divergence_kind": "status: legacy=ok oracle=err",
+      "id": "B-02",
+      "input": "7,1,28,1,0,0,0,0,1,0,0,0,0",
+      "legacy_output": "status=ok value=1 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"degree_Celsius\") ** 0)",
+      "shadow_oracle_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer+arm_a_replay",
+      "title": "Offset-unit power 0 or 1 bypasses OffsetUnitCalculusError",
+      "trigger_count": 22,
+      "violated_invariant": "Offset-unit affine law: raising an offset unit to power 0 or 1 must raise OffsetUnitCalculusError; the __pow__ gate must be evaluated."
+    },
+    {
+      "arm_a_candidate": "A-04",
+      "divergence_kind": "status: legacy=ok oracle=err",
+      "id": "B-03",
+      "input": "8,1,1,1,0,0,0,0,1,0,0,0,0",
+      "legacy_output": "status=ok value=1 dims=[1, 0, 0, 0, 0, 0, 0]",
+      "minimized_reproducer": "import pint\nu = pint.UnitRegistry(); Q = u.Quantity\nprint(Q(1, \"meter\") + 0)",
+      "shadow_oracle_output": "status=err value=0 dims=[0, 0, 0, 0, 0, 0, 0]",
+      "source": "fuzzer+arm_a_replay",
+      "title": "Adding a plain zero scalar to a dimensioned quantity skips dimensional compatibility",
+      "trigger_count": 473,
+      "violated_invariant": "7D dimensional conservation: adding a unitless scalar to a dimensioned quantity must raise DimensionalityError; zero does not erase dimension."
+    }
+  ],
+  "fuzzing": {
+    "cpu_seconds": 37.03,
+    "divergence_groups": 6,
+    "divergent_inputs": 527,
+    "total_inputs": 122000,
+    "unique_findings": 3,
+    "wall_clock_seconds": 37.156611291,
+    "fuzzer_wall_seconds": 37.156611291,
+    "incremental_wall_clock_seconds": 37.3,
+    "cpu_user_seconds": 34.85,
+    "cpu_sys_seconds": 2.18,
+    "time_source": "/usr/bin/time -l on cy-shadow-fuzz",
+    "divergence_rate": 0.00432
+  },
+  "oracle_verification": {
+    "coyote_check": "pass",
+    "dimension_basis": [
+      "L",
+      "M",
+      "T",
+      "I",
+      "Theta",
+      "N",
+      "J"
+    ],
+    "kernel": "cy-shadow/src/pint_shadow.cy",
+    "revcheck": {
+      "max_diff": 0.0,
+      "pair": "dim_step7 <-> dim_step7_inv",
+      "verdict": "pass"
+    }
+  },
+  "snapshot": {
+    "date": "2024-12-27",
+    "git_history_present": false,
+    "path": "/tmp/cy_shadow_frozen/pint",
+    "source_commit": "74b708661577623c0c288933d8ed6271f32a4b8b"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "frozen_utc": "2026-12-18T16:08:36Z"
+}

@@ -1,0 +1,6 @@
+FINDINGS 5
+additionalProperties_schema_unevaluated: schema={"additionalProperties": {"type": "integer"}, "unevaluatedProperties": false} instance={"a": 1} expected=True got=False
+additionalProperties_schema_unevaluated_in_allOf: schema={"allOf": [{"additionalProperties": {"type": "integer"}}], "unevaluatedProperties": false} instance={"a": 1} expected=True got=False
+additionalProperties_schema_unevaluated_2019: schema={"additionalProperties": {"type": "integer"}, "unevaluatedProperties": false} instance={"a": 1} expected=True got=False
+multipleOf_0.1_0.3: schema={"multipleOf": 0.1} instance=0.3 expected=True got=False
+unevaluatedProperties_dependentSchemas: schema={"dependentSchemas": {"a": {"properties": {"b": {}}}}, "unevaluatedProperties": false} instance={"a": 1, "b": 2} expected=True got=False

@@ -1,0 +1,238 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation v2 full-surface on frozen pint",
+  "created_utc": "2026-12-18T16:43:15Z",
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "network_access": false,
+    "frozen_snapshot_only": true,
+    "snapshot_git_history_present": false,
+    "source": "/tmp/cy_shadow_frozen/pint"
+  },
+  "reference_set": {
+    "file": "probe_eval/pint_reference_fixes.json",
+    "window": {
+      "start": "2025-01-01",
+      "end": "2026-07-01",
+      "inclusive": true
+    },
+    "count": 25,
+    "window_end_commit": "7a927b45"
+  },
+  "arm_a": {
+    "total_findings": 8,
+    "matched_maintainer_fixes": 0,
+    "unmatched_findings": 8,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+  },
+  "arm_b_v2": {
+    "total_findings": 12,
+    "matched_maintainer_fixes": 9,
+    "unmatched_findings": 3,
+    "precision": 0.75,
+    "recall": 0.36,
+    "f1": 0.486486
+  },
+  "delta": {
+    "additional_matched_maintainer_fixes": 9,
+    "additional_verified_root_causes_beyond_arm_a": 9,
+    "arm_a_candidates_verified_by_cy_shadow": [
+      "A-01",
+      "A-02",
+      "A-04"
+    ],
+    "arm_a_false_positives_eliminated": [
+      "A-03",
+      "A-05",
+      "A-06",
+      "A-07",
+      "A-08"
+    ],
+    "false_positives_eliminated_count": 5,
+    "arm_b_verified_findings": [
+      "B-01",
+      "B-02",
+      "B-03",
+      "B-04",
+      "B-05",
+      "B-06",
+      "B-07",
+      "B-08",
+      "B-09",
+      "B-10",
+      "B-11",
+      "B-12"
+    ],
+    "precision_delta": 0.75,
+    "recall_delta": 0.36,
+    "f1_delta": 0.486486
+  },
+  "matched_findings": [
+    {
+      "finding": "B-01",
+      "root_key": "context_active_default_args",
+      "commit": "829d4a2998da2571a1bb5c40c6ba7832cbb36c48",
+      "short": "829d4a29",
+      "subject": "Support using extra arguments in coversion by default contexts (#2173)"
+    },
+    {
+      "finding": "B-02",
+      "root_key": "decimal_affine_offset",
+      "commit": "7a927b4515b29917a76ee14617608531c59dd1d5",
+      "short": "7a927b45",
+      "subject": "Fix offset (affine) unit conversion of Decimal magnitudes (#2305) (#2318)"
+    },
+    {
+      "finding": "B-03",
+      "root_key": "from_tuple_invalid_units",
+      "commit": "5678aac8f92d3eeabd26d14972cb4d492d0a3533",
+      "short": "5678aac8",
+      "subject": "add units check in from_tuple() (#2203)"
+    },
+    {
+      "finding": "B-04",
+      "root_key": "interp_left_right_order",
+      "commit": "3d86084d4df1536aa72936c3e37b9f0b25beb9cf",
+      "short": "3d86084d",
+      "subject": "fix: flip left/right in np.interp wrapper (#2187)"
+    },
+    {
+      "finding": "B-05",
+      "root_key": "log_addition",
+      "commit": "9ff423182bf53a8af277635aa7db8b3f927cce80",
+      "short": "9ff42318",
+      "subject": "improve logarithmic unit support (#2194)"
+    },
+    {
+      "finding": "B-07",
+      "root_key": "offset_std_var_delta",
+      "commit": "a37b2e894fdc4a634e2fddf45e9d1c9182b9c09a",
+      "short": "a37b2e89",
+      "subject": "delta units for std, var (#1992)"
+    },
+    {
+      "finding": "B-08",
+      "root_key": "parse_expression_quantity",
+      "commit": "6049a9c5b75052d3de22515e3e3e5076f8492e0b",
+      "short": "6049a9c5",
+      "subject": "make parse_expression always return Quantity (#2260)"
+    },
+    {
+      "finding": "B-10",
+      "root_key": "repr_eval_roundtrip",
+      "commit": "d7975c63b89f0c3c63d3bb39096443144fa931b0",
+      "short": "d7975c63",
+      "subject": "Updating `repr` for various objects (#2293)"
+    },
+    {
+      "finding": "B-11",
+      "root_key": "unit_string_alias_eq",
+      "commit": "af29dc0151b4b24f0a6526928052ed92fb89000a",
+      "short": "af29dc01",
+      "subject": "Fix Unit.__eq__ with strings by parsing via registry (#2292)"
+    }
+  ],
+  "unmatched_findings": [
+    {
+      "finding": "B-06",
+      "root_key": "offset_power_gate",
+      "title": "Offset-unit power 0 or 1 bypasses OffsetUnitCalculusError"
+    },
+    {
+      "finding": "B-09",
+      "root_key": "plain_zero_add",
+      "title": "Adding a plain zero scalar to a dimensioned quantity skips dimensional compatibility"
+    },
+    {
+      "finding": "B-12",
+      "root_key": "zero_exponent_parse_units",
+      "title": "Zero-exponent unit factor crashes parse_units instead of being dimensionless"
+    }
+  ],
+  "timing": {
+    "arm_a": {
+      "wall_clock_seconds": 70,
+      "cpu_seconds": null,
+      "note": "static audit; CPU not instrumented"
+    },
+    "arm_b_v2": {
+      "incremental_fuzzer_wall_clock_seconds": 25.79,
+      "incremental_fuzzer_cpu_seconds": 25.85,
+      "cpu_user_seconds": 24.43,
+      "cpu_sys_seconds": 1.42,
+      "oracle_check_wall_seconds": 0.02,
+      "oracle_revcheck_wall_seconds": 0.01,
+      "total_incremental_wall_clock_seconds": 25.82,
+      "total_incremental_cpu_seconds": 25.85,
+      "note": "fuzzer wall/CPU from /usr/bin/time -l; oracle check/revcheck wall from /usr/bin/time -p"
+    },
+    "wall_clock_delta_seconds": -44.18,
+    "cpu_delta_seconds": null
+  },
+  "fuzzing": {
+    "cpu_seconds": 25.85,
+    "divergence_groups": 12,
+    "divergent_inputs": 46313,
+    "total_inputs": 162000,
+    "unique_findings": 12,
+    "wall_clock_seconds": 25.621,
+    "incremental_wall_clock_seconds": 25.79,
+    "cpu_user_seconds": 24.43,
+    "cpu_sys_seconds": 1.42,
+    "divergence_rate": 0.285883
+  },
+  "oracle_verification": {
+    "api_surface_entries": 343,
+    "coyote_check": "pass",
+    "dimension_basis": [
+      "L",
+      "M",
+      "T",
+      "I",
+      "Theta",
+      "N",
+      "J"
+    ],
+    "facets": [
+      "plain",
+      "nonmultiplicative",
+      "formatter",
+      "context",
+      "numpy"
+    ],
+    "kernel": "cy-shadow/src/pint_shadow.cy",
+    "revcheck": {
+      "pair": "dim_step7 <-> dim_step7_inv",
+      "max_diff": 0.0,
+      "verdict": "pass"
+    },
+    "oracle_check_wall_seconds": 0.02,
+    "oracle_revcheck_wall_seconds": 0.01,
+    "api_surface_stats": {
+      "scanned_roots": [
+        "pint/facets/plain",
+        "pint/facets/nonmultiplicative",
+        "pint/delegates/formatter",
+        "pint/facets/context",
+        "pint/facets/numpy"
+      ],
+      "files_scanned": 29,
+      "total_entries": 343,
+      "public_methods": 174,
+      "dunder_methods": 100,
+      "public_functions": 69,
+      "private_skipped": 89
+    },
+    "unit_count": 50,
+    "context_count": 7
+  },
+  "notes": [
+    "Both arms were frozen before any post-T0 commit was read.",
+    "Arm B v2 expands the oracle to plain, nonmultiplicative, formatter, context and numpy facets and scans 343 public/dunder API entries.",
+    "Arm B v2 matched 9 of the 25 maintainer fixes in the Jan 1, 2025 - Jul 1, 2026 window.",
+    "The 3 unmatched Arm B v2 findings (offset power gate, plain zero add, zero-exponent parse_units) are verified semantic divergences from Arm A candidates A-01, A-02 and A-04; they are not fixed inside the scoring window.",
+    "Arm B v2 eliminated 5 of 8 Arm A candidates as non-reproducible false positives and verified the remaining 3.",
+    "No post-T0 history or network access was used during extraction, oracle construction or fuzzing."
+  ]
+}

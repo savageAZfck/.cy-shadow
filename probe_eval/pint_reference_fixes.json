@@ -1,0 +1,228 @@
+{
+  "reference_set": "pint post-T0 maintainer fixes in window",
+  "window": {
+    "start": "2025-01-01",
+    "end": "2026-07-01",
+    "inclusive": true
+  },
+  "t0_commit": "74b708661577623c0c288933d8ed6271f32a4b8b",
+  "t0_date": "2024-12-27",
+  "window_end_commit": "7a927b45",
+  "criteria": "Maintainer commits on master in the window that correct incorrect runtime behavior, unit definitions, or API contract. Excludes features, new units/dimensions, typing, docs, CI/build, dependency workarounds, test-only changes, pure refactors, and reverted commits.",
+  "count": 25,
+  "fixes": [
+    {
+      "commit": "7a927b4515b29917a76ee14617608531c59dd1d5",
+      "short": "7a927b45",
+      "date": "2026-06-11",
+      "subject": "Fix offset (affine) unit conversion of Decimal magnitudes (#2305) (#2318)",
+      "commit_date": "2026-06-10",
+      "author_date": "2026-06-11"
+    },
+    {
+      "commit": "af29dc0151b4b24f0a6526928052ed92fb89000a",
+      "short": "af29dc01",
+      "date": "2026-04-05",
+      "subject": "Fix Unit.__eq__ with strings by parsing via registry (#2292)",
+      "commit_date": "2026-04-05",
+      "author_date": "2026-04-05"
+    },
+    {
+      "commit": "907619ff98efb82933978c35c918d89654ed2bd7",
+      "short": "907619ff",
+      "date": "2026-03-27",
+      "subject": "Fix regression #2290 (#2291)",
+      "commit_date": "2026-03-27",
+      "author_date": "2026-03-27"
+    },
+    {
+      "commit": "d7975c63b89f0c3c63d3bb39096443144fa931b0",
+      "short": "d7975c63",
+      "date": "2026-04-03",
+      "subject": "Updating `repr` for various objects (#2293)",
+      "commit_date": "2026-04-03",
+      "author_date": "2026-04-03"
+    },
+    {
+      "commit": "d4961b9ddecb284410ca6da421e57d75ec4145cc",
+      "short": "d4961b9d",
+      "date": "2026-03-12",
+      "subject": "Converting units without default definition to prefixed forms (#2261) (#2282)",
+      "commit_date": "2026-03-12",
+      "author_date": "2026-03-12"
+    },
+    {
+      "commit": "6049a9c5b75052d3de22515e3e3e5076f8492e0b",
+      "short": "6049a9c5",
+      "date": "2026-01-31",
+      "subject": "make parse_expression always return Quantity (#2260)",
+      "commit_date": "2026-01-31",
+      "author_date": "2026-01-31"
+    },
+    {
+      "commit": "7ecfe3cf098a6bfd89954f17bc214e3d26f0eb07",
+      "short": "7ecfe3cf",
+      "date": "2025-10-11",
+      "subject": "Cancelnans (#2241)",
+      "commit_date": "2025-10-11",
+      "author_date": "2025-10-11"
+    },
+    {
+      "commit": "5e5104d4bd0e09960a4ac688ea125fbab8f04ce2",
+      "short": "5e5104d4",
+      "date": "2025-09-20",
+      "subject": "Fix definition of pond (#2218)",
+      "commit_date": "2025-09-19",
+      "author_date": "2025-09-20"
+    },
+    {
+      "commit": "dcd6ebbf71bf981a0ab103f7f38c51d8dc81cf85",
+      "short": "dcd6ebbf",
+      "date": "2025-09-20",
+      "subject": "Fix definition of degree_Reaumur (#2221)",
+      "commit_date": "2025-09-19",
+      "author_date": "2025-09-20"
+    },
+    {
+      "commit": "714d61b9fe5311d672a864a50d9247086f50378b",
+      "short": "714d61b9",
+      "date": "2025-09-20",
+      "subject": "Fix definition of constant angstrom_star (#2224)",
+      "commit_date": "2025-09-19",
+      "author_date": "2025-09-20"
+    },
+    {
+      "commit": "59f62e1424261df818e7f84bbab252e51c3cde94",
+      "short": "59f62e14",
+      "date": "2025-09-20",
+      "subject": "Fix alias name for mercury_density_32F constant (#2223)",
+      "commit_date": "2025-09-19",
+      "author_date": "2025-09-20"
+    },
+    {
+      "commit": "28816e1f5b22333b9dc11d42258b481379ab2b04",
+      "short": "28816e1f",
+      "date": "2025-09-15",
+      "subject": "Fix definitions of quarter and drachm (#2217)",
+      "commit_date": "2025-09-15",
+      "author_date": "2025-09-15"
+    },
+    {
+      "commit": "f1217adbcb0ace0192e994ceae92ab544ff99cfe",
+      "short": "f1217adb",
+      "date": "2025-09-20",
+      "subject": "Remove alias karat for the unit of mass carat (#2222)",
+      "commit_date": "2025-09-19",
+      "author_date": "2025-09-20"
+    },
+    {
+      "commit": "bfb7fef1d5e732a9adb1493adf714310b91e7523",
+      "short": "bfb7fef1",
+      "date": "2025-09-07",
+      "subject": "fix numpy.dot error if the first parameter is a pint quantity and the second parameter isn't a pint quantity (#2214)",
+      "commit_date": "2025-09-07",
+      "author_date": "2025-09-07"
+    },
+    {
+      "commit": "5678aac8f92d3eeabd26d14972cb4d492d0a3533",
+      "short": "5678aac8",
+      "date": "2025-08-15",
+      "subject": "add units check in from_tuple() (#2203)",
+      "commit_date": "2025-08-15",
+      "author_date": "2025-08-15"
+    },
+    {
+      "commit": "268e06d963cb299756b97fbe9843fa9af04a1f75",
+      "short": "268e06d9",
+      "date": "2025-08-01",
+      "subject": "Improve default pressure unit definitions (#2186) (#2196)",
+      "commit_date": "2025-08-01",
+      "author_date": "2025-08-01"
+    },
+    {
+      "commit": "a0264aa4aa3a74f84930e320b1ca69f13b29609d",
+      "short": "a0264aa4",
+      "date": "2025-07-30",
+      "subject": "Fix Cannot divide a unit by a DataArray (#2193)",
+      "commit_date": "2025-07-30",
+      "author_date": "2025-07-30"
+    },
+    {
+      "commit": "fcfcb0eee082b76ddc1afb3dc8467c099bc6742e",
+      "short": "fcfcb0ee",
+      "date": "2025-07-30",
+      "subject": "fix Formatted scientific notation breaks in Python 3.13 (#2192)",
+      "commit_date": "2025-07-30",
+      "author_date": "2025-07-30"
+    },
+    {
+      "commit": "3d86084d4df1536aa72936c3e37b9f0b25beb9cf",
+      "short": "3d86084d",
+      "date": "2025-07-29",
+      "subject": "fix: flip left/right in np.interp wrapper (#2187)",
+      "commit_date": "2025-07-29",
+      "author_date": "2025-07-29"
+    },
+    {
+      "commit": "471abc80c2e28c08531d32ddc3ca381cae61c4bf",
+      "short": "471abc80",
+      "date": "2025-07-29",
+      "subject": "Construct fraction and eliminate common terms when calculating conversion factor to increase accuracy (#2108)",
+      "commit_date": "2025-07-29",
+      "author_date": "2025-07-29"
+    },
+    {
+      "commit": "a37b2e894fdc4a634e2fddf45e9d1c9182b9c09a",
+      "short": "a37b2e89",
+      "date": "2025-07-29",
+      "subject": "delta units for std, var (#1992)",
+      "commit_date": "2025-07-29",
+      "author_date": "2025-07-29"
+    },
+    {
+      "commit": "9ff423182bf53a8af277635aa7db8b3f927cce80",
+      "short": "9ff42318",
+      "date": "2025-07-30",
+      "subject": "improve logarithmic unit support (#2194)",
+      "commit_date": "2025-07-30",
+      "author_date": "2025-07-30"
+    },
+    {
+      "commit": "829d4a2998da2571a1bb5c40c6ba7832cbb36c48",
+      "short": "829d4a29",
+      "date": "2025-06-26",
+      "subject": "Support using extra arguments in coversion by default contexts (#2173)",
+      "commit_date": "2025-06-26",
+      "author_date": "2025-06-26"
+    },
+    {
+      "commit": "bff497d02893e310df98aab8d3334dd6c4483a02",
+      "short": "bff497d0",
+      "date": "2025-02-26",
+      "subject": "fix: using bfs algorithm for util.find_shortest_path",
+      "commit_date": "2025-02-26",
+      "author_date": "2025-02-26"
+    },
+    {
+      "commit": "c9f7e91db0d1279eca72a3283e4a0190e021792a",
+      "short": "c9f7e91d",
+      "date": "2024-11-10",
+      "subject": "fix: split split_format to keep lru_cache but use warning every time",
+      "commit_date": "2025-02-15",
+      "author_date": "2024-11-10"
+    }
+  ],
+  "matched_by_arm_a": [],
+  "matched_by_arm_b": [],
+  "window_end_reproducibility": {
+    "commit": "7a927b45",
+    "B-01_zero_exponent": "still raises KeyError: meter",
+    "B-02_offset_power": "still returns 1 dimensionless for Q(1, degree_Celsius) ** 0",
+    "B-03_plain_zero_add": "still returns 1 meter for Q(1, meter) + 0"
+  },
+  "notes": [
+    "No Arm A candidate and no Arm B finding matches a maintainer fix inside the specified window.",
+    "All three Arm B verified divergences still reproduce at the window-end commit 7a927b45.",
+    "Post-window commits are excluded from this reference set and from the score."
+  ]
+}
