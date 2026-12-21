@@ -1,0 +1,56 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T18:36:01Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen msgpack-javascript",
+  "findings": [],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 0.65,
+    "divergence_groups": 0,
+    "divergence_rate": 0.0,
+    "divergent_inputs": 0,
+    "total_inputs": 50000,
+    "unique_findings": 0,
+    "wall_clock_seconds": 0.473224583
+  },
+  "oracle_verification": {
+    "api_surface_entries": 56,
+    "coyote_check": "pass",
+    "kernel": "src/msgpack_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "msgpack-javascript",
+  "snapshot": {
+    "date": "2024-08-16T11:19:00+09:00",
+    "git_history_present": false,
+    "path": "frozen/msgpack-javascript",
+    "source_commit": "12046e78bd4100c66d03b10a6523e004df60bc6c"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.025,
+    "fuzzer_wall_clock_seconds": 0.473224583,
+    "incremental_wall_clock_seconds": 0.481,
+    "cpu_seconds": 0.65,
+    "cpu_user_seconds": 0.51,
+    "cpu_sys_seconds": 0.14,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 0
+  }
+}

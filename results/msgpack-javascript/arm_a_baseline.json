@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen msgpack-javascript",
+  "arm": "A_baseline_static_audit",
+  "repo": "msgpack-javascript",
+  "created_utc": "2026-12-21T18:02:18Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/msgpack-javascript",
+    "source_commit": "12046e78bd4100c66d03b10a6523e004df60bc6c",
+    "date": "2024-08-16",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 226,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "decodeMultiAsync silently ends on truncated arrays and ignores trailing bytes",
+      "file": "src/Decoder.ts",
+      "lines": "333-366",
+      "category": "stream state termination",
+      "invariant": "decodeArrayStream/decodeStream must throw on incomplete array items and unconsumed trailing bytes; an array stream must yield exactly arrayItemsLeft items and consume the whole stream.",
+      "static_evidence": "decodeMultiAsync has no post-loop check that arrayItemsLeft == 0 and no final hasRemaining(1) check. The catch at lines 356-360 swallows DataViewIndexOutOfBoundsError and the generator simply ends. A stream containing only 0x92 0x01 (array of 2 with 1 item) ends silently after yielding 1 instead of throwing; a final chunk with extra bytes after a complete array is not rejected unless another chunk arrives to trigger line 338.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "readArraySize accepts non-array type bytes and returns negative array sizes",
+      "file": "src/Decoder.ts",
+      "lines": "606-621",
+      "category": "parser header validation",
+      "invariant": "decodeArrayStream must reject a first header byte that is not a fixarray/array16/array32; the array size must be non-negative.",
+      "static_evidence": "readArraySize treats every headByte < 0xa0 as a fixarray via `return headByte - 0x90`, including positive fixint 0x00..0x7f (-144..-17) and fixmap 0x80..0x8f (-16..-1). Only 0x90..0x9f are fixarrays; 0xdc/0xdd are handled by the switch and all other bytes should throw DecodeError('Unrecognized array type byte'). A negative arrayItemsLeft never equals 0 in `--arrayItemsLeft === 0`, so the stream loop keeps decoding.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "Top-level array stream bypasses maxArrayLength",
+      "file": "src/Decoder.ts",
+      "lines": "343-348, 606-638",
+      "category": "resource limit enforcement",
+      "invariant": "maxArrayLength must cap both nested arrays (pushArrayState) and the top-level array read by decodeArrayStream.",
+      "static_evidence": "decodeArrayStream reads its top-level size via readArraySize() (lines 343-348), which returns readU16()/readU32()/fixarray size without checking this.maxArrayLength. The maxArrayLength check exists only in pushArrayState() (lines 632-638), used for nested arrays. With maxArrayLength=0, bytes 0x92 0x01 0x02 decoded via decodeArrayStream yield both items instead of throwing DecodeError.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "Empty top-level array with trailing bytes yields the next value as an array element",
+      "file": "src/Decoder.ts",
+      "lines": "338-354",
+      "category": "stream state transition",
+      "invariant": "When readArraySize() returns 0, decodeArrayStream must yield no items and must reject any remaining bytes as extra data.",
+      "static_evidence": "After reading the array header, the loop enters `while (true) { yield this.doDecodeSync(); if (--arrayItemsLeft === 0) break; }` unconditionally, before checking arrayItemsLeft. The `if (isArray && arrayItemsLeft === 0)` guard at line 338 only runs at the start of the next outer `for await` iteration. For a single chunk 0x90 0x01, arrayItemsLeft becomes 0, doDecodeSync yields 0x01 as an item, then arrayItemsLeft becomes -1 and the loop continues until MORE_DATA.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "Extension payload decoding enforces maxBinLength instead of maxExtLength",
+      "file": "src/Decoder.ts",
+      "lines": "670-692",
+      "category": "limit / API contract",
+      "invariant": "Extension payload length must be governed only by maxExtLength, not by the binary (bin) limit maxBinLength.",
+      "static_evidence": "decodeExtension(size, headOffset) checks size > this.maxExtLength then calls decodeBinary(size, headOffset + 1). decodeBinary immediately throws if byteLength > this.maxBinLength (lines 670-672). If a caller sets maxExtLength > maxBinLength (e.g. maxExtLength=100, maxBinLength=10), a 20-byte extension is rejected with 'Max length exceeded: bin length (20) > maxBinLength (10)' even though it is within maxExtLength; the two limits are conflated.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "BigInt64 encoding silently wraps values outside signed/unsigned 64-bit range",
+      "file": "src/Encoder.ts",
+      "lines": "251-261, 512-524",
+      "category": "numeric bounds / binary encoding",
+      "invariant": "Encoding a bigint outside [-2^63, 2^64-1] must fail; it must not wrap modulo 2^64 and decode to a different value.",
+      "static_evidence": "encodeBigInt64 sends non-negative bigints to writeBigUint64 (view.setBigUint64) and negative bigints to writeBigInt64 (view.setBigInt64). DataView#setBigUint64/setBigInt64 apply ToBigUint64/ToBigInt64 modulo 2^64, and there is no range check before the call. A bigint such as 2n**64n encodes as 0xcf followed by eight zero bytes and decodes as 0n; -(2n**63n)-1n wraps to max int64.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "Lone surrogate UTF-8 encoding is inconsistent and nonstandard at the 50-code-unit threshold",
+      "file": "src/utils/utf8.ts",
+      "lines": "41-92, 95-107",
+      "category": "UTF-8 encoding",
+      "invariant": "A string must encode to standard UTF-8 (lone surrogates replaced by U+FFFD) deterministically, independent of total string length.",
+      "static_evidence": "utf8EncodeJs writes lone surrogates (0xD800..0xDFFF not part of a valid pair) as 3-byte CESU-8 sequences because value remains < 0x10000 and it emits ((value>>12)&0xf)|0xe0; TextEncoder (used by utf8EncodeTE) replaces them with U+FFFD (EF BF BD). utf8Encode switches implementations at str.length > 50 (lines 101-106), so the same lone surrogate encodes to ED A0 80 in a short string and EF BF BD in a >50-unit string. The short output is invalid UTF-8 and differs from the WHATWG encoder.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "utf8DecodeJs accepts malformed/truncated UTF-8 and fabricates code units; result changes at 200-byte threshold",
+      "file": "src/utils/utf8.ts",
+      "lines": "111-161, 164-176",
+      "category": "UTF-8 decoding",
+      "invariant": "Decoding the same byte sequence must follow one UTF-8 standard (replacement on invalid or truncated sequences) regardless of byte length; malformed sequences must not be silently reinterpreted.",
+      "static_evidence": "utf8DecodeJs does not validate continuation bytes (it masks byte2/3/4 with & 0x3f) and does not check offset < end before consuming trailing continuation bytes; missing bytes become undefined & 0x3f = 0, producing arbitrary code units. Malformed bytes therefore decode differently for byteLength <= 200 (utf8DecodeJs) and > 200 (TextDecoder in utf8DecodeTD), and invalid sequences are accepted rather than replaced. E.g. bytes E2 82 (truncated 3-byte) or C0 80 (overlong NUL) decode to nonstandard strings below the threshold.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-09",
+      "title": "Timestamp encoding does not validate nsec range and overflows the 30-bit nsec field",
+      "file": "src/timestamp.ts",
+      "lines": "15-43",
+      "category": "binary format encoding",
+      "invariant": "TimeSpec nsec must be an integer in [0, 1e9); out-of-range or fractional values must be rejected or normalized before packing into the 34+30 bit timestamp64 format.",
+      "static_evidence": "encodeTimeSpecToTimestamp checks only sec>=0, nsec>=0 and sec<=TIMESTAMP64_MAX_SEC before using `view.setUint32(0, (nsec << 2) | (secHigh & 0x3))`. nsec is shifted without range/type validation; nsec >= 2^30 sets bits above bit 31 that are truncated by setUint32 and corrupts the secHigh2 field, and negative nsec falls into the timestamp96 branch where setUint32(0, nsec) wraps modulo 2^32. Non-integer sec/nsec are also truncated. No guard for nsec >= 1e9 or non-integer exists.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-10",
+      "title": "Invalid Date silently encodes as epoch timestamp96",
+      "file": "src/timestamp.ts",
+      "lines": "46-65",
+      "category": "timestamp API contract",
+      "invariant": "Encoding an invalid Date (time value NaN) must fail, not silently produce a valid timestamp for the epoch.",
+      "static_evidence": "encodeDateToTimeSpec does not check Number.isFinite(msec): for an Invalid Date, date.getTime() is NaN, so sec and nsec are NaN. encodeTimeSpecToTimestamp's condition `sec >= 0` is false for NaN, so it takes the timestamp96 branch and passes NaN to setUint32/setInt64, which convert NaN to 0. encodeTimestampExtension therefore returns a valid 12-byte payload of all zeros representing {sec:0,nsec:0} (1970-01-01T00:00:00Z), and decoding gives a valid epoch Date instead of an error.",
+      "confidence": "high"
+    }
+  ]
+}
