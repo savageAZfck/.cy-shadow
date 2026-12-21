@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen remeda T0 snapshot",
+  "arm": "A_baseline_static_audit",
+  "repo": "remeda",
+  "created_utc": "2026-12-21T17:53:15Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/remeda",
+    "source_commit": "fc2fd7e2f2ef0acabc5eba1185b2fc19f537eb6f",
+    "date": "2024-12-23T08:14:05+02:00",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 366,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "swapIndices treats index == length as in-bounds and extends arrays/strings",
+      "file": "src/swapIndices.ts",
+      "lines": "165-179",
+      "category": "array bounds / edge-case",
+      "invariant": "Out-of-bounds swap indices leave the input unchanged; valid indices satisfy 0 <= index < data.length after negative-index resolution.",
+      "static_evidence": "swapArray resolves positiveIndexA/B and guards only `positiveIndexA < 0 || positiveIndexA > data.length` (and the same for B). An index equal to data.length passes the guard. The assignments `result[positiveIndexA] = data[positiveIndexB]` and `result[positiveIndexB] = data[positiveIndexA]` then write to result[data.length], appending a new slot and writing undefined into the other slot. swapIndicesImplementation calls swapArray([...data], ...).join(\"\") for strings, so swapIndices(\"abc\", 3, 0) yields \"bca\" instead of the unchanged \"abc\", and swapIndices([1, 2], 2, 2) returns [1, 2, undefined] instead of a clone [1, 2].",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "Lazy take diverges from data-first take for non-integer and NaN counts",
+      "file": "src/take.ts",
+      "lines": "44-59",
+      "category": "lazy/data-first semantic parity",
+      "invariant": "The data-last lazy evaluator and the data-first implementation must return the same first n elements for every number n accepted by the signature.",
+      "static_evidence": "takeImplementation returns `array.slice(0, n)`, which uses ToIntegerOrInfinity coercion: slice(0, 1.5) truncates to index 1 and slice(0, NaN) resolves to slice(0, 0) returning []. lazyImplementation instead stores the floating count n in `remaining`, decrements by 1 per item and sets `done: remaining <= 0`. For n = 1.5: item 1 leaves remaining = 0.5 (done false, emitted), item 2 leaves remaining = -0.5 (done true, emitted) so the lazy path returns 2 items while take(array, 1.5) returns 1. For n = NaN: `n <= 0` is false and remaining stays NaN, so `remaining <= 0` is always false and every element is emitted, while take(array, NaN) returns [].",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "Lazy drop diverges from data-first drop for fractional counts",
+      "file": "src/drop.ts",
+      "lines": "118-136",
+      "category": "lazy/data-first semantic parity",
+      "invariant": "The data-last lazy evaluator and the data-first implementation must skip the same number of leading elements for every number n accepted by the signature.",
+      "static_evidence": "dropImplementation returns `n < 0 ? [...array] : array.slice(n)`. For n = 1.5, slice(1.5) coerces to slice(1) and drops 1 element. lazyImplementation stores `left = n` and uses `if (left > 0) { left -= 1; return SKIP_ITEM; }`. With left = 1.5 it skips item 1 (left becomes 0.5) and item 2 (left becomes -0.5), then emits item 3, so the lazy path drops 2 elements while data-first drop drops 1.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "Lazy zip/zipWith produce a phantom pair when the second array is empty",
+      "file": "src/zip.ts",
+      "lines": "78-86",
+      "category": "lazy evaluator boundary condition",
+      "invariant": "zip and zipWith must truncate the result to the shorter input, so an empty second array must yield an empty output.",
+      "static_evidence": "zip lazyImplementation returns `{ hasNext: true, next: [value, second[index]], done: index >= second.length - 1 }`. With second = [] the threshold is -1, so at index 0 the result still has hasNext true and next [value, undefined] while done is true. The pipe processor emits that item and then stops on done, so pipe([1, 2], zip([])) yields [[1, undefined]] instead of []. zipWith lazyImplementation repeats the same `done: index >= second.length - 1` expression (zipWith.ts lines 113-122), causing fn(first[0], undefined, 0, ...) to be called and one result emitted when second is empty. The data-first path calls map on the shorter array and correctly returns [].",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "Object-building helpers mishandle the '__proto__' key by writing into a plain {}",
+      "file": "src/countBy.ts",
+      "lines": "65-76",
+      "category": "prototype key handling / object construction",
+      "invariant": "Callback/mapper/value-derived keys must be stored as own enumerable properties without mutating the result object's prototype, including the special key '__proto__'.",
+      "static_evidence": "countByImplementation allocates `const out = {}` and executes `out[category] ??= 0; out[category] += 1`. For category '__proto__', `out['__proto__']` reads Object.prototype (not nullish), so `??= 0` is skipped; `+= 1` stringifies Object.prototype and the inherited __proto__ setter ignores the primitive assignment, leaving no own '__proto__' property and silently dropping the count. Sibling helpers use the same pattern: groupBy.ts lines 73-81 destructures `output[key]` (Object.prototype for '__proto__') and calls items.push(item), throwing TypeError; indexBy.ts line 69, invert.ts line 49, mapKeys.ts line 63 and mapValues.ts line 70 assign arbitrary keys into plain {} objects, so object values replace the prototype or primitive assignments are ignored.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "isDeepEqual checks object keys with `in`, so differing own keys can compare equal via inherited properties",
+      "file": "src/isDeepEqual.ts",
+      "lines": "139-159",
+      "category": "structural equality contract",
+      "invariant": "Two objects are deeply equal only if they have the same own keys and recursively equal values for each own key.",
+      "static_evidence": "After comparing Object.keys(data).length with Object.keys(other).length, the loop checks `if (!(key in other))` and reads `other[key]`. Because `in` walks the prototype chain, a missing own key can be satisfied by an inherited Object.prototype member. For example a = { x: 1, toString: Object.prototype.toString } and b = { x: 1, valueOf: Object.prototype.toString } have equal own-key counts; for key 'toString', `'toString' in b` is true through the shared prototype and `other['toString']` equals a's own value, so isDeepEqualImplementation returns true even though the own key sets {x, toString} and {x, valueOf} differ. Using Object.hasOwn(other, key) is required.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "pick includes inherited prototype properties because it uses the `in` operator",
+      "file": "src/pick.ts",
+      "lines": "59-66",
+      "category": "object property selection",
+      "invariant": "pick must copy only own properties of the source object; keys that are absent as own properties must not be added to the result.",
+      "static_evidence": "pickImplementation checks `if (key in object)` and then copies `object[key]`. `in` succeeds for inherited members such as 'toString', 'constructor' and 'valueOf'. When T is a string-keyed record (Keys extends ReadonlyArray<keyof T> allows arbitrary string keys), pick({ a: 1 } as Record<string, number>, ['toString']) returns an object containing Object.prototype.toString instead of omitting the missing key, and the result unexpectedly carries a function value that was never an own property of the input.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "isShallowEqual treats nested NaN and signed zero inconsistently with top-level values",
+      "file": "src/isShallowEqual.ts",
+      "lines": "89-129,132-148",
+      "category": "equality symmetry/consistency",
+      "invariant": "Shallow equality must apply the same leaf-value equality rule to nested properties and map values as it applies to the top-level arguments.",
+      "static_evidence": "Top-level check `if (a === b || Object.is(a, b)) return true;` accepts NaN (Object.is(NaN, NaN) is true) and also accepts 0 vs -0 (0 === -0 is true). The property loop uses `if (valueA !== valueB || !Object.is(valueA, valueB)) return false;`, which requires both strict equality and Object.is: for NaN, `valueA !== valueB` is true so nested NaN always fails; for 0 vs -0, Object.is is false so nested signed zeros fail. Thus isShallowEqual(NaN, NaN) is true while isShallowEqual([NaN], [NaN]) is false, and isShallowEqual(0, -0) is true while isShallowEqual([0], [-0]) is false. isMapShallowEqual repeats the same compound condition at line 142.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "clone drops null prototype and misses own '__proto__' keys when copying plain objects",
+      "file": "src/clone.ts",
+      "lines": "55-97",
+      "category": "plain-object clone fidelity",
+      "invariant": "clone supports plain objects (isPlainObject defines these as having prototype Object.prototype or null) and must preserve own keys and prototype semantics.",
+      "static_evidence": "cloneImplementation routes any non-Date/RegExp object to deepCloneObject, which allocates `const copiedValue = {}` unconditionally. Cloning Object.create(null) therefore returns an object with Object.prototype instead of a null-prototype object, changing behavior of subsequent property lookups. The copy loop iterates Object.entries(value) and performs `copiedValue[k] = ...`; an own enumerable '__proto__' key (for example produced by JSON.parse('{\"__proto__\":{\"a\":1}}')) invokes the inherited __proto__ setter instead of creating an own data property, so the key is lost and the clone's prototype is changed. Symbol own keys are also skipped by Object.entries even though clone's docs only exclude class instances and other built-ins.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "sample with non-integer or NaN sampleSize returns the wrong number of elements",
+      "file": "src/sample.ts",
+      "lines": "100-150",
+      "category": "numeric bounds / count validation",
+      "invariant": "sample must return at most sampleSize elements for a non-negative sampleSize and must handle non-integer or NaN sizes consistently with the other array count APIs.",
+      "static_evidence": "sampleImplementation only guards `sampleSize <= 0` and `sampleSize >= data.length`; it does not truncate or reject non-integers or NaN. `actualSampleSize = Math.min(sampleSize, data.length - sampleSize)` can remain fractional. For data length 3 and sampleSize 1.5, actualSampleSize is 1.5; the `while (sampleIndices.size < actualSampleSize)` loop adds indices until size becomes 2 (since 1 < 1.5), then `sampleSize === actualSampleSize` is true and the function returns 2 elements, exceeding the requested 1.5 (and slice-like truncation would yield 1). For sampleSize = NaN both guards are false, actualSampleSize is NaN, the loop never runs, `sampleSize === actualSampleSize` is false, and the final filter with an empty Set returns the entire array instead of an empty or rejected result.",
+      "confidence": "medium"
+    }
+  ]
+}

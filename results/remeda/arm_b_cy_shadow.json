@@ -1,0 +1,74 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T18:37:05Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen remeda",
+  "findings": [
+    {
+      "divergence_kind": "payload: legacy=[0,0] oracle=[]",
+      "id": "B-01",
+      "input": "1,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=[0,0]",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as R from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/remeda/src/index.ts\";\nimport fs from \"node:fs\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const len = norm(a, 6), arr = [b, c, d, e, f].slice(0, len).map((x) => norm(x, 5)), res = R.chunk(arr, d);\n      return [\"ok\", JSON.stringify(res)];\n    }\n    if (op === 1) {\n      const arr = [a, b, c, d].map((x) => norm(x, 4)), other = [e, f].map((x) => norm(x, 4)), res = R.difference(arr, other);\n      return [\"ok\", JSON.stringify(res)];\n    }\n    if (op === 2) {\n      const arr = [a, b, c, d, e].map((x) => norm(x, 4)), res = R.unique(arr);\n      return [\"ok\", JSON.stringify(res)];\n    }\n    if (op === 3) {\n      const min = norm(b, 4), max = min + norm(c, 4), res = R.clamp(a, { min, max });\n      return [\"ok\", String(res)];\n    }\n    if (op === 4) {\n      const start = norm(a, 9) - 4, end = norm(b, 9) - 4, res = R.range(start, end);\n      return [\"ok\", JSON.stringify(res)];\n    }\n    if (op === 5) {\n      const arr = [a, b, c, d, e].map((x) => norm(x, 13) - 6), res = R.sortBy(arr, (x) => x);\n      return [\"ok\", JSON.stringify(res)];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [1,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"[]\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok [0,0]\nEXPECTED: ok []\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/remeda/reproducers/remeda_B-01.ts",
+      "reproducer_sha256": "1e71bb0227754c86cb3d157a392a5f317612689f31858f072d8249bb588d9bbc",
+      "reproducer_verified": true,
+      "root_key": "op1|value",
+      "shadow_oracle_output": "status=ok value=[]",
+      "source": "fuzzer",
+      "title": "difference preserves removed duplicates",
+      "trigger_count": 3394,
+      "violated_invariant": "difference returns the elements of the first array not present in the second, preserving order and duplicates of kept elements."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 0.84,
+    "divergence_groups": 1,
+    "divergence_rate": 0.06788,
+    "divergent_inputs": 3394,
+    "total_inputs": 50000,
+    "unique_findings": 1,
+    "wall_clock_seconds": 0.591358083
+  },
+  "oracle_verification": {
+    "api_surface_entries": 527,
+    "coyote_check": "pass",
+    "kernel": "src/remeda_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "remeda",
+  "snapshot": {
+    "date": "2024-12-23T08:14:05+02:00",
+    "git_history_present": false,
+    "path": "frozen/remeda",
+    "source_commit": "fc2fd7e2f2ef0acabc5eba1185b2fc19f537eb6f"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.024,
+    "fuzzer_wall_clock_seconds": 0.591358083,
+    "incremental_wall_clock_seconds": 0.598,
+    "cpu_seconds": 0.84,
+    "cpu_user_seconds": 0.61,
+    "cpu_sys_seconds": 0.23,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 1
+  }
+}
