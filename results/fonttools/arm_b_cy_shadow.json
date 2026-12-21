@@ -1,0 +1,56 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:13:44Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen fonttools",
+  "findings": [],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 0.54,
+    "divergence_groups": 0,
+    "divergence_rate": 0.0,
+    "divergent_inputs": 0,
+    "total_inputs": 50000,
+    "unique_findings": 0,
+    "wall_clock_seconds": 0.468455208
+  },
+  "oracle_verification": {
+    "api_surface_entries": 13722,
+    "coyote_check": "pass",
+    "kernel": "src/fonttools_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "fonttools",
+  "snapshot": {
+    "date": "2024-12-22T10:44:06-05:00",
+    "git_history_present": false,
+    "path": "frozen/fonttools",
+    "source_commit": "68dbfba5c47c1a978d15c861750c8eda7c4a1be5"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.024,
+    "fuzzer_wall_clock_seconds": 0.468455208,
+    "incremental_wall_clock_seconds": 0.476,
+    "cpu_seconds": 0.54,
+    "cpu_user_seconds": 0.43,
+    "cpu_sys_seconds": 0.11,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 0
+  }
+}

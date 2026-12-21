@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen fonttools",
+  "arm": "A_baseline_static_audit",
+  "repo": "fonttools",
+  "created_utc": "2026-12-21T19:09:09Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/fonttools",
+    "source_commit": "68dbfba5c47c1a978d15c861750c8eda7c4a1be5",
+    "date": "2024-12-22",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 300,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "versionToFixed sends decimal strings starting with 0 to int(..., 0), rejecting values such as \"0.5\"",
+      "file": "Lib/fontTools/misc/fixedTools.py",
+      "lines": "242-253",
+      "category": "version parsing / base-0 int conversion",
+      "invariant": "versionToFixed should accept ordinary decimal version strings such as \"0.5\" and convert them through ensureVersionIsLong.",
+      "static_evidence": "Line 251 chooses int(value, 0) whenever value.startswith(\"0\"), else float(value). For \"0.5\", int(\"0.5\", 0) raises ValueError; for \"00010000\" Python base-0 parsing also raises ValueError due to leading zeros. The docstring promises a candidate table version number string, not a Python literal only.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "nearestMultipleShortestRepr uses bankers round for integer-spanning values instead of otRound",
+      "file": "Lib/fontTools/misc/roundTools.py",
+      "lines": "56-92",
+      "category": "rounding / tie-breaking",
+      "invariant": "Rounding to the nearest multiple of factor should use the same half-up OpenType rule as otRound for tie cases.",
+      "static_evidence": "After computing value = otRound(value/factor)*factor, when int(lo) != int(hi) line 83 returns str(float(round(value))) using Python built-in round (half-to-even). For value=2.5 and factor=1, otRound gives 3 while this branch returns \"2.0\"; for value=3.5 it returns \"4.0\", so tie behavior depends on parity.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "quantizeRect multiplies the floor/ceil float by factor before int conversion and can round a boundary inward",
+      "file": "Lib/fontTools/misc/arrayTools.py",
+      "lines": "287-305",
+      "category": "floating-point bounds / rectangle quantization",
+      "invariant": "quantizeRect should enclose the input rectangle on multiples of factor and never produce a narrower rectangle.",
+      "static_evidence": "Lines 301-304 compute int(math.floor(xMin / factor) * factor) and int(math.ceil(xMax / factor) * factor). For large magnitudes or non-exact factors, the multiplication can round in floating point before int truncation (for example values near 2**53 or factors like 0.1 although factor>=1 is required), potentially shrinking a bound. Candidate is numerical-precision risk.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-04",
+      "title": "asInt16 silently accepts values outside the signed 16-bit range",
+      "file": "Lib/fontTools/misc/arrayTools.py",
+      "lines": "110-119",
+      "category": "range validation / integer conversion",
+      "invariant": "asInt16 should reject or clamp values that cannot be represented as signed 16-bit integers.",
+      "static_evidence": "The function maps every float through int(math.floor(i + 0.5)) with no range check; 40000.0 returns 40000 and -40000.0 returns -40000 even though both are outside int16. The name and docstring promise conversion to 16-bit signed integers.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-05",
+      "title": "Transform.inverse divides by a zero determinant instead of raising a domain error",
+      "file": "Lib/fontTools/misc/transform.py",
+      "lines": "319-337",
+      "category": "singular matrix handling / exception contract",
+      "invariant": "Inverting a singular affine transform should raise ValueError (or equivalent), not leak ZeroDivisionError.",
+      "static_evidence": "Lines 333-336 compute det = xx*yy - yx*xy and immediately divide by det with no check. Transform(1, 2, 2, 4, 0, 0) has det 0 and inverse() raises ZeroDivisionError.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "binary2num accepts every non-\"0\" character as a 1 bit, turning invalid strings into numbers",
+      "file": "Lib/fontTools/misc/textTools.py",
+      "lines": "79-86",
+      "category": "input validation / parser laxness",
+      "invariant": "binary2num should accept only 0/1 digits and reject other characters.",
+      "static_evidence": "Line 84 tests if digit != \"0\": l = l | 1. Strings such as \"2\", \"abc\", or \"0x1\" are silently parsed as bits instead of raising ValueError, producing results unrelated to their text.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "fixedToStr and floatToFixedToStr do not enforce the documented precisionBits <= 16 ceiling",
+      "file": "Lib/fontTools/misc/fixedTools.py",
+      "lines": "113-145,193-212",
+      "category": "api contract / missing validation",
+      "invariant": "precisionBits above the documented maximum of 16 should raise ValueError.",
+      "static_evidence": "The docstrings state precisionBits is up to a maximum of 16, but both functions compute scale = 1 << precisionBits with no bounded check. Very large precisionBits can construct huge integers or collapse shortest-representation rounding without an error.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "ensureVersionIsLong converts negative version numbers to negative fixed-point values",
+      "file": "Lib/fontTools/misc/fixedTools.py",
+      "lines": "216-239",
+      "category": "version validation / negative input",
+      "invariant": "An OpenType table version is an unsigned long; negative candidate versions should be rejected rather than encoded as negative fixed-point values.",
+      "static_evidence": "Line 231 only checks value < 0x10000, which includes all negative values; ensureVersionIsLong(-1.0) calls floatToFixed(-1.0, 16) and returns -65536 instead of rejecting the unsigned version.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "timestampFromString raises AssertionError when the weekday does not match the date",
+      "file": "Lib/fontTools/misc/timeTools.py",
+      "lines": "56-64",
+      "category": "timestamp parsing / exception contract",
+      "invariant": "A malformed or inconsistent timestamp string should raise ValueError, not AssertionError (which disappears under python -O).",
+      "static_evidence": "The parser computes the weekday index and uses assert t.weekday() == wkday_idx at line 63. A string such as \"Mon Jan  1 00:00:00 1970\" (Jan 1 1970 was Thursday) raises AssertionError instead of a parse ValueError; under -O the consistency check is skipped entirely.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "readHex silently drops bytes chunks and can return an empty result for mixed input",
+      "file": "Lib/fontTools/misc/textTools.py",
+      "lines": "28-31",
+      "category": "hex parsing / input filtering",
+      "invariant": "readHex should decode all hex chunks in its content iterable or reject non-string chunks instead of silently ignoring them.",
+      "static_evidence": "Line 30 joins only chunks where isinstance(chunk, str); bytes chunks such as b\"4142\" are skipped without error, so readHex([b\"4142\"]) returns b\"\" rather than b\"AB\" or a TypeError.",
+      "confidence": "medium"
+    }
+  ]
+}
