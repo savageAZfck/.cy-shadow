@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen openlayers",
+  "arm": "A_baseline_static_audit",
+  "repo": "openlayers",
+  "created_utc": "2026-12-21T19:08:39Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers",
+    "source_commit": "7c7701c4f90d8add552bf6cf09082bcd238c47aa",
+    "date": "2024-12-31",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 120,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "coordinate.equals ignores the second coordinate's length and treats shorter and longer coordinates as equal",
+      "file": "src/ol/coordinate.js",
+      "lines": "241-250",
+      "category": "API contract / equality",
+      "invariant": "Two coordinates are equal only when every component matches, including the case where one coordinate has extra dimensions.",
+      "static_evidence": "The loop iterates from coordinate1.length-1 down to 0 and compares coordinate1[i] != coordinate2[i]. It never checks coordinate1.length === coordinate2.length. With coordinate1=[1,2] and coordinate2=[1,2,3], the loop checks indexes 1 and 0 and returns true even though the second coordinate has an extra component; the reverse argument order returns false, so equality is also asymmetric.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "coordinate.getWorldsAway uses a strict upper comparison, leaving coordinates at the upper world boundary unwrapped",
+      "file": "src/ol/coordinate.js",
+      "lines": "410-441",
+      "category": "wrap boundary / contract mismatch",
+      "invariant": "coordinate.wrapX documents the projection extent as lower-inclusive and upper-exclusive; a coordinate at the upper extent edge must wrap to the lower edge.",
+      "static_evidence": "wrapX says 'The lower projection extent boundary is inclusive, the upper one exclusive', and extent.wrapX tests `center[0] >= projectionExtent[2]` when wrapping. getWorldsAway instead checks `(coordinate[0] < projectionExtent[0] || coordinate[0] > projectionExtent[2])`, so coordinate[0] === projectionExtent[2] produces worldsAway=0 and wrapX returns the coordinate unchanged. This makes coordinate.wrapX and extent.wrapX disagree at the upper seam.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "Polygon interior-point scanline divides by zero for horizontal edges and inserts NaN intersections",
+      "file": "src/ol/geom/flat/interiorpoint.js",
+      "lines": "41-43",
+      "category": "numeric edge case / NaN",
+      "invariant": "Interior-point computation must produce finite intersection X values for any polygon boundary, including horizontal edges.",
+      "static_evidence": "Line 41 accepts edges when `(y <= y1 && y2 <= y) || (y1 <= y && y <= y2)`. A horizontal edge with y1 === y2 === y satisfies the condition, then line 42 computes `(y - y1) / (y2 - y1)`, which is 0/0 = NaN. That NaN is pushed into intersections and sorted; x1 becomes NaN, so the segment scan and linearRingsContainsXY test can reject the true interior interval or return the fallback center.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "linearRingLength returns NaN for an empty ring instead of zero length",
+      "file": "src/ol/geom/flat/length.js",
+      "lines": "33-39",
+      "category": "empty geometry / degenerate value",
+      "invariant": "Length of an empty linear ring is zero, matching lineStringLength's zero result for an empty coordinate range.",
+      "static_evidence": "linearRingLength calls lineStringLength (which returns 0 for offset === end), then unconditionally reads `flatCoordinates[end - stride]` and `flatCoordinates[offset]`. For empty flatCoordinates and offset=end=0, these are undefined; dx/dy become NaN and `perimeter += Math.sqrt(NaN)` returns NaN rather than 0.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "linearRingssContainsXY loses the coordinate offset after an empty polygon ring list",
+      "file": "src/ol/geom/flat/contains.js",
+      "lines": "126-144",
+      "category": "multi-polygon iteration / empty polygon",
+      "invariant": "Each polygon in a multi-polygon must be tested using the offset advanced past the previous polygon's rings, even if a polygon has an empty ends list.",
+      "static_evidence": "At line 141, after testing polygon i, the loop executes `offset = ends[ends.length - 1]`. If ends is empty, ends[-1] is undefined, so offset becomes undefined for the next polygon. Subsequent linearRingsContainsXY calls read flatCoordinates[undefined], yielding false even when a later polygon contains the point.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "Polyline signed/unsigned integer codec uses 32-bit bitwise shifts and breaks round-trips for large magnitudes",
+      "file": "src/ol/format/Polyline.js",
+      "lines": "275-333",
+      "category": "integer overflow / codec",
+      "invariant": "encodeSignedIntegers followed by decodeSignedIntegers must round-trip all safe integer values, including coordinates scaled by the default factor.",
+      "static_evidence": "encodeSignedIntegers uses `num << 1` and `~(num << 1)`, which coerce numbers to signed 32-bit integers; decodeUnsignedIntegers accumulates via `current |= (b & 0x1f) << shift` and `shift += 5` with no 32-bit masking. Any scaled value outside the 31-bit range wraps or truncates, so the encode/decode round-trip changes sign or magnitude even though encodeFloats accepts arbitrary numeric arrays.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "binarySearch returns a bitwise-complement insertion point while its JSDoc promises -1 for missing items",
+      "file": "src/ol/array.js",
+      "lines": "14-42",
+      "category": "API contract / return value",
+      "invariant": "The public binarySearch contract returns -1 when an item is not found, or the function's documentation and callers must agree on a negative insertion point.",
+      "static_evidence": "The JSDoc says 'If it can't be found it'll return -1', but line 42 returns `found ? low : ~low`. For a missing needle that would be inserted after index 0 (for example haystack [1,3], needle 2), the function returns ~1 = -2; for insertion at index 2 in a larger array it returns ~2 = -3. Direct API callers checking `=== -1` misinterpret a missing value as found.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "padNumber prepends zero padding before the minus sign for negative numbers",
+      "file": "src/ol/string.js",
+      "lines": "9-19",
+      "category": "string formatting / sign handling",
+      "invariant": "Zero-padding a negative number to a width must keep the minus sign first (for example -5 width 3 becomes -05).",
+      "static_evidence": "padNumber computes the decimal position as index of '.' or numberString.length, then returns `new Array(1 + width - decimal).join('0') + numberString`. For number=-5, width=3, numberString='-5' has length 2, decimal=2, so it returns '0' + '-5' = '0-5'. It does not special-case a leading '-' or '+' sign; negative inputs are formatted with the sign inside the padded field.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-09",
+      "title": "WKT lexer accepts malformed scientific exponents and trailing sign characters, silently truncating with parseFloat",
+      "file": "src/ol/format/WKT.js",
+      "lines": "192-212",
+      "category": "parser validation / numeric token",
+      "invariant": "WKT numeric tokens must be valid decimal or scientific literals; malformed tokens must raise an error rather than parse to a different number.",
+      "static_evidence": "readNumber_ sets scientificNotation on the first e/E and then allows every subsequent '-' or '+' anywhere in the token without requiring a digit after the sign. For input '1e2-3', the loop consumes all characters, then `parseFloat('1e2-3')` returns 100 instead of rejecting the malformed exponent or tokenizing a separator. Similarly repeated signs such as '1e+-2' are consumed.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "math.toFixed binary floating-point rounding returns wrong fixed-decimal values for values like 1.005",
+      "file": "src/ol/math.js",
+      "lines": "174-178",
+      "category": "floating-point rounding",
+      "invariant": "toFixed(n, decimals) should round to the nearest value with at most the requested number of decimal digits, including half-up cases such as 1.005 to 2 decimals.",
+      "static_evidence": "toFixed multiplies by Math.pow(10, decimals), calls Math.round, and divides back. For n=1.005 and decimals=2, 1.005 * 100 evaluates to 100.49999999999999 in binary floating point, so Math.round returns 100 and toFixed returns 1 instead of 1.01. Scaling by powers of ten does not correct the representation error before rounding.",
+      "confidence": "medium"
+    }
+  ]
+}

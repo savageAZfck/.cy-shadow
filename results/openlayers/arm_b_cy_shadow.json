@@ -1,0 +1,125 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:14:21Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen openlayers",
+  "findings": [
+    {
+      "divergence_kind": "payload: legacy=true oracle=false",
+      "id": "B-01",
+      "input": "0,0,0,0,0,0,1",
+      "legacy_output": "status=ok value=true",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as coordinate from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/coordinate.js\";\nimport * as extent from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/extent.js\";\nimport * as length from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/length.js\";\nimport * as interior from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/interiorpoint.js\";\nimport * as polyline from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/format/Polyline.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const x = norm(a, 9) - 4, y = norm(b, 9) - 4, c1 = [x, y];\n      if (norm(d, 2) === 1)\n        c1.push(norm(c, 9) - 4);\n      const c2 = [x, y];\n      if (norm(f, 2) === 1)\n        c2.push(norm(e, 9) - 4);\n      return [\"ok\", coordinate.equals(c1, c2) ? \"true\" : \"false\"];\n    }\n    if (op === 1) {\n      const x = [-541, -540, -360, -181, -180, -179, -1, 0, 1, 179, 180, 181, 359, 360, 361, 540][norm(a, 16)], y = norm(b, 21) - 10, projection = { canWrapX: () => !0, getExtent: () => [-180, -90, 180, 90] }, out = coordinate.wrapX([x, y], projection);\n      return [\"ok\", String(out[0]) + \",\" + String(out[1])];\n    }\n    if (op === 2) {\n      if (norm(a, 7) === 0)\n        return [\"ok\", String(length.linearRingLength([], 0, 0, 2))];\n      const w = norm(b, 5) + 1, h = norm(c, 5) + 1, x = norm(d, 5) - 2, y = norm(e, 5) - 2, ring = [x, y, x + w, y, x + w, y + h, x, y + h, x, y];\n      return [\"ok\", String(length.linearRingLength(ring, 0, ring.length, 2))];\n    }\n    if (op === 3) {\n      const sx = norm(a, 11) - 5, sy = norm(b, 11) - 5, ex = norm(c, 11) - 5, ey = norm(d, 11) - 5, cx = norm(e, 7) - 3, cy = norm(f, 7) - 3, ext = [cx - 2, cy - 2, cx + 2, cy + 2];\n      return [\"ok\", extent.intersectsSegment(ext, [sx, sy], [ex, ey]) ? \"true\" : \"false\"];\n    }\n    if (op === 4) {\n      const dx = norm(a, 5) - 2, dy = norm(b, 5) - 2, flat = [dx, dy, dx + 10, dy, dx + 10, dy + 5, dx + 5, dy + 5, dx + 5, dy + 10, dx, dy + 10, dx, dy], centers = [dx + 5, dy + 5], res = interior.getInteriorPointOfArray(flat, 0, [flat.length], 2, centers, 0);\n      return [\"ok\", Number.isFinite(res[0]) && Number.isFinite(res[1]) && Number.isFinite(res[2]) && res[2] >= 0 ? \"good\" : \"bad:\" + String(res[2])];\n    }\n    if (op === 5) {\n      const unit = [1, 10, 100, 1000, 1e4][norm(a, 5)], x = (norm(b, 21) - 10) * unit + (norm(c, 7) - 3), y = (norm(d, 21) - 10) * unit + (norm(e, 7) - 3), enc = polyline.encodeFloats([x, y], 1e5), dec = polyline.decodeFloats(enc, 1e5);\n      return [\"ok\", JSON.stringify(dec)];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [0,0,0,0,0,0,1];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"false\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok true\nEXPECTED: ok false\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/openlayers/reproducers/openlayers_B-01.ts",
+      "reproducer_sha256": "0bf9098ceba3e038272596760a96ff41db76119a92b846f1091ec63bdae62ced",
+      "reproducer_verified": true,
+      "root_key": "op0|value",
+      "shadow_oracle_output": "status=ok value=false",
+      "source": "fuzzer",
+      "title": "coordinate.equals ignores length differences and is asymmetric",
+      "trigger_count": 2083,
+      "violated_invariant": "coordinate.equals(c1, c2) is true only when both coordinates have the same length and identical components."
+    },
+    {
+      "divergence_kind": "payload: legacy=180,-10 oracle=-180,-10",
+      "id": "B-02",
+      "input": "1,10,0,0,0,0,0",
+      "legacy_output": "status=ok value=180,-10",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as coordinate from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/coordinate.js\";\nimport * as extent from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/extent.js\";\nimport * as length from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/length.js\";\nimport * as interior from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/interiorpoint.js\";\nimport * as polyline from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/format/Polyline.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const x = norm(a, 9) - 4, y = norm(b, 9) - 4, c1 = [x, y];\n      if (norm(d, 2) === 1)\n        c1.push(norm(c, 9) - 4);\n      const c2 = [x, y];\n      if (norm(f, 2) === 1)\n        c2.push(norm(e, 9) - 4);\n      return [\"ok\", coordinate.equals(c1, c2) ? \"true\" : \"false\"];\n    }\n    if (op === 1) {\n      const x = [-541, -540, -360, -181, -180, -179, -1, 0, 1, 179, 180, 181, 359, 360, 361, 540][norm(a, 16)], y = norm(b, 21) - 10, projection = { canWrapX: () => !0, getExtent: () => [-180, -90, 180, 90] }, out = coordinate.wrapX([x, y], projection);\n      return [\"ok\", String(out[0]) + \",\" + String(out[1])];\n    }\n    if (op === 2) {\n      if (norm(a, 7) === 0)\n        return [\"ok\", String(length.linearRingLength([], 0, 0, 2))];\n      const w = norm(b, 5) + 1, h = norm(c, 5) + 1, x = norm(d, 5) - 2, y = norm(e, 5) - 2, ring = [x, y, x + w, y, x + w, y + h, x, y + h, x, y];\n      return [\"ok\", String(length.linearRingLength(ring, 0, ring.length, 2))];\n    }\n    if (op === 3) {\n      const sx = norm(a, 11) - 5, sy = norm(b, 11) - 5, ex = norm(c, 11) - 5, ey = norm(d, 11) - 5, cx = norm(e, 7) - 3, cy = norm(f, 7) - 3, ext = [cx - 2, cy - 2, cx + 2, cy + 2];\n      return [\"ok\", extent.intersectsSegment(ext, [sx, sy], [ex, ey]) ? \"true\" : \"false\"];\n    }\n    if (op === 4) {\n      const dx = norm(a, 5) - 2, dy = norm(b, 5) - 2, flat = [dx, dy, dx + 10, dy, dx + 10, dy + 5, dx + 5, dy + 5, dx + 5, dy + 10, dx, dy + 10, dx, dy], centers = [dx + 5, dy + 5], res = interior.getInteriorPointOfArray(flat, 0, [flat.length], 2, centers, 0);\n      return [\"ok\", Number.isFinite(res[0]) && Number.isFinite(res[1]) && Number.isFinite(res[2]) && res[2] >= 0 ? \"good\" : \"bad:\" + String(res[2])];\n    }\n    if (op === 5) {\n      const unit = [1, 10, 100, 1000, 1e4][norm(a, 5)], x = (norm(b, 21) - 10) * unit + (norm(c, 7) - 3), y = (norm(d, 21) - 10) * unit + (norm(e, 7) - 3), enc = polyline.encodeFloats([x, y], 1e5), dec = polyline.decodeFloats(enc, 1e5);\n      return [\"ok\", JSON.stringify(dec)];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [1,10,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"-180,-10\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok 180,-10\nEXPECTED: ok -180,-10\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/openlayers/reproducers/openlayers_B-02.ts",
+      "reproducer_sha256": "ef4eabb65d46fe1f06ee5d3ccaec64299bda14dc3d3d264ee9b8697a75cb63c7",
+      "reproducer_verified": true,
+      "root_key": "op1|value",
+      "shadow_oracle_output": "status=ok value=-180,-10",
+      "source": "fuzzer",
+      "title": "coordinate.wrapX leaves upper world boundary unwrapped",
+      "trigger_count": 521,
+      "violated_invariant": "coordinate.wrapX wraps x into the projection extent [minX, maxX), lower inclusive and upper exclusive."
+    },
+    {
+      "divergence_kind": "value: legacy=NaN oracle=0",
+      "id": "B-03",
+      "input": "2,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=NaN",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as coordinate from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/coordinate.js\";\nimport * as extent from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/extent.js\";\nimport * as length from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/length.js\";\nimport * as interior from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/interiorpoint.js\";\nimport * as polyline from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/format/Polyline.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const x = norm(a, 9) - 4, y = norm(b, 9) - 4, c1 = [x, y];\n      if (norm(d, 2) === 1)\n        c1.push(norm(c, 9) - 4);\n      const c2 = [x, y];\n      if (norm(f, 2) === 1)\n        c2.push(norm(e, 9) - 4);\n      return [\"ok\", coordinate.equals(c1, c2) ? \"true\" : \"false\"];\n    }\n    if (op === 1) {\n      const x = [-541, -540, -360, -181, -180, -179, -1, 0, 1, 179, 180, 181, 359, 360, 361, 540][norm(a, 16)], y = norm(b, 21) - 10, projection = { canWrapX: () => !0, getExtent: () => [-180, -90, 180, 90] }, out = coordinate.wrapX([x, y], projection);\n      return [\"ok\", String(out[0]) + \",\" + String(out[1])];\n    }\n    if (op === 2) {\n      if (norm(a, 7) === 0)\n        return [\"ok\", String(length.linearRingLength([], 0, 0, 2))];\n      const w = norm(b, 5) + 1, h = norm(c, 5) + 1, x = norm(d, 5) - 2, y = norm(e, 5) - 2, ring = [x, y, x + w, y, x + w, y + h, x, y + h, x, y];\n      return [\"ok\", String(length.linearRingLength(ring, 0, ring.length, 2))];\n    }\n    if (op === 3) {\n      const sx = norm(a, 11) - 5, sy = norm(b, 11) - 5, ex = norm(c, 11) - 5, ey = norm(d, 11) - 5, cx = norm(e, 7) - 3, cy = norm(f, 7) - 3, ext = [cx - 2, cy - 2, cx + 2, cy + 2];\n      return [\"ok\", extent.intersectsSegment(ext, [sx, sy], [ex, ey]) ? \"true\" : \"false\"];\n    }\n    if (op === 4) {\n      const dx = norm(a, 5) - 2, dy = norm(b, 5) - 2, flat = [dx, dy, dx + 10, dy, dx + 10, dy + 5, dx + 5, dy + 5, dx + 5, dy + 10, dx, dy + 10, dx, dy], centers = [dx + 5, dy + 5], res = interior.getInteriorPointOfArray(flat, 0, [flat.length], 2, centers, 0);\n      return [\"ok\", Number.isFinite(res[0]) && Number.isFinite(res[1]) && Number.isFinite(res[2]) && res[2] >= 0 ? \"good\" : \"bad:\" + String(res[2])];\n    }\n    if (op === 5) {\n      const unit = [1, 10, 100, 1000, 1e4][norm(a, 5)], x = (norm(b, 21) - 10) * unit + (norm(c, 7) - 3), y = (norm(d, 21) - 10) * unit + (norm(e, 7) - 3), enc = polyline.encodeFloats([x, y], 1e5), dec = polyline.decodeFloats(enc, 1e5);\n      return [\"ok\", JSON.stringify(dec)];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [2,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"0\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok NaN\nEXPECTED: ok 0\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/openlayers/reproducers/openlayers_B-03.ts",
+      "reproducer_sha256": "7edfd38bfb98886764fbea856b927652614be55e72d405bf79257f4d22e3c435",
+      "reproducer_verified": true,
+      "root_key": "op2|value",
+      "shadow_oracle_output": "status=ok value=0",
+      "source": "fuzzer",
+      "title": "linearRingLength returns NaN for empty linear ring",
+      "trigger_count": 1191,
+      "violated_invariant": "linearRingLength is zero for an empty linear ring and equals the exact closed perimeter for an axis-aligned rectangle."
+    },
+    {
+      "divergence_kind": "payload: legacy=[] oracle=[-100003,-100003]",
+      "id": "B-04",
+      "input": "5,4,0,0,0,0,0",
+      "legacy_output": "status=ok value=[]",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as coordinate from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/coordinate.js\";\nimport * as extent from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/extent.js\";\nimport * as length from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/length.js\";\nimport * as interior from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/geom/flat/interiorpoint.js\";\nimport * as polyline from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/openlayers/src/ol/format/Polyline.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const x = norm(a, 9) - 4, y = norm(b, 9) - 4, c1 = [x, y];\n      if (norm(d, 2) === 1)\n        c1.push(norm(c, 9) - 4);\n      const c2 = [x, y];\n      if (norm(f, 2) === 1)\n        c2.push(norm(e, 9) - 4);\n      return [\"ok\", coordinate.equals(c1, c2) ? \"true\" : \"false\"];\n    }\n    if (op === 1) {\n      const x = [-541, -540, -360, -181, -180, -179, -1, 0, 1, 179, 180, 181, 359, 360, 361, 540][norm(a, 16)], y = norm(b, 21) - 10, projection = { canWrapX: () => !0, getExtent: () => [-180, -90, 180, 90] }, out = coordinate.wrapX([x, y], projection);\n      return [\"ok\", String(out[0]) + \",\" + String(out[1])];\n    }\n    if (op === 2) {\n      if (norm(a, 7) === 0)\n        return [\"ok\", String(length.linearRingLength([], 0, 0, 2))];\n      const w = norm(b, 5) + 1, h = norm(c, 5) + 1, x = norm(d, 5) - 2, y = norm(e, 5) - 2, ring = [x, y, x + w, y, x + w, y + h, x, y + h, x, y];\n      return [\"ok\", String(length.linearRingLength(ring, 0, ring.length, 2))];\n    }\n    if (op === 3) {\n      const sx = norm(a, 11) - 5, sy = norm(b, 11) - 5, ex = norm(c, 11) - 5, ey = norm(d, 11) - 5, cx = norm(e, 7) - 3, cy = norm(f, 7) - 3, ext = [cx - 2, cy - 2, cx + 2, cy + 2];\n      return [\"ok\", extent.intersectsSegment(ext, [sx, sy], [ex, ey]) ? \"true\" : \"false\"];\n    }\n    if (op === 4) {\n      const dx = norm(a, 5) - 2, dy = norm(b, 5) - 2, flat = [dx, dy, dx + 10, dy, dx + 10, dy + 5, dx + 5, dy + 5, dx + 5, dy + 10, dx, dy + 10, dx, dy], centers = [dx + 5, dy + 5], res = interior.getInteriorPointOfArray(flat, 0, [flat.length], 2, centers, 0);\n      return [\"ok\", Number.isFinite(res[0]) && Number.isFinite(res[1]) && Number.isFinite(res[2]) && res[2] >= 0 ? \"good\" : \"bad:\" + String(res[2])];\n    }\n    if (op === 5) {\n      const unit = [1, 10, 100, 1000, 1e4][norm(a, 5)], x = (norm(b, 21) - 10) * unit + (norm(c, 7) - 3), y = (norm(d, 21) - 10) * unit + (norm(e, 7) - 3), enc = polyline.encodeFloats([x, y], 1e5), dec = polyline.decodeFloats(enc, 1e5);\n      return [\"ok\", JSON.stringify(dec)];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [5,4,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"[-100003,-100003]\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok []\nEXPECTED: ok [-100003,-100003]\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/openlayers/reproducers/openlayers_B-04.ts",
+      "reproducer_sha256": "68aea8a06795a82b192b4e232fc676c4134109f311118005ae54b58e20f0e35f",
+      "reproducer_verified": true,
+      "root_key": "op5|value",
+      "shadow_oracle_output": "status=ok value=[-100003,-100003]",
+      "source": "fuzzer",
+      "title": "Polyline encode/decode round-trip corrupts large magnitudes",
+      "trigger_count": 1625,
+      "violated_invariant": "Polyline encodeFloats followed by decodeFloats round-trips integer coordinates exactly at the default 1e5 factor."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 1.4,
+    "divergence_groups": 4,
+    "divergence_rate": 0.1084,
+    "divergent_inputs": 5420,
+    "total_inputs": 50000,
+    "unique_findings": 4,
+    "wall_clock_seconds": 1.4581945
+  },
+  "oracle_verification": {
+    "api_surface_entries": 936,
+    "coyote_check": "pass",
+    "kernel": "src/openlayers_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "openlayers",
+  "snapshot": {
+    "date": "2024-12-31T12:57:17+01:00",
+    "git_history_present": false,
+    "path": "frozen/openlayers",
+    "source_commit": "7c7701c4f90d8add552bf6cf09082bcd238c47aa"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.022,
+    "fuzzer_wall_clock_seconds": 1.4581945,
+    "incremental_wall_clock_seconds": 1.465,
+    "cpu_seconds": 1.4,
+    "cpu_user_seconds": 0.95,
+    "cpu_sys_seconds": 0.45,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 4
+  }
+}
