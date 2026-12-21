@@ -1,0 +1,56 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:18:26Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen weasyprint",
+  "findings": [],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 0.64,
+    "divergence_groups": 0,
+    "divergence_rate": 0.0,
+    "divergent_inputs": 0,
+    "total_inputs": 50000,
+    "unique_findings": 0,
+    "wall_clock_seconds": 0.581207875
+  },
+  "oracle_verification": {
+    "api_surface_entries": 939,
+    "coyote_check": "pass",
+    "kernel": "src/weasyprint_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "weasyprint",
+  "snapshot": {
+    "date": "2024-12-29T23:53:55+01:00",
+    "git_history_present": false,
+    "path": "frozen/weasyprint",
+    "source_commit": "93a14096c89ba31072d3f7a1f87a7e68217372d4"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.03,
+    "fuzzer_wall_clock_seconds": 0.581207875,
+    "incremental_wall_clock_seconds": 0.589,
+    "cpu_seconds": 0.64,
+    "cpu_user_seconds": 0.53,
+    "cpu_sys_seconds": 0.11,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 0
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen weasyprint",
+  "arm": "A_baseline_static_audit",
+  "repo": "weasyprint",
+  "created_utc": "2026-12-21T19:10:59Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/weasyprint",
+    "source_commit": "93a14096c89ba31072d3f7a1f87a7e68217372d4",
+    "date": "2024-12-29",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 420,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "HTML handler membership test uses box.element_tag but dispatches on element.tag",
+      "file": "weasyprint/html.py",
+      "lines": "66-75",
+      "category": "handler lookup mismatch",
+      "invariant": "A box whose element_tag is registered must dispatch to the handler for that same tag without raising KeyError.",
+      "static_evidence": "handle_element tests `if box.element_tag in HTML_HANDLERS` at line 71, then calls `HTML_HANDLERS[element.tag]` at line 72. If the box tag and element tag differ (for example a synthesized/pseudo box or namespaced element), membership is true for box.element_tag while lookup uses a different key and raises KeyError. The lookup should use box.element_tag or confirm both tags match.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "W3C date regex accepts impossible month and day zero values",
+      "file": "weasyprint/html.py",
+      "lines": "312-348",
+      "category": "validation gap",
+      "invariant": "parse_w3c_date accepts only valid calendar month (01-12) and day (01-31) values and returns None for invalid dates.",
+      "static_evidence": "W3C_DATE_RE uses `(?P<month>0\\d|1[012])` and `(?P<day>[012]\\d|3[01])`. The first month alternative accepts 00, and the day alternatives accept 00. parse_w3c_date then returns `string` unchanged whenever the regex matches, so metadata dates such as `2024-00-00` are accepted as valid.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "parse_function accepts a leading comma in functional notation",
+      "file": "weasyprint/css/utils.py",
+      "lines": "412-433",
+      "category": "CSS token validation",
+      "invariant": "A CSS function argument list may not start with a comma; parse_function must return None for leading, repeated, or trailing commas.",
+      "static_evidence": "last_is_comma starts as False at line 414. On the first token, if it is a comma, `last_is_comma and is_comma` at line 418 is false because last_is_comma is still false; only consecutive commas trigger that check. The leading comma sets last_is_comma True, then the following token resets it, and a valid argument list is returned. Trailing comma is rejected at the end, but a leading comma is silently accepted.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "Numeric counter style indexes symbol zero before checking empty symbol list",
+      "file": "weasyprint/css/counters.py",
+      "lines": "224-231",
+      "category": "empty collection crash",
+      "invariant": "render_value must fall back to decimal (or handle the style safely) when a numeric counter style has fewer than two symbols, including for counter value zero.",
+      "static_evidence": "For system == 'numeric', line 225 checks `if counter_value == 0:` and line 226 immediately evaluates `counter['symbols'][0]`. The length check `if length < 2: return decimal` occurs only in the else branch at lines 229-231, so a numeric style with an empty symbols list raises IndexError at value 0 instead of returning the decimal fallback.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "Additive counter fallback receives residual counter_value after subtracting symbols",
+      "file": "weasyprint/css/counters.py",
+      "lines": "248-258",
+      "category": "state mutation in fallback",
+      "invariant": "When an additive counter style cannot represent the requested value, the fallback must receive the original counter value, not a value reduced by already emitted symbols.",
+      "static_evidence": "The additive branch loops over additive_symbols and at line 251 mutates `counter_value -= weight * repetitions`. If the loop ends with `initial is None`, line 255-258 calls `self.render_value(counter_value, counter['fallback'] or 'decimal', ...)` using the mutated residual value. For additive styles whose symbols cannot make the original value (for example gaps or leftover remainder), fallback renders the wrong number instead of the requested value.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "Arc angle normalization adds full turns to an already non-negative angle",
+      "file": "weasyprint/svg/path.py",
+      "lines": "112-119",
+      "category": "SVG arc geometry",
+      "invariant": "Arc sweep angles must be normalized independently to [0, 2*pi) without changing an angle that is already non-negative.",
+      "static_evidence": "Lines 115-118 use `while angle1 < 0 or angle2 < 0: angle1 += 2*pi; angle2 += 2*pi` (the loop body adds 2*pi to both angles). If only one angle is negative and the other is positive, the positive angle is also incremented by one or more full turns. That changes the sweep span and can select the wrong arc or produce an oversized B\u00e9zier split.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "Arc flag parsing indexes string[0] without checking remaining length",
+      "file": "weasyprint/svg/path.py",
+      "lines": "56-63",
+      "category": "malformed input crash",
+      "invariant": "Malformed SVG arc commands with missing large-arc or sweep flags should be rejected or skipped, not raise IndexError.",
+      "static_evidence": "After reading rx, ry and rotation, the parser does `large, string = string[0], string[1:].strip()` and `sweep, string = string[0], string[1:].strip()` at lines 58-59. There is no guard that string is non-empty or has at least two characters before indexing. A truncated `A` command raises IndexError from path parsing.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "Matrix.invert divides by zero for singular affine matrices",
+      "file": "weasyprint/matrix.py",
+      "lines": "16-35",
+      "category": "degenerate math input",
+      "invariant": "Inverting a singular 3x3 transformation matrix must fail explicitly or return a defined fallback, not perform division by zero.",
+      "static_evidence": "The invert property computes d = self.determinant at line 18 and directly divides each cofactor by d at lines 21-33. For a singular matrix such as Matrix(1, 2, 2, 4, 0, 0), determinant is 0 and the property raises ZeroDivisionError. There is no singularity check and no documented exception contract.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-09",
+      "title": "parse_color_stop compares parse_color output to currentcolor string",
+      "file": "weasyprint/css/utils.py",
+      "lines": "386-400",
+      "category": "color keyword handling",
+      "invariant": "A gradient color stop using currentcolor must be recognized before parsing to a concrete color and must not be rejected as invalid.",
+      "static_evidence": "parse_color_stop calls tinycss2.color4.parse_color(tokens[0]) and then branches on `if color == 'currentcolor'` at line 390. tinycss2.color4.parse_color returns an RGBA/color object or None for keywords it cannot parse; the plain string comparison can miss the currentcolor keyword, after which `color is not None` is false and the function raises InvalidValues.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "default_url_fetcher accepts gzip/deflate only for exact lowercase Content-Encoding values",
+      "file": "weasyprint/urls.py",
+      "lines": "233-246",
+      "category": "HTTP header handling",
+      "invariant": "Content-Encoding values are case-insensitive and may contain multiple codings; gzip and deflate responses must be recognized independent of header casing or whitespace.",
+      "static_evidence": "The fetcher retrieves `response_info.get('Content-Encoding')` at line 233 and compares with `== 'gzip'` and `== 'deflate'` at lines 234 and 236. A header value such as `GZip`, `gzip `, or a comma-separated coding list fails both equality checks and the compressed body is returned as an un-decoded raw file object.",
+      "confidence": "medium"
+    }
+  ]
+}
