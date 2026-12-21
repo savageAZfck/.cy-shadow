@@ -1,0 +1,91 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T18:43:01Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen jsonschema",
+  "findings": [
+    {
+      "divergence_kind": "value: legacy=0 oracle=1",
+      "id": "B-01",
+      "input": "0,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=0",
+      "minimized_reproducer": "#!/Applications/Xcode.app/Contents/Developer/usr/bin/python3\nimport json, sys\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/jsonschema'\nfor p in ('/tmp/cy_shadow_deps/jsonschema', FROZEN):\n    sys.path.insert(0, p)\nfrom jsonschema import Draft202012Validator, Draft201909Validator, Draft7Validator\nfields = [0, 0, 0, 0, 0, 0, 0]\nop, a, b, c, d, e, f = fields\ndef norm(x, m): return abs(int(x)) % m\nstatus, payload = \"ok\", \"\"\ntry:\n    if op == 0:\n        DIVS = [('0.1', 1, 10), ('0.01', 1, 100), ('0.001', 1, 1000), ('2.5', 25, 10), ('0.0001', 1, 10000), ('3', 3, 1), ('0.3', 3, 10), ('0.25', 25, 100)]; VALS = [('0.3', 3, 10), ('0.03', 3, 100), ('0.35', 35, 100), ('7.5', 75, 10), ('0.0075', 75, 10000), ('1', 1, 1), ('0', 0, 1), ('-0.3', -3, 10), ('0.6', 6, 10), ('15', 15, 1), ('2.5', 25, 10), ('0.0003', 3, 10000)]\n        div_s, dn, dd = DIVS[norm(a, len(DIVS))]\n        val_s, vn, vd = VALS[norm(b, len(VALS))]\n        vcls = [Draft202012Validator, Draft201909Validator, Draft7Validator][norm(e, 3)]\n        r = vcls({\"multipleOf\": float(div_s)}).is_valid(json.loads(val_s))\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 1:\n        insts = [(0, {}, False), (1, {'x': 1}, False), (2, {'y': 2}, False), (3, {'x': 1, 'y': 2}, False), (4, {'x': 1, 'y': 's'}, False), (5, {'x': 's'}, False)]\n        variant = norm(a, 6); param = d\n        bool_ap = (param % 2 == 0); int_ap = {\"type\": \"integer\"}\n        def ms(variant, param):\n            if variant == 0: return {\"additionalProperties\": bool_ap, \"unevaluatedProperties\": False}\n            if variant == 1: return {\"additionalProperties\": int_ap, \"unevaluatedProperties\": False}\n            if variant == 2:\n                kind = param % 3; ap = True if kind == 0 else (False if kind == 1 else int_ap)\n                return {\"allOf\": [{\"additionalProperties\": ap}], \"unevaluatedProperties\": False}\n            if variant == 3:\n                kind = param % 3; ap = True if kind == 0 else (False if kind == 1 else int_ap)\n                return {\"properties\": {\"x\": {\"type\": \"integer\"}}, \"additionalProperties\": ap, \"unevaluatedProperties\": False}\n            if variant == 4:\n                return {\"properties\": {\"x\": {\"type\": \"integer\"}}, \"additionalProperties\": True, \"unevaluatedProperties\": False}\n            return {\"additionalProperties\": False, \"unevaluatedProperties\": False}\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls(ms(variant, param)).is_valid(insts[norm(b, 6)][1])\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 2:\n        ui = [[[1], [True]], [[True], [1]], [1, True], [True, 1], [1, 1.0], [1.0, 1], [0, False], [{'a': 1}, {'a': 1}], [[1], [1]]]\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls({\"uniqueItems\": True}).is_valid(ui[norm(a, len(ui))])\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 3:\n        ec = [({'enum': [[1]]}, [True]), ({'const': [1]}, [True]), ({'enum': [1]}, True), ({'const': 1}, True), ({'enum': [[1]]}, [1]), ({'const': {'a': 1}}, {'a': 1.0}), ({'const': 0}, False), ({'enum': [0]}, [False])]\n        schema, instance = ec[norm(a, len(ec))]\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls(schema).is_valid(instance)\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 4:\n        ac = [({'items': False}, []), ({'items': False}, [1]), ({'items': True}, [1]), ({'items': {'type': 'integer'}}, ['x'])]\n        schema, instance = ac[norm(a, len(ac))]\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls(schema).is_valid(instance)\n        status, payload = \"ok\", \"1\" if r else \"0\"\nexcept Exception as exc:\n    status, payload = \"err:\" + type(exc).__name__, \"\"\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", 'ok', '1')\nif (status, payload) != ('ok', '1'):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: ok 0\nEXPECTED: ok 1\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/jsonschema/reproducers/jsonschema_B-01.py",
+      "reproducer_sha256": "b9c46a7cdf3aa593a7d1832d67333e123e363ceff717a67ac69c92e3af1e3e34",
+      "reproducer_verified": true,
+      "root_key": "op0|value",
+      "shadow_oracle_output": "status=ok value=1",
+      "source": "fuzzer",
+      "title": "multipleOf rejects exact decimal multiples",
+      "trigger_count": 887,
+      "violated_invariant": "JSON Schema multipleOf must accept values that are exact decimal multiples of the divisor."
+    },
+    {
+      "divergence_kind": "value: legacy=0 oracle=1",
+      "id": "B-02",
+      "input": "1,1,1,0,0,0,0",
+      "legacy_output": "status=ok value=0",
+      "minimized_reproducer": "#!/Applications/Xcode.app/Contents/Developer/usr/bin/python3\nimport json, sys\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/jsonschema'\nfor p in ('/tmp/cy_shadow_deps/jsonschema', FROZEN):\n    sys.path.insert(0, p)\nfrom jsonschema import Draft202012Validator, Draft201909Validator, Draft7Validator\nfields = [1, 1, 1, 0, 0, 0, 0]\nop, a, b, c, d, e, f = fields\ndef norm(x, m): return abs(int(x)) % m\nstatus, payload = \"ok\", \"\"\ntry:\n    if op == 0:\n        DIVS = [('0.1', 1, 10), ('0.01', 1, 100), ('0.001', 1, 1000), ('2.5', 25, 10), ('0.0001', 1, 10000), ('3', 3, 1), ('0.3', 3, 10), ('0.25', 25, 100)]; VALS = [('0.3', 3, 10), ('0.03', 3, 100), ('0.35', 35, 100), ('7.5', 75, 10), ('0.0075', 75, 10000), ('1', 1, 1), ('0', 0, 1), ('-0.3', -3, 10), ('0.6', 6, 10), ('15', 15, 1), ('2.5', 25, 10), ('0.0003', 3, 10000)]\n        div_s, dn, dd = DIVS[norm(a, len(DIVS))]\n        val_s, vn, vd = VALS[norm(b, len(VALS))]\n        vcls = [Draft202012Validator, Draft201909Validator, Draft7Validator][norm(e, 3)]\n        r = vcls({\"multipleOf\": float(div_s)}).is_valid(json.loads(val_s))\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 1:\n        insts = [(0, {}, False), (1, {'x': 1}, False), (2, {'y': 2}, False), (3, {'x': 1, 'y': 2}, False), (4, {'x': 1, 'y': 's'}, False), (5, {'x': 's'}, False)]\n        variant = norm(a, 6); param = d\n        bool_ap = (param % 2 == 0); int_ap = {\"type\": \"integer\"}\n        def ms(variant, param):\n            if variant == 0: return {\"additionalProperties\": bool_ap, \"unevaluatedProperties\": False}\n            if variant == 1: return {\"additionalProperties\": int_ap, \"unevaluatedProperties\": False}\n            if variant == 2:\n                kind = param % 3; ap = True if kind == 0 else (False if kind == 1 else int_ap)\n                return {\"allOf\": [{\"additionalProperties\": ap}], \"unevaluatedProperties\": False}\n            if variant == 3:\n                kind = param % 3; ap = True if kind == 0 else (False if kind == 1 else int_ap)\n                return {\"properties\": {\"x\": {\"type\": \"integer\"}}, \"additionalProperties\": ap, \"unevaluatedProperties\": False}\n            if variant == 4:\n                return {\"properties\": {\"x\": {\"type\": \"integer\"}}, \"additionalProperties\": True, \"unevaluatedProperties\": False}\n            return {\"additionalProperties\": False, \"unevaluatedProperties\": False}\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls(ms(variant, param)).is_valid(insts[norm(b, 6)][1])\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 2:\n        ui = [[[1], [True]], [[True], [1]], [1, True], [True, 1], [1, 1.0], [1.0, 1], [0, False], [{'a': 1}, {'a': 1}], [[1], [1]]]\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls({\"uniqueItems\": True}).is_valid(ui[norm(a, len(ui))])\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 3:\n        ec = [({'enum': [[1]]}, [True]), ({'const': [1]}, [True]), ({'enum': [1]}, True), ({'const': 1}, True), ({'enum': [[1]]}, [1]), ({'const': {'a': 1}}, {'a': 1.0}), ({'const': 0}, False), ({'enum': [0]}, [False])]\n        schema, instance = ec[norm(a, len(ec))]\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls(schema).is_valid(instance)\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 4:\n        ac = [({'items': False}, []), ({'items': False}, [1]), ({'items': True}, [1]), ({'items': {'type': 'integer'}}, ['x'])]\n        schema, instance = ac[norm(a, len(ac))]\n        vcls = [Draft202012Validator, Draft201909Validator][norm(e, 2)]\n        r = vcls(schema).is_valid(instance)\n        status, payload = \"ok\", \"1\" if r else \"0\"\nexcept Exception as exc:\n    status, payload = \"err:\" + type(exc).__name__, \"\"\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", 'ok', '1')\nif (status, payload) != ('ok', '1'):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: ok 0\nEXPECTED: ok 1\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/jsonschema/reproducers/jsonschema_B-02.py",
+      "reproducer_sha256": "133531216226b13fb45a8f26f720b8cb69ed48c6608cbaf4ca5c49ffedced2c2",
+      "reproducer_verified": true,
+      "root_key": "op1|value",
+      "shadow_oracle_output": "status=ok value=1",
+      "source": "fuzzer",
+      "title": "unevaluatedProperties/additionalProperties evaluation mismatch",
+      "trigger_count": 1296,
+      "violated_invariant": "additionalProperties schema evaluates matched properties; unevaluatedProperties must obey that evaluation."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 2.42,
+    "divergence_groups": 2,
+    "divergence_rate": 0.04366,
+    "divergent_inputs": 2183,
+    "total_inputs": 50000,
+    "unique_findings": 2,
+    "wall_clock_seconds": 2.4255241659999998
+  },
+  "oracle_verification": {
+    "api_surface_entries": 231,
+    "coyote_check": "pass",
+    "kernel": "src/jsonschema_shadow.cy",
+    "revcheck": {
+      "pair": "check_step \u2194 check_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "jsonschema",
+  "snapshot": {
+    "date": "2024-12-28T16:56:35-05:00",
+    "git_history_present": false,
+    "path": "frozen/jsonschema",
+    "source_commit": "1835a08f612ac37c4c0621f09f9b06a67065b52d"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.041,
+    "fuzzer_wall_clock_seconds": 2.4255241659999998,
+    "incremental_wall_clock_seconds": 2.436,
+    "cpu_seconds": 2.42,
+    "cpu_user_seconds": 2.0,
+    "cpu_sys_seconds": 0.42,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 2
+  }
+}

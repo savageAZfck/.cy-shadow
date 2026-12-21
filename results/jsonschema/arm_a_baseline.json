@@ -1,0 +1,101 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen PROBE snapshot (Half 1)",
+  "arm": "A_baseline_static_audit",
+  "repo": "jsonschema",
+  "created_utc": "2026-12-21T17:51:33Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/jsonschema",
+    "source_commit": "1835a08f612ac37c4c0621f09f9b06a67065b52d",
+    "date": "2024-12-28",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 261,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "multipleOf rejects exact decimal multiples because float quotient is compared for exact integrality",
+      "file": "jsonschema/_keywords.py",
+      "lines": "167-191",
+      "category": "numeric comparison / floating-point precision",
+      "invariant": "For a JSON number dB, instance is a multiple of dB iff instance / dB is mathematically integral; decimal inputs such as 0.3 with multipleOf 0.1 must validate.",
+      "static_evidence": "When isinstance(dB, float), multipleOf computes `quotient = instance / dB` and `failed = int(quotient) != quotient`. The exact Fraction fallback only runs on OverflowError. Binary division of 0.3 by 0.1 yields 2.9999999999999996, which is not an integer, so the validator raises a false ValidationError even though the decimal multiple is exact.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "unevaluatedProperties treats additionalProperties object schemas as if they applied only to keys named in that schema",
+      "file": "jsonschema/_utils.py",
+      "lines": "301-312",
+      "category": "unevaluatedProperties annotation accounting",
+      "invariant": "When additionalProperties is a subschema object, every property not matched by properties/patternProperties is evaluated by that subschema, regardless of its key name; unevaluatedProperties must not re-flag those keys as unevaluated.",
+      "static_evidence": "find_evaluated_property_keys_by_schema loops over the same branch for `properties`, `additionalProperties`, and `unevaluatedProperties`. For any object-valued schema_value it appends only `for property in schema_value: if property in instance`, i.e. the keys written inside the additionalProperties subschema, not the instance keys that additionalProperties actually validates. Example: {\"additionalProperties\": {\"type\": \"integer\"}, \"unevaluatedProperties\": false} marks no instance key as evaluated and raises unevaluatedProperties errors for valid additional keys.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "find_additional_properties joins patternProperties regexes into one alternation without grouping or per-pattern compilation",
+      "file": "jsonschema/_utils.py",
+      "lines": "78-83",
+      "category": "regular expression construction",
+      "invariant": "Each pattern in patternProperties must be matched independently with re.search; additionalProperties must exclude a key if any individual pattern matches.",
+      "static_evidence": "`patterns = \"|\".join(schema.get(\"patternProperties\", {}))` concatenates raw patterns and then calls `re.search(patterns, property)`. A scoped/global inline flag in a later pattern (for example {\"^b\": {}, \"(?i)^a\": {}}) becomes `^b|(?i)^a`, which raises re.error (global flags not at start). Independent searches cannot change flag scope or fail this way; duplicate named groups also collide after joining.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-04",
+      "title": "Draft 2019-09 additionalItems and unevaluatedItems crash when items is a boolean schema",
+      "file": "jsonschema/_legacy_keywords.py",
+      "lines": "106-113 and 279-288",
+      "category": "draft 2019-09 boolean schema handling",
+      "invariant": "In draft 2019-09, `items` may be a boolean schema. additionalItems applies only when items is an array; unevaluatedItems must treat boolean items schemas without calling len().",
+      "static_evidence": "additionalItems only returns early when `validator.is_type(schema.get(\"items\", {}), \"object\")`, so items=true/false falls through to `len(schema.get(\"items\", []))`, which raises TypeError on a bool. Likewise find_evaluated_item_indexes_by_schema checks is_type(items, \"object\") and otherwise executes `list(range(len(schema[\"items\"])))`, raising TypeError for boolean items. Draft201909Validator registers both additionalItems and items for this code path, and boolean subschemas are valid there.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "RefResolver.resolve_fragment strips all leading slashes and resolves the empty-pointer property incorrectly",
+      "file": "jsonschema/validators.py",
+      "lines": "1143-1166",
+      "category": "JSON pointer fragment resolution",
+      "invariant": "A URI fragment `/` is the JSON pointer for the property with empty string key; resolution must strip exactly one leading slash and then split on `/`.",
+      "static_evidence": "`fragment = fragment.lstrip(\"/\")` removes every leading slash, and the following `if not fragment: return document` returns the whole document for fragment \"/\". Thus `$ref: \"#/\"` resolves to the root document instead of document[\"\"], and `$ref: \"#//x\"` resolves to document[\"x\"] instead of document[\"\"][\"x\"]. The path loop later also assumes slash-separated tokens were preserved.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "Legacy _search_schema never descends into array-valued keywords, so anchors and IDs inside anyOf/allOf/oneOf/items are missed",
+      "file": "jsonschema/validators.py",
+      "lines": "1248-1262",
+      "category": "schema traversal / $anchor and $id discovery",
+      "invariant": "RefResolver anchor and subschema ID discovery must visit every subschema position, including schemas nested in arrays such as allOf, anyOf, oneOf, prefixItems and items.",
+      "static_evidence": "_search_schema pushes `value.values()` onto the deque, but each popped value is skipped unless `isinstance(value, dict)`. A list value (for example the array under `allOf`) is not a dict and `continue` avoids adding its elements, so no nested dict inside any array-valued keyword is ever visited. resolve_fragment's $anchor/$dynamicAnchor/id/$id lookup therefore cannot find those subschemas.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-07",
+      "title": "relative-json-pointer format rejects valid numbers containing an interior zero followed by another digit",
+      "file": "jsonschema/_format.py",
+      "lines": "459-471",
+      "category": "format regex/parser boundary logic",
+      "invariant": "Only a multi-digit non-negative integer whose first digit is 0 is invalid; interior zeros are allowed, so `101#`, `102/foo` and `10#` must be accepted.",
+      "static_evidence": "Inside the digit loop the leading-zero test is `if i > 0 and int(instance[i - 1]) == 0: return False`. It checks whether the immediately preceding character is 0 for every digit position, not whether the first digit was 0. On \"101#\", at the third character '1' the previous char is '0', so the function returns False and the valid relative pointer is rejected.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "relative-json-pointer format accepts non-ASCII Unicode digits as pointer syntax",
+      "file": "jsonschema/_format.py",
+      "lines": "459-471",
+      "category": "format parser character class",
+      "invariant": "The relative JSON pointer grammar allows only ASCII digits 0-9 for the non-negative integer prefix; Unicode decimal/superscript digits must be rejected.",
+      "static_evidence": "The loop uses `character.isdigit()`, which is true for many non-ASCII characters (for example Arabic-Indic digits and superscripts). Those characters are appended to non_negative_integer and the function can return True (for example `\\u0661#` passes the digit loop and rest == \"#\"). Additionally `int(instance[i - 1])` assumes the preceding character is a valid int-parsable digit, coupling the check to Python's Unicode int rules.",
+      "confidence": "medium"
+    }
+  ]
+}
