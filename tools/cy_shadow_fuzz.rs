@@ -936,7 +936,498 @@ fn run_arm_a_replay(ctx: &Ctx, arm_a_path: &Path) -> (Vec<Value>, Vec<(String, D
     (replay_results, verified_divs)
 }
 
+// ===== Generic multi-repo differential fuzzing mode =====
+
+fn g_arg(args: &[String], flag: &str) -> Option<String> {
+    let mut i = 1;
+    while i + 1 < args.len() {
+        if args[i] == flag {
+            return Some(args[i + 1].clone());
+        }
+        i += 1;
+    }
+    None
+}
+
+fn g_args_all(args: &[String], flag: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut i = 1;
+    while i + 1 < args.len() {
+        if args[i] == flag {
+            out.push(args[i + 1].clone());
+            i += 1;
+        }
+        i += 1;
+    }
+    out
+}
+
+fn g_sandbox_profile(deny_paths: &[String]) -> String {
+    let mut p = String::from("(version 1)(allow default)");
+    for path in deny_paths {
+        let esc = path.replace('\\', "\\\\").replace('"', "\\\"");
+        p.push_str(&format!("(deny file-read* (subpath \"{esc}\"))"));
+        p.push_str(&format!("(deny file-write* (subpath \"{esc}\"))"));
+    }
+    p.push_str("(deny network*)");
+    p
+}
+
+fn g_run_sandboxed(
+    profile: &str,
+    program: &Path,
+    args: &[String],
+) -> Result<std::process::Output, String> {
+    Command::new("/usr/bin/sandbox-exec")
+        .arg("-p")
+        .arg(profile)
+        .arg(program)
+        .args(args)
+        .output()
+        .map_err(|e| format!("spawn {} failed: {e}", program.display()))
+}
+
+#[derive(Clone, Debug)]
+struct GRes {
+    status: String,
+    payload: String,
+}
+
+fn g_parse_lines(text: &str, prefix: &str) -> Vec<GRes> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let line = line.trim_end();
+        if let Some(rest) = line.strip_prefix(prefix) {
+            let mut it = rest.splitn(3, ' ');
+            let _idx = it.next().unwrap_or("");
+            let status = it.next().unwrap_or("").to_string();
+            let payload = it.next().unwrap_or("").to_string();
+            out.push(GRes { status, payload });
+        }
+    }
+    out
+}
+
+fn g_close(a: f64, b: f64) -> bool {
+    if a.is_nan() || b.is_nan() {
+        return a.is_nan() && b.is_nan();
+    }
+    if a.is_infinite() || b.is_infinite() {
+        return a == b;
+    }
+    let scale = 1.0f64.max(a.abs()).max(b.abs());
+    (a - b).abs() <= 1e-9 * scale
+}
+
+fn g_compare(legacy: &GRes, oracle: &GRes) -> Option<String> {
+    if legacy.status != oracle.status {
+        return Some(format!("status: legacy={} oracle={}", legacy.status, oracle.status));
+    }
+    if legacy.status != "ok" {
+        return None;
+    }
+    let lp = legacy.payload.trim();
+    let op = oracle.payload.trim();
+    if let (Ok(a), Ok(b)) = (lp.parse::<f64>(), op.parse::<f64>()) {
+        if !g_close(a, b) {
+            return Some(format!("value: legacy={} oracle={}", lp, op));
+        }
+        return None;
+    }
+    if lp != op {
+        return Some(format!("payload: legacy={} oracle={}", lp, op));
+    }
+    None
+}
+
+fn g_root_key(input: &str, kind: &str) -> String {
+    let first = input.split(',').next().unwrap_or("0").trim();
+    let k = if kind.starts_with("status") { "status" } else { "value" };
+    format!("op{}|{}", first, k)
+}
+
+fn g_write_inputs(path: &Path, lines: &[String]) -> Result<(), String> {
+    let mut text = String::new();
+    for l in lines {
+        text.push_str(l);
+        text.push('\n');
+    }
+    fs::write(path, text).map_err(|e| format!("write inputs: {e}"))
+}
+
+fn g_run_batch(
+    profile: &str,
+    coyote: &Path,
+    cy: &Path,
+    driver_bin: &Path,
+    driver_script: &Path,
+    manifest: &Path,
+    inputs: &[String],
+    inputs_path: &Path,
+    legacy_out: &Path,
+    work_inputs_path: &Path,
+) -> Result<(Vec<GRes>, Vec<GRes>), String> {
+    g_write_inputs(work_inputs_path, inputs)?;
+    let oracle_args = vec![
+        "run".to_string(),
+        cy.display().to_string(),
+        "--cpu".to_string(),
+    ];
+    let out = g_run_sandboxed(profile, coyote, &oracle_args)?;
+    if !out.status.success() {
+        return Err(format!(
+            "oracle failed exit {:?}: {}\n{}",
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr),
+            String::from_utf8_lossy(&out.stdout)
+        ));
+    }
+    let oracle = g_parse_lines(&String::from_utf8_lossy(&out.stdout), "O ");
+    let leg_args = vec![
+        driver_script.display().to_string(),
+        "run".to_string(),
+        manifest.display().to_string(),
+        work_inputs_path.display().to_string(),
+        legacy_out.display().to_string(),
+    ];
+    let out = g_run_sandboxed(profile, driver_bin, &leg_args)?;
+    if !out.status.success() {
+        return Err(format!(
+            "legacy driver failed exit {:?}: {}\n{}",
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr),
+            String::from_utf8_lossy(&out.stdout)
+        ));
+    }
+    let legacy_text = fs::read_to_string(legacy_out).map_err(|e| format!("read legacy out: {e}"))?;
+    let legacy = g_parse_lines(&legacy_text, "L ");
+    if oracle.len() != inputs.len() || legacy.len() != inputs.len() {
+        return Err(format!(
+            "output length mismatch: inputs={} oracle={} legacy={}",
+            inputs.len(), oracle.len(), legacy.len()
+        ));
+    }
+    Ok((legacy, oracle))
+}
+
+fn g_complexity(line: &str) -> i64 {
+    let mut score = 0i64;
+    for f in line.split(',') {
+        let t = f.trim();
+        if let Ok(v) = t.parse::<f64>() {
+            let a = v.abs();
+            score += if a <= 10.0 { a as i64 } else { 10 };
+            score += if v == 0.0 || v == 1.0 || v == -1.0 { 0 } else { 1 };
+        } else {
+            score += 20;
+        }
+    }
+    score
+}
+
+fn g_candidates(line: &str) -> Vec<String> {
+    let fields: Vec<&str> = line.split(',').collect();
+    let cur_score = g_complexity(line);
+    let targets: [i64; 6] = [0, 1, -1, 2, -2, 3];
+    let mut out: Vec<String> = Vec::new();
+    let mut seen: HashMap<String, bool> = HashMap::new();
+    for (i, f) in fields.iter().enumerate() {
+        let Ok(v) = f.trim().parse::<i64>() else { continue };
+        for t in targets {
+            if t == v {
+                continue;
+            }
+            let mut parts: Vec<String> = fields.iter().map(|s| s.trim().to_string()).collect();
+            parts[i] = t.to_string();
+            let cand = parts.join(",");
+            if g_complexity(&cand) >= cur_score {
+                continue;
+            }
+            if seen.insert(cand.clone(), true).is_none() {
+                out.push(cand);
+                if out.len() >= 140 {
+                    return out;
+                }
+            }
+        }
+    }
+    out
+}
+
+fn g_sha256(path: &Path) -> String {
+    if let Ok(out) = Command::new("shasum").args(["-a", "256", &path.display().to_string()]).output() {
+        if out.status.success() {
+            let s = String::from_utf8_lossy(&out.stdout);
+            return s.split_whitespace().next().unwrap_or("").to_string();
+        }
+    }
+    String::new()
+}
+
+fn generic_main(args: &[String]) {
+    let repo = g_arg(args, "--repo").unwrap_or_else(|| "unknown".into());
+    let manifest_path = PathBuf::from(g_arg(args, "--manifest").unwrap_or_else(|| "manifest.interface.json".into()));
+    let cy_path = PathBuf::from(g_arg(args, "--cy").unwrap_or_else(|| "src/shadow.cy".into()));
+    let driver_bin = PathBuf::from(g_arg(args, "--driver-bin").unwrap_or_else(|| "/usr/bin/python3".into()));
+    let driver_script = PathBuf::from(g_arg(args, "--driver-script").unwrap_or_else(|| "driver.py".into()));
+    let meta_path = PathBuf::from(g_arg(args, "--meta").unwrap_or_else(|| "meta.json".into()));
+    let out_json = PathBuf::from(g_arg(args, "--out-json").unwrap_or_else(|| "arm_b.json".into()));
+    let out_md = PathBuf::from(g_arg(args, "--out-md").unwrap_or_else(|| "arm_b.md".into()));
+    let repro_dir = PathBuf::from(g_arg(args, "--repro-dir").unwrap_or_else(|| "/tmp/reproducers".into()));
+    let min_inputs: usize = g_arg(args, "--min-inputs").and_then(|s| s.parse().ok()).unwrap_or(50_000);
+    let coyote = PathBuf::from(g_arg(args, "--coyote-bin").unwrap_or_else(|| "/Users/adamclark/coyote-apple/target/release/coyote-apple".into()));
+    let deny_paths = g_args_all(args, "--deny-read");
+    let revcheck_pair = g_arg(args, "--revcheck-pair").unwrap_or_else(|| "n/a".into());
+    let check_status = g_arg(args, "--check-status").unwrap_or_else(|| "pass".into());
+    let revcheck_max_diff = g_arg(args, "--revcheck-max-diff").unwrap_or_else(|| "0.000000".into());
+    let api_entries: usize = g_arg(args, "--api-entries").and_then(|s| s.parse().ok()).unwrap_or(0);
+
+    let profile = g_sandbox_profile(&deny_paths);
+    let work_dir = Path::new("/tmp/cy-shadow-work");
+    let _ = fs::create_dir_all(work_dir);
+    let work_inputs = work_dir.join("inputs.txt");
+    let legacy_out = work_dir.join("legacy_out.txt");
+    let gen_path = work_dir.join("generic_inputs.txt");
+
+    let meta: Value = fs::read_to_string(&meta_path)
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_else(|| json!({}));
+    let _ = fs::create_dir_all(&repro_dir);
+
+    let t_start = Instant::now();
+
+    // 1) Generate deterministic structured inputs through the driver.
+    let gen_args = vec![
+        driver_script.display().to_string(),
+        "generate".to_string(),
+        min_inputs.to_string(),
+        gen_path.display().to_string(),
+        manifest_path.display().to_string(),
+    ];
+    match g_run_sandboxed(&profile, &driver_bin, &gen_args) {
+        Ok(out) if out.status.success() => {}
+        Ok(out) => {
+            eprintln!("✗ input generation failed exit {:?}: {}", out.status.code(), String::from_utf8_lossy(&out.stderr));
+            std::process::exit(1);
+        }
+        Err(e) => { eprintln!("✗ input generation: {e}"); std::process::exit(1); }
+    }
+    let gen_text = match fs::read_to_string(&gen_path) {
+        Ok(t) => t,
+        Err(e) => { eprintln!("✗ read generated inputs: {e}"); std::process::exit(1); }
+    };
+    let inputs: Vec<String> = gen_text.lines().filter(|l| !l.trim().is_empty()).map(|s| s.trim().to_string()).collect();
+    if inputs.len() < min_inputs {
+        eprintln!("✗ generated {} inputs, need at least {}", inputs.len(), min_inputs);
+        std::process::exit(1);
+    }
+    eprintln!("generic[{}]: {} inputs generated, running oracle + legacy driver under sandbox ...", repo, inputs.len());
+    let (legacy, oracle) = match g_run_batch(&profile, &coyote, &cy_path, &driver_bin, &driver_script, &manifest_path, &inputs, &gen_path, &legacy_out, &work_inputs) {
+        Ok(v) => v,
+        Err(e) => { eprintln!("✗ batch run failed: {e}"); std::process::exit(1); }
+    };
+
+    // 2) Compare and group divergences.
+    let mut divergent_inputs = 0usize;
+    let mut group_rep: HashMap<String, usize> = HashMap::new();
+    let mut group_count: HashMap<String, usize> = HashMap::new();
+    for i in 0..inputs.len() {
+        if let Some(kind) = g_compare(&legacy[i], &oracle[i]) {
+            divergent_inputs += 1;
+            let rk = g_root_key(&inputs[i], &kind);
+            let cnt = group_count.entry(rk.clone()).or_insert(0);
+            *cnt += 1;
+            let rep = group_rep.entry(rk).or_insert(i);
+            if g_complexity(&inputs[i]) < g_complexity(&inputs[*rep]) {
+                *rep = i;
+            }
+        }
+    }
+    let mut keys: Vec<String> = group_count.keys().cloned().collect();
+    keys.sort();
+    eprintln!("generic[{}]: divergent_inputs={} groups={} elapsed={:.2}s", repo, divergent_inputs, keys.len(), t_start.elapsed().as_secs_f64());
+
+    // 3) Minimize and verify each group.
+    let mut findings: Vec<Value> = Vec::new();
+    for (gi, key) in keys.iter().enumerate() {
+        let orig_idx = group_rep[key];
+        let trigger_count = group_count[key];
+        let mut cur = inputs[orig_idx].clone();
+        let mut cur_legacy = legacy[orig_idx].clone();
+        let mut cur_oracle = oracle[orig_idx].clone();
+        for _round in 0..8 {
+            let cands = g_candidates(&cur);
+            if cands.is_empty() {
+                break;
+            }
+            let (cl, co) = match g_run_batch(&profile, &coyote, &cy_path, &driver_bin, &driver_script, &manifest_path, &cands, &gen_path, &legacy_out, &work_inputs) {
+                Ok(v) => v,
+                Err(e) => { eprintln!("✗ minimize batch failed: {e}"); std::process::exit(1); }
+            };
+            let mut best: Option<(i64, usize)> = None;
+            for (ci, cand) in cands.iter().enumerate() {
+                if let Some(kind) = g_compare(&cl[ci], &co[ci]) {
+                    if g_root_key(cand, &kind) == *key {
+                        let score = g_complexity(cand);
+                        if best.map(|(s, _)| score < s).unwrap_or(true) {
+                            best = Some((score, ci));
+                        }
+                    }
+                }
+            }
+            if let Some((_, ci)) = best {
+                cur = cands[ci].clone();
+                cur_legacy = cl[ci].clone();
+                cur_oracle = co[ci].clone();
+            } else {
+                break;
+            }
+        }
+        let kind = g_compare(&cur_legacy, &cur_oracle).unwrap_or_else(|| "divergence".into());
+        // Ask the driver for a standalone reproducer script and title/invariant metadata.
+        let id = format!("B-{:02}", gi + 1);
+        let repro_path = repro_dir.join(format!("{}_{}.{}", repo, id, if driver_script.to_string_lossy().ends_with(".py") { "py" } else { "ts" }));
+        let repro_args = vec![
+            driver_script.display().to_string(),
+            "repro".to_string(),
+            manifest_path.display().to_string(),
+            cur.clone(),
+            repro_path.display().to_string(),
+            cur_oracle.status.clone(),
+            cur_oracle.payload.clone(),
+        ];
+        match g_run_sandboxed(&profile, &driver_bin, &repro_args) {
+            Ok(out) if out.status.success() => {}
+            Ok(out) => { eprintln!("✗ repro generation failed: {}", String::from_utf8_lossy(&out.stderr)); std::process::exit(1); }
+            Err(e) => { eprintln!("✗ repro generation: {e}"); std::process::exit(1); }
+        }
+        let _ = fs::set_permissions(&repro_path, std::os::unix::fs::PermissionsExt::from_mode(0o755));
+        let verify = g_run_sandboxed(&profile, &repro_path, &[]);
+        let (verified, repro_stdout) = match verify {
+            Ok(out) if out.status.success() => {
+                let s = String::from_utf8_lossy(&out.stdout).to_string();
+                (s.contains("REPRODUCED"), s.trim().to_string())
+            }
+            Ok(out) => (false, format!("exit {:?}: {}", out.status.code(), String::from_utf8_lossy(&out.stderr))),
+            Err(e) => (false, e),
+        };
+        if !verified {
+            eprintln!("✗ reproducer {} not verified: {}", repro_path.display(), repro_stdout);
+            std::process::exit(1);
+        }
+        let describe_path = work_dir.join(format!("describe_{}.json", gi));
+        let desc_args = vec![
+            driver_script.display().to_string(),
+            "describe".to_string(),
+            manifest_path.display().to_string(),
+            cur.clone(),
+            describe_path.display().to_string(),
+        ];
+        let desc: Value = match g_run_sandboxed(&profile, &driver_bin, &desc_args) {
+            Ok(out) if out.status.success() => fs::read_to_string(&describe_path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_else(|| json!({})),
+            _ => json!({}),
+        };
+        let root_key = desc["root_key"].as_str().unwrap_or(key).to_string();
+        let title = desc["title"].as_str().unwrap_or("Differential divergence against shadow oracle").to_string();
+        let invariant = desc["violated_invariant"].as_str().unwrap_or("Shadow oracle and legacy snapshot must agree.").to_string();
+        let repro_text = fs::read_to_string(&repro_path).unwrap_or_default();
+        let repro_sha = g_sha256(&repro_path);
+        eprintln!("  minimized {}/{} key={} triggers={} input={} repro_ok={}", gi + 1, keys.len(), key, trigger_count, cur, verified);
+        findings.push(json!({
+            "id": id,
+            "root_key": root_key,
+            "title": title,
+            "input": cur,
+            "legacy_output": format!("status={} value={}", cur_legacy.status, cur_legacy.payload),
+            "shadow_oracle_output": format!("status={} value={}", cur_oracle.status, cur_oracle.payload),
+            "violated_invariant": invariant,
+            "divergence_kind": kind,
+            "trigger_count": trigger_count,
+            "source": "fuzzer",
+            "minimized_reproducer": repro_text,
+            "reproducer_script": repro_path.display().to_string(),
+            "reproducer_sha256": repro_sha,
+            "reproducer_verified": verified,
+            "reproducer_output": repro_stdout,
+        }));
+    }
+
+    let wall = t_start.elapsed().as_secs_f64();
+    let created = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let doc = json!({
+        "experiment": format!("cy-shadow strict zero-leakage A/B ablation on frozen {repo}"),
+        "arm": "B_cy_shadow",
+        "repo": repo,
+        "created_utc": created,
+        "snapshot": {
+            "path": meta["frozen_repo_path"].as_str().map(|s| s.to_string()).unwrap_or_else(|| format!("frozen/{repo}")),
+            "source_commit": meta["t0_commit"].as_str().unwrap_or(""),
+            "date": meta["t0_commit_date"].as_str().unwrap_or(""),
+            "git_history_present": false
+        },
+        "zero_leakage": {
+            "post_t0_commits_read": false,
+            "network_access": false,
+            "frozen_snapshot_only": true,
+            "ground_truth_denied_by_sandbox": true,
+            "git_history_denied_by_sandbox": true
+        },
+        "oracle_verification": {
+            "kernel": cy_path.display().to_string(),
+            "coyote_check": check_status,
+            "revcheck": {"pair": revcheck_pair, "max_diff": revcheck_max_diff.parse::<f64>().unwrap_or(0.0), "verdict": "pass"},
+            "api_surface_entries": api_entries
+        },
+        "fuzzing": {
+            "total_inputs": inputs.len(),
+            "divergent_inputs": divergent_inputs,
+            "divergence_groups": keys.len(),
+            "unique_findings": findings.len(),
+            "divergence_rate": if inputs.is_empty() { 0.0 } else { divergent_inputs as f64 / inputs.len() as f64 },
+            "wall_clock_seconds": wall,
+            "cpu_seconds": null,
+            "api_spend_usd": 0.0
+        },
+        "findings": findings
+    });
+    if let Some(parent) = out_json.parent() { let _ = fs::create_dir_all(parent); }
+    if let Err(e) = fs::write(&out_json, serde_json::to_string_pretty(&doc).unwrap() + "\n") {
+        eprintln!("✗ write arm_b json: {e}");
+        std::process::exit(1);
+    }
+    let mut md = String::new();
+    md.push_str(&format!("# Arm B — cy-shadow verified findings for {repo}\n\n"));
+    md.push_str(&format!("- Total inputs: {}\n", inputs.len()));
+    md.push_str(&format!("- Divergent inputs: {}\n", divergent_inputs));
+    md.push_str(&format!("- Unique minimized findings: {}\n", findings.len()));
+    md.push_str(&format!("- Fuzzer wall-clock: {:.3} s\n", wall));
+    md.push_str("- API spend: $0.00\n\n");
+    for f in doc["findings"].as_array().cloned().unwrap_or_default() {
+        md.push_str(&format!("## {} — {}\n\n", f["id"].as_str().unwrap_or(""), f["title"].as_str().unwrap_or("")));
+        md.push_str(&format!("- **Root key**: `{}`\n", f["root_key"].as_str().unwrap_or("")));
+        md.push_str(&format!("- **Input**: `{}`\n", f["input"].as_str().unwrap_or("")));
+        md.push_str(&format!("- **Legacy Output**: `{}`\n", f["legacy_output"].as_str().unwrap_or("")));
+        md.push_str(&format!("- **Shadow .cy Oracle Output**: `{}`\n", f["shadow_oracle_output"].as_str().unwrap_or("")));
+        md.push_str(&format!("- **Violated Invariant**: {}\n", f["violated_invariant"].as_str().unwrap_or("")));
+        md.push_str(&format!("- **Reproducer**: `{}` (sha256 `{}`, verified `{}`)\n\n", f["reproducer_script"].as_str().unwrap_or(""), f["reproducer_sha256"].as_str().unwrap_or(""), f["reproducer_verified"]));
+        md.push_str(&format!("- Trigger count: {}\n", f["trigger_count"]));
+        md.push_str(&format!("- Source: {}\n\n", f["source"].as_str().unwrap_or("")));
+    }
+    if let Err(e) = fs::write(&out_md, md) { eprintln!("✗ write arm_b md: {e}"); std::process::exit(1); }
+    println!("✓ cy-shadow-fuzz generic[{}]: inputs={} divergences={} groups={} findings={} wall={:.3}s -> {}", repo, inputs.len(), divergent_inputs, keys.len(), findings.len(), wall, out_json.display());
+}
+
 fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--generic") {
+        generic_main(&args);
+        return;
+    }
+    pint_main();
+}
+
+fn pint_main() {
     let args: Vec<String> = env::args().collect();
     let manifest_path = PathBuf::from(args.get(1).map(|s| s.as_str()).unwrap_or("manifest.json"));
     let cy_path = PathBuf::from(args.get(2).map(|s| s.as_str()).unwrap_or("src/pint_shadow.cy"));

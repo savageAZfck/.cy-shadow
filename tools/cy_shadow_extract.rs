@@ -1070,8 +1070,415 @@ fn extract_functions(repo: &Path) -> Vec<FunctionSig> {
     out
 }
 
+fn arg_value(args: &[String], flag: &str) -> Option<String> {
+    let mut i = 1;
+    while i + 1 < args.len() {
+        if args[i] == flag {
+            return Some(args[i + 1].clone());
+        }
+        i += 1;
+    }
+    None
+}
+
+fn collect_positionals(args: &[String]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut i = 1;
+    while i < args.len() {
+        if args[i].starts_with("--") {
+            i += 2;
+            continue;
+        }
+        out.push(args[i].clone());
+        i += 1;
+    }
+    out
+}
+
+#[derive(Serialize)]
+struct SnapshotV4 {
+    label: String,
+    frozen_repo_path: String,
+    git_history_present: bool,
+    t0_commit: String,
+    t0_date: String,
+}
+
+#[derive(Serialize)]
+struct ApiSurfaceStatsV4 {
+    scanned_roots: Vec<String>,
+    files_scanned: usize,
+    total_entries: usize,
+    public_methods: usize,
+    dunder_methods: usize,
+    public_functions: usize,
+    public_classes: usize,
+    public_values: usize,
+    public_types: usize,
+    private_skipped: usize,
+}
+
+#[derive(Serialize)]
+struct ManifestV4 {
+    schema: String,
+    target_repo: String,
+    language: String,
+    snapshot: SnapshotV4,
+    api_surface: Vec<ApiEntry>,
+    api_surface_stats: ApiSurfaceStatsV4,
+}
+
+fn should_skip_dir(name: &str) -> bool {
+    matches!(
+        name,
+        ".git" | "node_modules" | "target" | "dist" | "build" | "docs" | "doc"
+            | "test" | "tests" | "__tests__" | "spec" | "specs" | "testing"
+            | "benchmarks" | "benchmark" | "examples" | "example" | "vendor"
+            | ".github" | "coverage" | "site" | "website" | ".venv" | "venv"
+            | "__pycache__" | "testdata" | "fixtures" | "e2e"
+    )
+}
+
+fn collect_lang_files(dir: &Path, exts: &[&str], out: &mut Vec<PathBuf>) {
+    let Ok(rd) = fs::read_dir(dir) else { return };
+    let mut entries: Vec<PathBuf> = rd.filter_map(|e| e.ok().map(|e| e.path())).collect();
+    entries.sort();
+    for p in entries {
+        let name = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
+        if p.is_dir() {
+            if should_skip_dir(name) {
+                continue;
+            }
+            collect_lang_files(&p, exts, out);
+        } else if let Some(ext) = p.extension().and_then(|s| s.to_str()) {
+            if exts.contains(&ext) {
+                out.push(p);
+            }
+        }
+    }
+}
+
+fn scan_python_files(repo: &Path, files: &[PathBuf]) -> (Vec<ApiEntry>, ApiSurfaceStatsV4) {
+    let mut entries = Vec::new();
+    let mut public_methods = 0usize;
+    let mut dunder_methods = 0usize;
+    let mut public_functions = 0usize;
+    let mut public_classes = 0usize;
+    let mut private_skipped = 0usize;
+    let mut files_scanned = 0usize;
+    for path in files {
+        let Ok(text) = fs::read_to_string(path) else { continue };
+        files_scanned += 1;
+        let rel = path.strip_prefix(repo).unwrap_or(path).to_string_lossy().replace('\\', "/");
+        let lines: Vec<&str> = text.lines().collect();
+        let mut class_stack: Vec<(usize, String)> = Vec::new();
+        let mut pending_decorators: Vec<String> = Vec::new();
+        let mut class_header_open = false;
+        let mut i = 0usize;
+        while i < lines.len() {
+            let raw = lines[i];
+            let trimmed = raw.trim_start();
+            let indent = raw.len() - trimmed.len();
+            if trimmed.is_empty() || trimmed.starts_with('#') {
+                i += 1;
+                continue;
+            }
+            if class_header_open {
+                if trimmed.contains(':') {
+                    class_header_open = false;
+                }
+                i += 1;
+                continue;
+            }
+            while class_stack.last().map(|(ci, _)| indent <= *ci).unwrap_or(false) {
+                class_stack.pop();
+            }
+            if trimmed.starts_with('@') {
+                pending_decorators.push(trimmed.trim_start_matches('@').to_string());
+                i += 1;
+                continue;
+            }
+            if trimmed.starts_with("class ") {
+                let name = trimmed
+                    .trim_start_matches("class ")
+                    .split(|c: char| c == '(' || c == ':' || c.is_whitespace())
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
+                let is_public = !name.starts_with('_');
+                if is_public && !name.is_empty() {
+                    public_classes += 1;
+                    entries.push(ApiEntry {
+                        file: rel.clone(),
+                        class: class_stack.last().map(|(_, n)| n.clone()),
+                        name: name.clone(),
+                        kind: "public_class".into(),
+                        visibility: "public".into(),
+                        decorators: pending_decorators.clone(),
+                        signature: trimmed.chars().take(480).collect(),
+                    });
+                }
+                class_stack.push((indent, name));
+                if !trimmed.contains(':') {
+                    class_header_open = true;
+                }
+                pending_decorators.clear();
+                i += 1;
+                continue;
+            }
+            let is_async = trimmed.starts_with("async def ");
+            let def_trimmed = if is_async {
+                trimmed.trim_start_matches("async def ")
+            } else {
+                trimmed.trim_start_matches("def ")
+            };
+            if (trimmed.starts_with("def ") || is_async) && !def_trimmed.is_empty() && def_trimmed.contains('(') {
+                let name = def_trimmed.split('(').next().unwrap_or("").trim().to_string();
+                let is_dunder = name.starts_with("__") && name.ends_with("__") && name.len() > 4;
+                let is_public = !name.starts_with('_');
+                let in_class = class_stack.last().map(|(ci, _)| indent > *ci).unwrap_or(false);
+                let kind = if is_dunder {
+                    "dunder"
+                } else if is_public && in_class {
+                    "public_method"
+                } else if is_public {
+                    "public_function"
+                } else {
+                    "private"
+                };
+                if is_dunder || is_public {
+                    if in_class {
+                        if is_dunder { dunder_methods += 1; } else { public_methods += 1; }
+                    } else {
+                        public_functions += 1;
+                    }
+                    let signature = collect_signature(&lines, i, indent);
+                    entries.push(ApiEntry {
+                        file: rel.clone(),
+                        class: if in_class { class_stack.last().map(|(_, n)| n.clone()) } else { None },
+                        name,
+                        kind: kind.to_string(),
+                        visibility: if is_dunder { "operator".into() } else { "public".into() },
+                        decorators: pending_decorators.clone(),
+                        signature,
+                    });
+                } else {
+                    private_skipped += 1;
+                }
+            }
+            pending_decorators.clear();
+            i += 1;
+        }
+    }
+    let stats = ApiSurfaceStatsV4 {
+        scanned_roots: files.iter().take(1).map(|p| p.parent().unwrap_or(repo).to_string_lossy().to_string()).collect(),
+        files_scanned,
+        total_entries: entries.len(),
+        public_methods,
+        dunder_methods,
+        public_functions,
+        public_classes,
+        public_values: 0,
+        public_types: 0,
+        private_skipped,
+    };
+    (entries, stats)
+}
+
+fn scan_js_files(repo: &Path, files: &[PathBuf]) -> (Vec<ApiEntry>, ApiSurfaceStatsV4) {
+    let mut entries = Vec::new();
+    let mut public_functions = 0usize;
+    let mut public_classes = 0usize;
+    let mut public_values = 0usize;
+    let mut public_types = 0usize;
+    let mut private_skipped = 0usize;
+    let mut files_scanned = 0usize;
+    for path in files {
+        let Ok(text) = fs::read_to_string(path) else { continue };
+        files_scanned += 1;
+        let rel = path.strip_prefix(repo).unwrap_or(path).to_string_lossy().replace('\\', "/");
+        let lines: Vec<&str> = text.lines().collect();
+        let mut i = 0usize;
+        while i < lines.len() {
+            let raw = lines[i];
+            let t = raw.trim_start();
+            if t.is_empty() || t.starts_with("//") || t.starts_with('*') || t.starts_with("/*") {
+                i += 1;
+                continue;
+            }
+            let mut rest: Option<(&str, &str)> = None;
+            if let Some(r) = t.strip_prefix("export default async function ") {
+                rest = Some(("public_function", r));
+            } else if let Some(r) = t.strip_prefix("export default function ") {
+                rest = Some(("public_function", r));
+            } else if let Some(r) = t.strip_prefix("export default class ") {
+                rest = Some(("public_class", r));
+            } else if let Some(r) = t.strip_prefix("export async function ") {
+                rest = Some(("public_function", r));
+            } else if let Some(r) = t.strip_prefix("export function ") {
+                rest = Some(("public_function", r));
+            } else if let Some(r) = t.strip_prefix("export declare function ") {
+                rest = Some(("public_function", r));
+            } else if let Some(r) = t.strip_prefix("export abstract class ") {
+                rest = Some(("public_class", r));
+            } else if let Some(r) = t.strip_prefix("export class ") {
+                rest = Some(("public_class", r));
+            } else if let Some(r) = t.strip_prefix("export const enum ") {
+                rest = Some(("public_type", r));
+            } else if let Some(r) = t.strip_prefix("export enum ") {
+                rest = Some(("public_type", r));
+            } else if let Some(r) = t.strip_prefix("export interface ") {
+                rest = Some(("public_type", r));
+            } else if let Some(r) = t.strip_prefix("export type ") {
+                rest = Some(("public_type", r));
+            } else if let Some(r) = t.strip_prefix("export const ") {
+                rest = Some(("public_value", r));
+            } else if let Some(r) = t.strip_prefix("export let ") {
+                rest = Some(("public_value", r));
+            } else if let Some(r) = t.strip_prefix("export var ") {
+                rest = Some(("public_value", r));
+            } else if let Some(r) = t.strip_prefix("export default ") {
+                rest = Some(("public_value", r));
+            } else if let Some(r) = t.strip_prefix("module.exports.") {
+                rest = Some(("public_value", r));
+            } else if let Some(r) = t.strip_prefix("exports.") {
+                rest = Some(("public_value", r));
+            }
+            if let Some((kind, r)) = rest {
+                let name = r
+                    .trim_start()
+                    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$'))
+                    .next()
+                    .unwrap_or("")
+                    .to_string();
+                if name.is_empty() {
+                    i += 1;
+                    continue;
+                }
+                let is_private = name.starts_with('_');
+                if is_private {
+                    private_skipped += 1;
+                    i += 1;
+                    continue;
+                }
+                match kind {
+                    "public_function" => public_functions += 1,
+                    "public_class" => public_classes += 1,
+                    "public_type" => public_types += 1,
+                    _ => public_values += 1,
+                }
+                let mut sig = String::new();
+                let mut j = i;
+                while j < lines.len() && sig.len() < 360 {
+                    let l = lines[j].trim();
+                    sig.push_str(l);
+                    sig.push(' ');
+                    if l.contains('{') || l.contains(';') || l.contains('=') && !l.contains("=>") || j > i + 4 {
+                        break;
+                    }
+                    j += 1;
+                }
+                let sig = sig.trim().chars().take(460).collect::<String>();
+                entries.push(ApiEntry {
+                    file: rel.clone(),
+                    class: None,
+                    name,
+                    kind: kind.to_string(),
+                    visibility: "public".into(),
+                    decorators: Vec::new(),
+                    signature: sig,
+                });
+            }
+            i += 1;
+        }
+    }
+    let stats = ApiSurfaceStatsV4 {
+        scanned_roots: files.iter().take(1).map(|p| p.parent().unwrap_or(repo).to_string_lossy().to_string()).collect(),
+        files_scanned,
+        total_entries: entries.len(),
+        public_methods: 0,
+        dunder_methods: 0,
+        public_functions,
+        public_classes,
+        public_values,
+        public_types,
+        private_skipped,
+    };
+    (entries, stats)
+}
+
+fn run_multilang(repo: &Path, out_path: &Path, name: &str, lang: &str, meta_path: Option<&str>) {
+    if repo.join(".git").exists() {
+        eprintln!("✗ cy_shadow_extract: frozen snapshot must not contain .git history: {}", repo.display());
+        std::process::exit(1);
+    }
+    let lang_norm = lang.to_ascii_lowercase();
+    let exts: &[&str] = if lang_norm.starts_with("py") {
+        &["py", "pyi"]
+    } else {
+        &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"]
+    };
+    let mut files = Vec::new();
+    collect_lang_files(repo, exts, &mut files);
+    let (entries, stats) = if lang_norm.starts_with("py") {
+        scan_python_files(repo, &files)
+    } else {
+        scan_js_files(repo, &files)
+    };
+    let mut t0_commit = String::new();
+    let mut t0_date = String::new();
+    if let Some(mp) = meta_path {
+        if let Ok(text) = fs::read_to_string(mp) {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
+                t0_commit = v["t0_commit"].as_str().unwrap_or("").to_string();
+                t0_date = v["t0_commit_date"].as_str().unwrap_or("").to_string();
+            }
+        }
+    }
+    let manifest = ManifestV4 {
+        schema: "cy-shadow.interface.v4-multilang".into(),
+        target_repo: name.to_string(),
+        language: lang_norm.clone(),
+        snapshot: SnapshotV4 {
+            label: format!("{name} T0 snapshot {t0_commit}"),
+            frozen_repo_path: repo.display().to_string(),
+            git_history_present: repo.join(".git").exists(),
+            t0_commit,
+            t0_date,
+        },
+        api_surface: entries,
+        api_surface_stats: stats,
+    };
+    let json = serde_json::to_string_pretty(&manifest).expect("manifest serialize");
+    if let Some(parent) = out_path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Err(e) = fs::write(out_path, json) {
+        eprintln!("✗ cannot write {}: {e}", out_path.display());
+        std::process::exit(1);
+    }
+    let s = &manifest.api_surface_stats;
+    println!(
+        "✓ extracted {} {} API entries from {} files (functions={}, classes={}, values={}, types={}, methods={}, dunders={}, private_skipped={}) -> {}",
+        manifest.language, s.total_entries, s.files_scanned,
+        s.public_functions, s.public_classes, s.public_values, s.public_types,
+        s.public_methods, s.dunder_methods, s.private_skipped, out_path.display()
+    );
+}
+
 fn main() {
-    let args: Vec<String> = env::args().collect();
+    let raw: Vec<String> = env::args().collect();
+    if let Some(lang) = arg_value(&raw, "--language") {
+        let name = arg_value(&raw, "--name").unwrap_or_else(|| "unknown".into());
+        let meta = arg_value(&raw, "--meta");
+        let positional = collect_positionals(&raw);
+        let repo = Path::new(positional.get(0).map(|s| s.as_str()).unwrap_or("."));
+        let out = Path::new(positional.get(1).map(|s| s.as_str()).unwrap_or("/tmp/cy-shadow-interface.json"));
+        run_multilang(repo, out, &name, &lang, meta.as_deref());
+        return;
+    }
+    let args = raw;
     let repo = Path::new(args.get(1).map(|s| s.as_str()).unwrap_or("/tmp/cy_shadow_frozen/pint"));
     let out_path = Path::new(args.get(2).map(|s| s.as_str()).unwrap_or("/tmp/cy-shadow-manifest.json"));
 
