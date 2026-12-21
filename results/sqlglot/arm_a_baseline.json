@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen sqlglot",
+  "arm": "A_baseline_static_audit",
+  "repo": "sqlglot",
+  "created_utc": "2026-12-21T19:07:14Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/sqlglot",
+    "source_commit": "72c78d182040e445c1944b70d72a40b932cad512",
+    "date": "2024-12-26",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 207,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "subsecond_precision loses leading zeros in fractional seconds and misclassifies microsecond literals",
+      "file": "sqlglot/time.py",
+      "lines": "667-688",
+      "category": "timestamp precision / string formatting",
+      "invariant": "subsecond_precision('2023-01-01 00:00:00.000001') must return 6 because the literal has six fractional digits; any nonzero subsecond with more than three significant decimal places requires DATETIME(6).",
+      "static_evidence": "Line 678 parses with datetime.fromisoformat, then line 679 computes len(str(parsed.microsecond).rstrip('0')). str(microsecond) is not zero-padded to six digits, so '.000001' yields microsecond=1, str='1', rstrip='1', len=1 and line 684 returns 3 instead of 6. The docstring at lines 672-675 says precision is either 3 or 6 based on the timestamp literal.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "dict_depth only follows the first value and under-reports mixed nested dictionaries",
+      "file": "sqlglot/helper.py",
+      "lines": "428-452",
+      "category": "nested dictionary depth / first-child bias",
+      "invariant": "dict_depth(d) must return the maximum nesting depth across all keys, not just the first value in iteration order.",
+      "static_evidence": "Line 445 returns 1 + dict_depth(next(iter(d.values()))). For {'a': {}, 'b': {'c': {}}}, next(iter(d.values())) is {}, so it returns 2, while the deepest branch has depth 3. The docstring says 'Get the nesting depth of a dictionary' without restricting it to the first key.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "flatten_schema computes one global depth from the first branch and truncates irregular schemas",
+      "file": "sqlglot/schema.py",
+      "lines": "512-525",
+      "category": "schema flattening / depth calculation",
+      "invariant": "flatten_schema must emit every table path in a nested schema regardless of differences in branch depth.",
+      "static_evidence": "Line 517 sets depth = dict_depth(schema) - 1. Because dict_depth only follows the first value, a schema such as {'a': {'b': {}}, 'c': {'d': {'e': 'x'}}} gets depth 2; the c branch recurses with depth=1 and line 520 appends only ['c','d'], dropping column/key 'e' and producing an inconsistent path.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "JSONPath bracket union drops a zero index after the first comma because it tests truthiness",
+      "file": "sqlglot/jsonpath.py",
+      "lines": "120-143",
+      "category": "JSONPath parsing / falsy zero index",
+      "invariant": "A JSONPath bracket list such as $[1,0] must produce JSONPathUnion with indices 1 and 0, preserving zero as a valid array subscript.",
+      "static_evidence": "Inside the comma loop at lines 125-129, line 128 uses `if literal:` before indexes.append(literal). When _parse_slice returns integer 0, the condition is false and 0 is skipped. Then len(indexes) stays 1 and lines 132-139 build a single subscript from the last literal (0), silently discarding the earlier index 1.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "executor str_position passes None as the start argument to str.find",
+      "file": "sqlglot/executor/env.py",
+      "lines": "78-81",
+      "category": "executor string function / optional argument handling",
+      "invariant": "str_position(substr, this, position=None) must compute a 1-based position when no start position is supplied; it must not fail when position is omitted.",
+      "static_evidence": "Line 80 leaves position as None when position is not given, and line 81 calls this.find(substr, position) + 1. Python's str.find start parameter expects an integer index (or omitted argument), so passing None raises TypeError instead of searching from the beginning. The decorator only makes None arguments return None when required; position is optional.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "schema.nested_set assumes every existing intermediate value is a dict and crashes or shadows it",
+      "file": "sqlglot/schema.py",
+      "lines": "554-588",
+      "category": "nested mutation / path collision",
+      "invariant": "nested_set should either fail with a clear error or handle existing non-dict intermediate values deterministically instead of raising TypeError during final assignment.",
+      "static_evidence": "Lines 581-585 walk keys[:-1]; when a key already exists, line 585 assigns subd = subd[key] without checking isinstance(subd, dict). For {'a': 1} and keys ['a','b'], subd becomes 1, then line 587 executes 1['b'] = value and raises TypeError. The function has no validation for this path collision.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-07",
+      "title": "ensure_column_mapping raises IndexError for mapping entries without a colon",
+      "file": "sqlglot/schema.py",
+      "lines": "495-509",
+      "category": "schema input validation / malformed column string",
+      "invariant": "Malformed column mappings should raise ValueError consistently with the explicit invalid-type branch at line 509, not an incidental IndexError.",
+      "static_evidence": "For string input, lines 501-504 split each comma entry on ':' and unconditionally index [0] and [1]. A single column name such as 'id' (or an empty string) has no colon, so split(':')[1] raises IndexError before the ValueError at line 509 can run.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "in_trie always returns FAILED for an empty key even when the trie stores an empty keyword",
+      "file": "sqlglot/trie.py",
+      "lines": "43-81",
+      "category": "trie lookup / empty key",
+      "invariant": "If new_trie(['']) stores the empty keyword by setting the root's 0 sentinel, in_trie(trie, '') should report EXISTS; otherwise empty keys need explicit rejection at construction.",
+      "static_evidence": "new_trie lines 31-36 iterate no characters for an empty keyword and set current[0] = True at the root. in_trie lines 69-70 return (TrieResult.FAILED, trie) before checking 0 in current, so the stored keyword can never be found.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "executor cast converts non-empty strings such as 'false' and '0' to True for BOOLEAN",
+      "file": "sqlglot/executor/env.py",
+      "lines": "101-131",
+      "category": "executor CAST / boolean string semantics",
+      "invariant": "CAST('false' AS BOOLEAN) and CAST('0' AS BOOLEAN) must produce false, consistent with SQL boolean literals and numeric casts.",
+      "static_evidence": "Lines 123-124 implement BOOLEAN as `return bool(this)`. Python bool('false') and bool('0') are True because any non-empty string is truthy. There is no string parsing branch for boolean values before this line.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-10",
+      "title": "format_time returns None for an empty input string despite declaring a string conversion result",
+      "file": "sqlglot/time.py",
+      "lines": "9-27",
+      "category": "time formatting / empty string contract",
+      "invariant": "format_time('', mapping) should return an empty string (or consistently document None), so callers concatenating formatted time fragments do not crash on None.",
+      "static_evidence": "The function is annotated t.Optional[str] and begins with lines 26-27 `if not string: return None`. Other conversion paths produce strings, and dialect callers build SQL by concatenating returned format strings; an empty input therefore has a different type from a valid conversion.",
+      "confidence": "medium"
+    }
+  ]
+}

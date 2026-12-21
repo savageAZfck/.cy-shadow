@@ -1,0 +1,142 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:11:23Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen sqlglot",
+  "findings": [
+    {
+      "divergence_kind": "value: legacy=3 oracle=6",
+      "id": "B-01",
+      "input": "0,2,0,0,0,0,0",
+      "legacy_output": "status=ok value=3",
+      "minimized_reproducer": "#!/Users/adamclark/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11\nimport sys, os, json\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/sqlglot'\nif FROZEN not in sys.path:\n    sys.path.insert(0, FROZEN)\nimport sqlglot\nfrom sqlglot import exp\nfrom sqlglot.executor import env as exec_env\nfrom sqlglot.helper import dict_depth\nfrom sqlglot.jsonpath import parse as parse_jsonpath\nfrom sqlglot.schema import ensure_column_mapping\nfrom sqlglot.time import subsecond_precision\nTS = ['2023-01-01 00:00:00.123456', '2023-01-01 00:00:00.123', '2023-01-01 00:00:00.000001', '2023-01-01 00:00:00.000100', '2023-01-01 00:00:00.001000', '2023-01-01 00:00:00.010000', '2023-01-01 00:00:00.100000', '2023-01-01 00:00:00.999999', '2023-01-01 00:00:00.123000', '2023-01-01 00:00:00.120000', 'bad', '2023-01-01 00:00:00']\nDICTS = [{'a': {}}, {'a': {'b': {}}}, {'a': {}, 'b': {'c': {}}}, {'a': {}, 'b': {'c': {'d': {}}}}, {'a': {'b': {}}, 'c': {'d': {'e': {}}}}, {'a': {'b': {'c': {}}}, 'x': {}}, {}, {'a': 'b'}, {'a': {'b': 'c'}, 'd': {}}, {'a': {}, 'b': {'c': {'d': {}}}, 'e': {}}]\nPATHS = ['$[1,0]', '$[0,1]', '$[1,2]', '$[0]', '$[1,0,2]', '$[2,1,0]', '$[0,0]', '$[10,20]', '$[1,10,0]', '$[-1,0]']\nBOOLS = ['false', 'FALSE', '0', 'true', 'TRUE', '1', '', 'False']\nMAPPINGS = ['id', '', 'id:INT', 'a:INT,b:TEXT', 'a:INT,b:TEXT,id:INT', '  x : BOOL ']\ndef norm(x, m):\n    return abs(int(x)) % m\ndef case(fields):\n    op, a, b, c, d, e, f = fields\n    try:\n        if op == 0:\n            s = TS[norm(a, len(TS))]\n            return \"ok\", str(subsecond_precision(s))\n        if op == 1:\n            obj = DICTS[norm(a, len(DICTS))]\n            return \"ok\", str(dict_depth(obj))\n        if op == 2:\n            path = PATHS[norm(a, len(PATHS))]\n            return \"ok\", parse_jsonpath(path).sql()\n        if op == 3:\n            s = BOOLS[norm(a, len(BOOLS))]\n            val = exec_env.cast(s, exp.DataType.Type.BOOLEAN)\n            return \"ok\", \"true\" if val else \"false\"\n        if op == 4:\n            mapping = MAPPINGS[norm(a, len(MAPPINGS))]\n            result = ensure_column_mapping(mapping)\n            return \"ok\", \";\".join(f\"{k}={v}\" for k, v in sorted(result.items()))\n        return \"err:ValueError\", \"\"\n    except Exception as exc:\n        return \"err:\" + type(exc).__name__, \"\"\n\nfields = [0, 2, 0, 0, 0, 0, 0]\nstatus, payload = case(fields)\nEXPECTED_STATUS = 'ok'\nEXPECTED_PAYLOAD = '6'\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", EXPECTED_STATUS, EXPECTED_PAYLOAD)\nif (status, payload) != (EXPECTED_STATUS, EXPECTED_PAYLOAD):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: ok 3\nEXPECTED: ok 6\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/sqlglot/reproducers/sqlglot_B-01.py",
+      "reproducer_sha256": "571cea37f58450d69963e326c0723ae933c5406042d994cd07cdccf4d6c0174e",
+      "reproducer_verified": true,
+      "root_key": "op0|value",
+      "shadow_oracle_output": "status=ok value=6",
+      "source": "fuzzer",
+      "title": "subsecond_precision misclassifies six-digit fractional timestamps with leading/trailing zeros",
+      "trigger_count": 5833,
+      "violated_invariant": "A timestamp literal with any nonzero fractional microseconds must report precision 6; a 3-digit fraction reports 3 and no fraction reports 0."
+    },
+    {
+      "divergence_kind": "value: legacy=2 oracle=3",
+      "id": "B-02",
+      "input": "1,2,0,0,0,0,0",
+      "legacy_output": "status=ok value=2",
+      "minimized_reproducer": "#!/Users/adamclark/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11\nimport sys, os, json\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/sqlglot'\nif FROZEN not in sys.path:\n    sys.path.insert(0, FROZEN)\nimport sqlglot\nfrom sqlglot import exp\nfrom sqlglot.executor import env as exec_env\nfrom sqlglot.helper import dict_depth\nfrom sqlglot.jsonpath import parse as parse_jsonpath\nfrom sqlglot.schema import ensure_column_mapping\nfrom sqlglot.time import subsecond_precision\nTS = ['2023-01-01 00:00:00.123456', '2023-01-01 00:00:00.123', '2023-01-01 00:00:00.000001', '2023-01-01 00:00:00.000100', '2023-01-01 00:00:00.001000', '2023-01-01 00:00:00.010000', '2023-01-01 00:00:00.100000', '2023-01-01 00:00:00.999999', '2023-01-01 00:00:00.123000', '2023-01-01 00:00:00.120000', 'bad', '2023-01-01 00:00:00']\nDICTS = [{'a': {}}, {'a': {'b': {}}}, {'a': {}, 'b': {'c': {}}}, {'a': {}, 'b': {'c': {'d': {}}}}, {'a': {'b': {}}, 'c': {'d': {'e': {}}}}, {'a': {'b': {'c': {}}}, 'x': {}}, {}, {'a': 'b'}, {'a': {'b': 'c'}, 'd': {}}, {'a': {}, 'b': {'c': {'d': {}}}, 'e': {}}]\nPATHS = ['$[1,0]', '$[0,1]', '$[1,2]', '$[0]', '$[1,0,2]', '$[2,1,0]', '$[0,0]', '$[10,20]', '$[1,10,0]', '$[-1,0]']\nBOOLS = ['false', 'FALSE', '0', 'true', 'TRUE', '1', '', 'False']\nMAPPINGS = ['id', '', 'id:INT', 'a:INT,b:TEXT', 'a:INT,b:TEXT,id:INT', '  x : BOOL ']\ndef norm(x, m):\n    return abs(int(x)) % m\ndef case(fields):\n    op, a, b, c, d, e, f = fields\n    try:\n        if op == 0:\n            s = TS[norm(a, len(TS))]\n            return \"ok\", str(subsecond_precision(s))\n        if op == 1:\n            obj = DICTS[norm(a, len(DICTS))]\n            return \"ok\", str(dict_depth(obj))\n        if op == 2:\n            path = PATHS[norm(a, len(PATHS))]\n            return \"ok\", parse_jsonpath(path).sql()\n        if op == 3:\n            s = BOOLS[norm(a, len(BOOLS))]\n            val = exec_env.cast(s, exp.DataType.Type.BOOLEAN)\n            return \"ok\", \"true\" if val else \"false\"\n        if op == 4:\n            mapping = MAPPINGS[norm(a, len(MAPPINGS))]\n            result = ensure_column_mapping(mapping)\n            return \"ok\", \";\".join(f\"{k}={v}\" for k, v in sorted(result.items()))\n        return \"err:ValueError\", \"\"\n    except Exception as exc:\n        return \"err:\" + type(exc).__name__, \"\"\n\nfields = [1, 2, 0, 0, 0, 0, 0]\nstatus, payload = case(fields)\nEXPECTED_STATUS = 'ok'\nEXPECTED_PAYLOAD = '3'\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", EXPECTED_STATUS, EXPECTED_PAYLOAD)\nif (status, payload) != (EXPECTED_STATUS, EXPECTED_PAYLOAD):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: ok 2\nEXPECTED: ok 3\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/sqlglot/reproducers/sqlglot_B-02.py",
+      "reproducer_sha256": "bdf57a489eafc3d7f1cd26617d8fc31704851b08c73d0d218751e09db5258d8a",
+      "reproducer_verified": true,
+      "root_key": "op1|value",
+      "shadow_oracle_output": "status=ok value=3",
+      "source": "fuzzer",
+      "title": "dict_depth follows only the first dictionary value and under-reports mixed nesting",
+      "trigger_count": 4167,
+      "violated_invariant": "dict_depth returns the maximum nesting depth across every value in the dictionary."
+    },
+    {
+      "divergence_kind": "payload: legacy='$[1]' oracle=$[1,0]",
+      "id": "B-03",
+      "input": "2,0,0,0,0,0,0",
+      "legacy_output": "status=ok value='$[1]'",
+      "minimized_reproducer": "#!/Users/adamclark/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11\nimport sys, os, json\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/sqlglot'\nif FROZEN not in sys.path:\n    sys.path.insert(0, FROZEN)\nimport sqlglot\nfrom sqlglot import exp\nfrom sqlglot.executor import env as exec_env\nfrom sqlglot.helper import dict_depth\nfrom sqlglot.jsonpath import parse as parse_jsonpath\nfrom sqlglot.schema import ensure_column_mapping\nfrom sqlglot.time import subsecond_precision\nTS = ['2023-01-01 00:00:00.123456', '2023-01-01 00:00:00.123', '2023-01-01 00:00:00.000001', '2023-01-01 00:00:00.000100', '2023-01-01 00:00:00.001000', '2023-01-01 00:00:00.010000', '2023-01-01 00:00:00.100000', '2023-01-01 00:00:00.999999', '2023-01-01 00:00:00.123000', '2023-01-01 00:00:00.120000', 'bad', '2023-01-01 00:00:00']\nDICTS = [{'a': {}}, {'a': {'b': {}}}, {'a': {}, 'b': {'c': {}}}, {'a': {}, 'b': {'c': {'d': {}}}}, {'a': {'b': {}}, 'c': {'d': {'e': {}}}}, {'a': {'b': {'c': {}}}, 'x': {}}, {}, {'a': 'b'}, {'a': {'b': 'c'}, 'd': {}}, {'a': {}, 'b': {'c': {'d': {}}}, 'e': {}}]\nPATHS = ['$[1,0]', '$[0,1]', '$[1,2]', '$[0]', '$[1,0,2]', '$[2,1,0]', '$[0,0]', '$[10,20]', '$[1,10,0]', '$[-1,0]']\nBOOLS = ['false', 'FALSE', '0', 'true', 'TRUE', '1', '', 'False']\nMAPPINGS = ['id', '', 'id:INT', 'a:INT,b:TEXT', 'a:INT,b:TEXT,id:INT', '  x : BOOL ']\ndef norm(x, m):\n    return abs(int(x)) % m\ndef case(fields):\n    op, a, b, c, d, e, f = fields\n    try:\n        if op == 0:\n            s = TS[norm(a, len(TS))]\n            return \"ok\", str(subsecond_precision(s))\n        if op == 1:\n            obj = DICTS[norm(a, len(DICTS))]\n            return \"ok\", str(dict_depth(obj))\n        if op == 2:\n            path = PATHS[norm(a, len(PATHS))]\n            return \"ok\", parse_jsonpath(path).sql()\n        if op == 3:\n            s = BOOLS[norm(a, len(BOOLS))]\n            val = exec_env.cast(s, exp.DataType.Type.BOOLEAN)\n            return \"ok\", \"true\" if val else \"false\"\n        if op == 4:\n            mapping = MAPPINGS[norm(a, len(MAPPINGS))]\n            result = ensure_column_mapping(mapping)\n            return \"ok\", \";\".join(f\"{k}={v}\" for k, v in sorted(result.items()))\n        return \"err:ValueError\", \"\"\n    except Exception as exc:\n        return \"err:\" + type(exc).__name__, \"\"\n\nfields = [2, 0, 0, 0, 0, 0, 0]\nstatus, payload = case(fields)\nEXPECTED_STATUS = 'ok'\nEXPECTED_PAYLOAD = '$[1,0]'\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", EXPECTED_STATUS, EXPECTED_PAYLOAD)\nif (status, payload) != (EXPECTED_STATUS, EXPECTED_PAYLOAD):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: ok '$[1]'\nEXPECTED: ok $[1,0]\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/sqlglot/reproducers/sqlglot_B-03.py",
+      "reproducer_sha256": "ca59ee1c14e8f2e2cb51781abdd14b3566e1d76be4c674c68beef98b4caeda53",
+      "reproducer_verified": true,
+      "root_key": "op2|value",
+      "shadow_oracle_output": "status=ok value=$[1,0]",
+      "source": "fuzzer",
+      "title": "JSONPath bracket union drops zero indices after a comma",
+      "trigger_count": 10000,
+      "violated_invariant": "A bracket list in a JSONPath must preserve every listed index, including zero, and serialize all of them in order."
+    },
+    {
+      "divergence_kind": "payload: legacy=true oracle=false",
+      "id": "B-04",
+      "input": "3,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=true",
+      "minimized_reproducer": "#!/Users/adamclark/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11\nimport sys, os, json\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/sqlglot'\nif FROZEN not in sys.path:\n    sys.path.insert(0, FROZEN)\nimport sqlglot\nfrom sqlglot import exp\nfrom sqlglot.executor import env as exec_env\nfrom sqlglot.helper import dict_depth\nfrom sqlglot.jsonpath import parse as parse_jsonpath\nfrom sqlglot.schema import ensure_column_mapping\nfrom sqlglot.time import subsecond_precision\nTS = ['2023-01-01 00:00:00.123456', '2023-01-01 00:00:00.123', '2023-01-01 00:00:00.000001', '2023-01-01 00:00:00.000100', '2023-01-01 00:00:00.001000', '2023-01-01 00:00:00.010000', '2023-01-01 00:00:00.100000', '2023-01-01 00:00:00.999999', '2023-01-01 00:00:00.123000', '2023-01-01 00:00:00.120000', 'bad', '2023-01-01 00:00:00']\nDICTS = [{'a': {}}, {'a': {'b': {}}}, {'a': {}, 'b': {'c': {}}}, {'a': {}, 'b': {'c': {'d': {}}}}, {'a': {'b': {}}, 'c': {'d': {'e': {}}}}, {'a': {'b': {'c': {}}}, 'x': {}}, {}, {'a': 'b'}, {'a': {'b': 'c'}, 'd': {}}, {'a': {}, 'b': {'c': {'d': {}}}, 'e': {}}]\nPATHS = ['$[1,0]', '$[0,1]', '$[1,2]', '$[0]', '$[1,0,2]', '$[2,1,0]', '$[0,0]', '$[10,20]', '$[1,10,0]', '$[-1,0]']\nBOOLS = ['false', 'FALSE', '0', 'true', 'TRUE', '1', '', 'False']\nMAPPINGS = ['id', '', 'id:INT', 'a:INT,b:TEXT', 'a:INT,b:TEXT,id:INT', '  x : BOOL ']\ndef norm(x, m):\n    return abs(int(x)) % m\ndef case(fields):\n    op, a, b, c, d, e, f = fields\n    try:\n        if op == 0:\n            s = TS[norm(a, len(TS))]\n            return \"ok\", str(subsecond_precision(s))\n        if op == 1:\n            obj = DICTS[norm(a, len(DICTS))]\n            return \"ok\", str(dict_depth(obj))\n        if op == 2:\n            path = PATHS[norm(a, len(PATHS))]\n            return \"ok\", parse_jsonpath(path).sql()\n        if op == 3:\n            s = BOOLS[norm(a, len(BOOLS))]\n            val = exec_env.cast(s, exp.DataType.Type.BOOLEAN)\n            return \"ok\", \"true\" if val else \"false\"\n        if op == 4:\n            mapping = MAPPINGS[norm(a, len(MAPPINGS))]\n            result = ensure_column_mapping(mapping)\n            return \"ok\", \";\".join(f\"{k}={v}\" for k, v in sorted(result.items()))\n        return \"err:ValueError\", \"\"\n    except Exception as exc:\n        return \"err:\" + type(exc).__name__, \"\"\n\nfields = [3, 0, 0, 0, 0, 0, 0]\nstatus, payload = case(fields)\nEXPECTED_STATUS = 'ok'\nEXPECTED_PAYLOAD = 'false'\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", EXPECTED_STATUS, EXPECTED_PAYLOAD)\nif (status, payload) != (EXPECTED_STATUS, EXPECTED_PAYLOAD):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: ok true\nEXPECTED: ok false\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/sqlglot/reproducers/sqlglot_B-04.py",
+      "reproducer_sha256": "8f24cc7313c700130eb274cebee3d5693618596ba9c8a285ceb1e439f6dce451",
+      "reproducer_verified": true,
+      "root_key": "op3|value",
+      "shadow_oracle_output": "status=ok value=false",
+      "source": "fuzzer",
+      "title": "CAST of non-empty false-like strings to BOOLEAN yields true",
+      "trigger_count": 5000,
+      "violated_invariant": "Casting 'false', 'FALSE', '0', or 'False' to BOOLEAN must return false; only 'true', 'TRUE', and '1' return true."
+    },
+    {
+      "divergence_kind": "status: legacy=err:IndexError oracle=err:ValueError",
+      "id": "B-05",
+      "input": "4,0,0,0,0,0,0",
+      "legacy_output": "status=err:IndexError value=",
+      "minimized_reproducer": "#!/Users/adamclark/.local/share/uv/python/cpython-3.11-macos-aarch64-none/bin/python3.11\nimport sys, os, json\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/sqlglot'\nif FROZEN not in sys.path:\n    sys.path.insert(0, FROZEN)\nimport sqlglot\nfrom sqlglot import exp\nfrom sqlglot.executor import env as exec_env\nfrom sqlglot.helper import dict_depth\nfrom sqlglot.jsonpath import parse as parse_jsonpath\nfrom sqlglot.schema import ensure_column_mapping\nfrom sqlglot.time import subsecond_precision\nTS = ['2023-01-01 00:00:00.123456', '2023-01-01 00:00:00.123', '2023-01-01 00:00:00.000001', '2023-01-01 00:00:00.000100', '2023-01-01 00:00:00.001000', '2023-01-01 00:00:00.010000', '2023-01-01 00:00:00.100000', '2023-01-01 00:00:00.999999', '2023-01-01 00:00:00.123000', '2023-01-01 00:00:00.120000', 'bad', '2023-01-01 00:00:00']\nDICTS = [{'a': {}}, {'a': {'b': {}}}, {'a': {}, 'b': {'c': {}}}, {'a': {}, 'b': {'c': {'d': {}}}}, {'a': {'b': {}}, 'c': {'d': {'e': {}}}}, {'a': {'b': {'c': {}}}, 'x': {}}, {}, {'a': 'b'}, {'a': {'b': 'c'}, 'd': {}}, {'a': {}, 'b': {'c': {'d': {}}}, 'e': {}}]\nPATHS = ['$[1,0]', '$[0,1]', '$[1,2]', '$[0]', '$[1,0,2]', '$[2,1,0]', '$[0,0]', '$[10,20]', '$[1,10,0]', '$[-1,0]']\nBOOLS = ['false', 'FALSE', '0', 'true', 'TRUE', '1', '', 'False']\nMAPPINGS = ['id', '', 'id:INT', 'a:INT,b:TEXT', 'a:INT,b:TEXT,id:INT', '  x : BOOL ']\ndef norm(x, m):\n    return abs(int(x)) % m\ndef case(fields):\n    op, a, b, c, d, e, f = fields\n    try:\n        if op == 0:\n            s = TS[norm(a, len(TS))]\n            return \"ok\", str(subsecond_precision(s))\n        if op == 1:\n            obj = DICTS[norm(a, len(DICTS))]\n            return \"ok\", str(dict_depth(obj))\n        if op == 2:\n            path = PATHS[norm(a, len(PATHS))]\n            return \"ok\", parse_jsonpath(path).sql()\n        if op == 3:\n            s = BOOLS[norm(a, len(BOOLS))]\n            val = exec_env.cast(s, exp.DataType.Type.BOOLEAN)\n            return \"ok\", \"true\" if val else \"false\"\n        if op == 4:\n            mapping = MAPPINGS[norm(a, len(MAPPINGS))]\n            result = ensure_column_mapping(mapping)\n            return \"ok\", \";\".join(f\"{k}={v}\" for k, v in sorted(result.items()))\n        return \"err:ValueError\", \"\"\n    except Exception as exc:\n        return \"err:\" + type(exc).__name__, \"\"\n\nfields = [4, 0, 0, 0, 0, 0, 0]\nstatus, payload = case(fields)\nEXPECTED_STATUS = 'err:ValueError'\nEXPECTED_PAYLOAD = ''\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", EXPECTED_STATUS, EXPECTED_PAYLOAD)\nif (status, payload) != (EXPECTED_STATUS, EXPECTED_PAYLOAD):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: err:IndexError \nEXPECTED: err:ValueError \nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/sqlglot/reproducers/sqlglot_B-05.py",
+      "reproducer_sha256": "d601fc9ee2bdd63798275ddea509e02f6474745184d4c4ab6d4b289844e06ff7",
+      "reproducer_verified": true,
+      "root_key": "op4|status",
+      "shadow_oracle_output": "status=err:ValueError value=",
+      "source": "fuzzer",
+      "title": "ensure_column_mapping raises IndexError instead of ValueError for malformed column strings",
+      "trigger_count": 3334,
+      "violated_invariant": "A malformed column mapping string raises ValueError consistently; valid entries parse into name/type pairs stripped of whitespace."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 8.51,
+    "divergence_groups": 5,
+    "divergence_rate": 0.56668,
+    "divergent_inputs": 28334,
+    "total_inputs": 50000,
+    "unique_findings": 5,
+    "wall_clock_seconds": 9.023124708
+  },
+  "oracle_verification": {
+    "api_surface_entries": 2229,
+    "coyote_check": "pass",
+    "kernel": "src/sqlglot_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "sqlglot",
+  "snapshot": {
+    "date": "2024-12-26T19:59:32+02:00",
+    "git_history_present": false,
+    "path": "frozen/sqlglot",
+    "source_commit": "72c78d182040e445c1944b70d72a40b932cad512"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.024,
+    "fuzzer_wall_clock_seconds": 9.023124708,
+    "incremental_wall_clock_seconds": 9.032,
+    "cpu_seconds": 8.51,
+    "cpu_user_seconds": 7.8,
+    "cpu_sys_seconds": 0.71,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 5
+  }
+}
