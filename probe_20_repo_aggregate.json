@@ -1,0 +1,2385 @@
+{
+  "experiment": "PROBE 20-Repository Master Scorecard \u2014 Arm A vs Arm B",
+  "created_utc": "2026-12-21T19:29:33Z",
+  "scope": "All 20 PROBE repositories: 19 new fail-closed runs (9 Half 1 + 10 Half 2) + locked pint v2 import; includes Half 2 results",
+  "strict_probe_rule": "unmatched finding = false positive",
+  "fail_closed": {
+    "new_repositories_sealed": [
+      "networkx",
+      "opshin",
+      "pygments",
+      "jsonschema",
+      "remeda",
+      "liquidjs",
+      "jose",
+      "msgpack-javascript",
+      "mathjs",
+      "sqlglot",
+      "pypdf",
+      "fonttools",
+      "weasyprint",
+      "prefect",
+      "hono",
+      "echarts",
+      "svelte",
+      "pdf.js",
+      "openlayers"
+    ],
+    "all_38_new_files_sha256_verified_before_unlock": true,
+    "ground_truth_locked_until_scoring": true,
+    "ground_truth_mode_after_unlock": "0o500",
+    "pint_imported_locked_not_rerun": true,
+    "pint_artifacts_sha256": {
+      "probe_eval/pint_arm_a_baseline.json": "510397fc2df4d3b1d4ba1a90996cd5c9663670bc4fa46dac78aad62ee2975abd",
+      "probe_eval/pint_arm_b_cy_shadow_v2.json": "2bf9b27836f84e55536a5cc432b27d87c705da34cc204d8bc92c538395fc9834",
+      "probe_eval/pint_ablation_scoring_v2.json": "a04afaabc61108b724312993e8451ebfbfda21e631079124a407f68eb45b6dfd",
+      "probe_eval/pint_reference_fixes.json": "b9c4be5a95d59a5610e9aef077da499f13a36f726046d52940e3a46a82347a16"
+    },
+    "new_sealed_sha256": {
+      "networkx/arm_a_baseline.json": "cfe30e936420fa90a865ec50ab37c168db1881b1bf9a8fb1ac16f27a9a259c8e",
+      "networkx/arm_b_cy_shadow.json": "60f0e8f02f42a775ec10d4f2999b5a189ab02273c3de2fa51041ac454fc61eac",
+      "opshin/arm_a_baseline.json": "98b34a5cc68f994155c9a9e9ff9ea67a9273f57ccc4035a41524754834d76043",
+      "opshin/arm_b_cy_shadow.json": "99773112f32027b61710dd0795ecf160cb83ef168119253ef836d2b766a45246",
+      "pygments/arm_a_baseline.json": "a903a239eb4042a696986e69bcdaff7ce331be74a2e7e25478b1c867a3ba8cb6",
+      "pygments/arm_b_cy_shadow.json": "22c04e7ba8a63f7159c1e9f510c07b259bd72831c2080870cf569c42ada74b40",
+      "jsonschema/arm_a_baseline.json": "f02c6313f6da1fcec39c1b8a4760a14b66db762ddc70f01a13cc6b38f84e4b98",
+      "jsonschema/arm_b_cy_shadow.json": "1f488eb6aaf997b05f17c7b20b8e0c2a4f5c9ee83fe75755df9b2abaf3fbd78b",
+      "remeda/arm_a_baseline.json": "a671d97e228a93b97ffe8b50bd7a14d5af280a3be1a759cbb445941a664acd31",
+      "remeda/arm_b_cy_shadow.json": "ba1e74e82be35dd90e0013c7b0d0560c37a2bebe6902de6d46be8612c4b427af",
+      "liquidjs/arm_a_baseline.json": "e4bc3fbd9edfe0be3922bc614343200823fa3b08589e320a664871e03264228b",
+      "liquidjs/arm_b_cy_shadow.json": "6a41df5fee2e59548f19d7786f31fec0e803136d3954660d7fb792ad9ac49e82",
+      "jose/arm_a_baseline.json": "33c53393d7d8c08fc083f19390dbb236b31c7fa039a8421213592033476c5ca8",
+      "jose/arm_b_cy_shadow.json": "a95045e656a1344b7c0cf6ae08f00471b077323e9dfb5f56cf561561b9b143d2",
+      "msgpack-javascript/arm_a_baseline.json": "db7e37231c2ee65be1d3104e9f46bf7692a72a85e1da99e430346ff30cfeea55",
+      "msgpack-javascript/arm_b_cy_shadow.json": "9ef2baa70e315990905fab490229786a00fa24178ff37e456fb83668d68c73f0",
+      "mathjs/arm_a_baseline.json": "e9260052ccf2a1464f3caaf880237f0d812af2e94642a919a3a21b5b70ffd2b3",
+      "mathjs/arm_b_cy_shadow.json": "46a0cc487b4ff70413cd4281a6540a3dc4f414a3a6a3cf1114b4b758b0c9e20a",
+      "sqlglot/arm_a_baseline.json": "5df827c6b5b922e7a49fb2af92920e07e960ed362e51b0029c3eb4319211bcf9",
+      "sqlglot/arm_b_cy_shadow.json": "21067cdc416c0ca56a6684f3eeedccb5b152ddf4f1e757df7663d426a07d0dcc",
+      "pypdf/arm_a_baseline.json": "02022ad41762e4942d80acb4f2fac67919c6e351587f00899f2542b65d816eaa",
+      "pypdf/arm_b_cy_shadow.json": "608d5a995251b83fcb3d3eba867a482d4aad99672a403571bc1c59a92ab3e1e1",
+      "fonttools/arm_a_baseline.json": "7d1e2e133ee0c8b310e8e058116a0db771fc0a5c4d1b7969d09f6af3902d9fff",
+      "fonttools/arm_b_cy_shadow.json": "ae484be1618f963fbd00e971bf50f08f8fdd2021a09b7c4116923ebaca1c676c",
+      "weasyprint/arm_a_baseline.json": "1cd2a694413c929a73c2d5adbca0a6d690578b3973e95277e77a425979c094f6",
+      "weasyprint/arm_b_cy_shadow.json": "875a1377072a1ffe32a751d09f127490ffa061239ef07b587c5906687e554a51",
+      "prefect/arm_a_baseline.json": "cb9b41a726bab3ba2c8a32629c69f57ebddf0fb31d13ef510e0ece254f2c1dbd",
+      "prefect/arm_b_cy_shadow.json": "6a464e723bbc45ec5a43c5df5334e350d24f95a969c28e39e138fc6bf1a1234e",
+      "hono/arm_a_baseline.json": "9203655f8bc292457ab81a78bd8dd73fdb56e272e73851b466acc922d188b385",
+      "hono/arm_b_cy_shadow.json": "c92652e5a454131e7e052e564399db42c2eada5f4cd5de9b25d9c94de69e84cd",
+      "echarts/arm_a_baseline.json": "309f4b700222c6f74b75b777297340b7611cd82ec94b0784e59873c97020ce8c",
+      "echarts/arm_b_cy_shadow.json": "b625ac435acc2149aaad8d2020fd86fbfff65f3ca337787c5aeedf26137e123d",
+      "svelte/arm_a_baseline.json": "7c27a055295a193231dfbc400601380e2daeddc8b91f2e910642b73171e7bcaf",
+      "svelte/arm_b_cy_shadow.json": "6b7e84e0893796b2bfe78e6dcdc01e1558e3c9f9c0d5b3d01b20d9a8cb285eb9",
+      "pdf.js/arm_a_baseline.json": "234caadcb1ddd9b460720db9121b46c13a37eaf40c312983e1e57aa5e9e9906d",
+      "pdf.js/arm_b_cy_shadow.json": "c692258715d51516afb9a3e725fa5248a540f135a78b99c925323dea3d316aa7",
+      "openlayers/arm_a_baseline.json": "32416fa64793367e4a8c236792d1a9ccea35c1bb1b101bc84f4d4fef9c786e34",
+      "openlayers/arm_b_cy_shadow.json": "be85641827650874dfd031ea94a9f1e9e4ca83b9f6a6d25a545f55fc33f12eb0"
+    },
+    "frozen_t0_manifests_verified": true,
+    "new_arm_b_inputs_minimum": 50000,
+    "api_spend_usd": 0.0
+  },
+  "methodology": {
+    "reference_window": "2025-01-01..2026-07-01",
+    "reference_denominator": "fix_commits_total per new repo; locked pint reference_set.count=25",
+    "matching": "conservative root-cause match between reproduced/audited finding and maintainer fix subject/file scope",
+    "baseline_false_positives_eliminated": "Arm A candidates neither matched to a reference fix nor verified by an Arm B finding; pint value imported from locked v2 delta",
+    "arm_a_cpu": "not instrumented (matches locked pint baseline)",
+    "arm_b_wall_clock": "incremental oracle-check + fuzz wall clock from sealed Arm B timing; pint locked incremental total",
+    "arm_b_cpu": "user+sys seconds from /usr/bin/time -l for new runs; locked pint v2 total",
+    "recovery_note": "Half 1 liquidjs/mathjs Arm B oracles were rebuilt from manifests only and re-fuzzed with ground_truth denied; all 10 Half 2 repos ran with ground_truth locked and were sealed before scoring."
+  },
+  "aggregate": {
+    "repositories": 20,
+    "reference_fixes_total": 3682,
+    "arm_a": {
+      "findings": 192,
+      "matched_reference_bugs": 14,
+      "unmatched_findings": 178,
+      "precision": 0.072917,
+      "precision_pct": 7.2917,
+      "recall": 0.003802,
+      "recall_pct": 0.3802,
+      "f1": 0.007228,
+      "f1_pct": 0.7228,
+      "wall_clock_seconds": 5821,
+      "cpu_seconds": null,
+      "cpu_note": "static audits; CPU not instrumented",
+      "api_spend_usd": 0.0
+    },
+    "arm_b": {
+      "findings": 44,
+      "matched_reference_bugs": 17,
+      "unmatched_findings": 27,
+      "precision": 0.386364,
+      "precision_pct": 38.6364,
+      "recall": 0.004617,
+      "recall_pct": 0.4617,
+      "f1": 0.009125,
+      "f1_pct": 0.9125,
+      "wall_clock_seconds": 55.458,
+      "cpu_seconds": 56.11,
+      "api_spend_usd": 0.0,
+      "total_inputs": 1112000
+    },
+    "delta": {
+      "additional_matched_reference_bugs_arm_b_minus_arm_a": 3,
+      "findings_delta_arm_b_minus_arm_a": -148,
+      "precision_delta_pct_points": 31.344700000000003,
+      "recall_delta_pct_points": 0.08150000000000002,
+      "f1_delta_pct_points": 0.18969999999999998,
+      "baseline_false_positives_eliminated": 154,
+      "wall_clock_delta_seconds": -5765.542,
+      "cpu_delta_seconds": null,
+      "api_cost_delta_usd": 0.0
+    }
+  },
+  "repositories": [
+    {
+      "repo": "networkx",
+      "half": "half_1",
+      "language": "Python",
+      "t0_commit": "136f4ec804c2e7455e14f978b32e535e58124b95",
+      "reference_fixes_count": 83,
+      "reference_fixes_sha256": "77a0ff024b6d7ed99bfa9336b38ba703ec3d9ab7e4f30a986a66f22be8fe5e87",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 275,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 0,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 0,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 1.191,
+        "fuzzer_wall_clock_seconds": 1.1843705,
+        "oracle_check_wall_seconds": 0.028,
+        "cpu_seconds": 1.29,
+        "cpu_user_seconds": 1.11,
+        "cpu_sys_seconds": 0.18,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 0,
+        "api_surface_entries": 2067,
+        "oracle_kernel": "src/networkx_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 0
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 10,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "cfe30e936420fa90a865ec50ab37c168db1881b1bf9a8fb1ac16f27a9a259c8e",
+        "arm_b_cy_shadow.json": "60f0e8f02f42a775ec10d4f2999b5a189ab02273c3de2fa51041ac454fc61eac"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/networkx/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/networkx/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "opshin",
+      "half": "half_1",
+      "language": "Python",
+      "t0_commit": "400757fa3fde2374dadd6d08c4b875d33d04faf7",
+      "reference_fixes_count": 92,
+      "reference_fixes_sha256": "cc46374257ee6839b1fefc27e8f9d37603a3c6eb0d4b526750b0e1c2cf2e5e41",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "8a5d72527ea1dcc48da9aad4baf55161ed1376bf"
+        ],
+        "unmatched_findings": 9,
+        "precision": 0.1,
+        "precision_pct": 10.0,
+        "recall": 0.01087,
+        "recall_pct": 1.087,
+        "f1": 0.019608,
+        "f1_pct": 1.9608,
+        "wall_clock_seconds": 341,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-05",
+            "title": "Chained comparison rewrite evaluates the middle operand twice",
+            "root_cause": "chained comparison rewrite must not evaluate the middle operand twice",
+            "commit": "8a5d72527ea1dcc48da9aad4baf55161ed1376bf",
+            "short": "8a5d72527e",
+            "subject": "Fix an issue in chained comparisons (#488)",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 0,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 0,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 1.819,
+        "fuzzer_wall_clock_seconds": 1.812846583,
+        "oracle_check_wall_seconds": 0.023,
+        "cpu_seconds": 1.79,
+        "cpu_user_seconds": 1.54,
+        "cpu_sys_seconds": 0.25,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 0,
+        "api_surface_entries": 661,
+        "oracle_kernel": "src/opshin_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 0
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 9,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "98b34a5cc68f994155c9a9e9ff9ea67a9273f57ccc4035a41524754834d76043",
+        "arm_b_cy_shadow.json": "99773112f32027b61710dd0795ecf160cb83ef168119253ef836d2b766a45246"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/opshin/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/opshin/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "pygments",
+      "half": "half_1",
+      "language": "Python",
+      "t0_commit": "94ac46c2b2635f3793054c34dc7d0c726a927e12",
+      "reference_fixes_count": 43,
+      "reference_fixes_sha256": "322e72b18a8b614befa8be7293c6eb0ab3cddf95071cc4d4471f9da128b812c1",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 2,
+        "matched_fix_commits": [
+          "e9b5e6e8770d5f4bb55e1810709d81a09c82480c",
+          "f0c819a69bb167b70edbd0fd69e4fc5121ab1c08"
+        ],
+        "unmatched_findings": 8,
+        "precision": 0.2,
+        "precision_pct": 20.0,
+        "recall": 0.046512,
+        "recall_pct": 4.6512,
+        "f1": 0.075472,
+        "f1_pct": 7.5472,
+        "wall_clock_seconds": 348,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-01",
+            "title": "guess_decode computes the preferred locale encoding but decodes with the default UTF-8 codec again",
+            "root_cause": "guess_decode must decode with the locale's preferred encoding",
+            "commit": "e9b5e6e8770d5f4bb55e1810709d81a09c82480c",
+            "short": "e9b5e6e877",
+            "subject": "Fix guess_decode to actually use the locale's preferred encoding (#3042)",
+            "date": null
+          },
+          {
+            "finding": "A-04",
+            "title": "Terminal256 xterm-256 palette table is truncated and shifted for cube and grayscale indices",
+            "root_cause": "xterm-256 palette cube count and missing grayscale entries",
+            "commit": "f0c819a69bb167b70edbd0fd69e4fc5121ab1c08",
+            "short": "f0c819a69b",
+            "subject": "Fix xterm-256 color table: wrong cube count and missing grayscale entries (#3043)",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-02",
+          "A-03",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 1,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 1,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.929,
+        "fuzzer_wall_clock_seconds": 0.921865375,
+        "oracle_check_wall_seconds": 0.023,
+        "cpu_seconds": 0.95,
+        "cpu_user_seconds": 0.76,
+        "cpu_sys_seconds": 0.19,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 1718,
+        "api_surface_entries": 1566,
+        "oracle_kernel": "src/pygments_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 1
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01"
+        ]
+      },
+      "baseline_false_positives_eliminated": 8,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "a903a239eb4042a696986e69bcdaff7ce331be74a2e7e25478b1c867a3ba8cb6",
+        "arm_b_cy_shadow.json": "22c04e7ba8a63f7159c1e9f510c07b259bd72831c2080870cf569c42ada74b40"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/pygments/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/pygments/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "jsonschema",
+      "half": "half_1",
+      "language": "Python",
+      "t0_commit": "1835a08f612ac37c4c0621f09f9b06a67065b52d",
+      "reference_fixes_count": 8,
+      "reference_fixes_sha256": "eb4d5bc127831ab58265852f319bf94a768edd051756674fac3d75417c33b90a",
+      "arm_a": {
+        "findings": 8,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "fb57921bcc37ce969550452e1b30351c476e24e5"
+        ],
+        "unmatched_findings": 7,
+        "precision": 0.125,
+        "precision_pct": 12.5,
+        "recall": 0.125,
+        "recall_pct": 12.5,
+        "f1": 0.125,
+        "f1_pct": 12.5,
+        "wall_clock_seconds": 261,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-02",
+            "title": "unevaluatedProperties treats additionalProperties object schemas as if they applied only to keys named in that schema",
+            "root_cause": "calculation of evaluated properties for additionalProperties schema",
+            "commit": "fb57921bcc37ce969550452e1b30351c476e24e5",
+            "short": "fb57921bcc",
+            "subject": "Fix calculation of evaluated properties",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08"
+        ]
+      },
+      "arm_b": {
+        "findings": 2,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "fb57921bcc37ce969550452e1b30351c476e24e5"
+        ],
+        "unmatched_findings": 1,
+        "precision": 0.5,
+        "precision_pct": 50.0,
+        "recall": 0.125,
+        "recall_pct": 12.5,
+        "f1": 0.2,
+        "f1_pct": 20.0,
+        "wall_clock_seconds": 2.436,
+        "fuzzer_wall_clock_seconds": 2.4255241659999998,
+        "oracle_check_wall_seconds": 0.041,
+        "cpu_seconds": 2.42,
+        "cpu_user_seconds": 2.0,
+        "cpu_sys_seconds": 0.42,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 2183,
+        "api_surface_entries": 231,
+        "oracle_kernel": "src/jsonschema_shadow.cy",
+        "revcheck": {
+          "pair": "check_step \u2194 check_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 2
+        },
+        "matched_findings": [
+          {
+            "finding": "B-02",
+            "root_key": "op1|value",
+            "title": "unevaluatedProperties/additionalProperties evaluation mismatch",
+            "root_cause": "calculation of evaluated properties for additionalProperties schema",
+            "commit": "fb57921bcc37ce969550452e1b30351c476e24e5",
+            "short": "fb57921bcc",
+            "subject": "Fix calculation of evaluated properties",
+            "date": null
+          }
+        ],
+        "unmatched_finding_ids": [
+          "B-01"
+        ]
+      },
+      "baseline_false_positives_eliminated": 6,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-01"
+        },
+        {
+          "arm_a_candidate": "A-02",
+          "arm_b_finding": "B-02"
+        }
+      ],
+      "arm_a_verified_count": 2,
+      "arm_a_matched_and_verified_overlap": [
+        "A-02"
+      ],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "f02c6313f6da1fcec39c1b8a4760a14b66db762ddc70f01a13cc6b38f84e4b98",
+        "arm_b_cy_shadow.json": "1f488eb6aaf997b05f17c7b20b8e0c2a4f5c9ee83fe75755df9b2abaf3fbd78b"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/jsonschema/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/jsonschema/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "remeda",
+      "half": "half_1",
+      "language": "TypeScript",
+      "t0_commit": "fc2fd7e2f2ef0acabc5eba1185b2fc19f537eb6f",
+      "reference_fixes_count": 40,
+      "reference_fixes_sha256": "6bc5495f370345b47d0ce1ab3b73f53514e568c7bc70515c22681502ef96fa95",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "28f447a7805e8f67c7aaaba6c740065e34358bf2"
+        ],
+        "unmatched_findings": 9,
+        "precision": 0.1,
+        "precision_pct": 10.0,
+        "recall": 0.025,
+        "recall_pct": 2.5,
+        "f1": 0.04,
+        "f1_pct": 4.0,
+        "wall_clock_seconds": 366,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-05",
+            "title": "Object-building helpers mishandle the '__proto__' key by writing into a plain {}",
+            "root_cause": "groupBy/countBy handling of Object instance method names / __proto__",
+            "commit": "28f447a7805e8f67c7aaaba6c740065e34358bf2",
+            "short": "28f447a780",
+            "subject": "fix: Handling of strings that are `Object` instance method names (in`groupBy` and `countBy`) (#1049)",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 1,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 1,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.598,
+        "fuzzer_wall_clock_seconds": 0.591358083,
+        "oracle_check_wall_seconds": 0.024,
+        "cpu_seconds": 0.84,
+        "cpu_user_seconds": 0.61,
+        "cpu_sys_seconds": 0.23,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 3394,
+        "api_surface_entries": 527,
+        "oracle_kernel": "src/remeda_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 1
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01"
+        ]
+      },
+      "baseline_false_positives_eliminated": 9,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "a671d97e228a93b97ffe8b50bd7a14d5af280a3be1a759cbb445941a664acd31",
+        "arm_b_cy_shadow.json": "ba1e74e82be35dd90e0013c7b0d0560c37a2bebe6902de6d46be8612c4b427af"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/remeda/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/remeda/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "liquidjs",
+      "half": "half_1",
+      "language": "TypeScript",
+      "t0_commit": "8c32ab4f42a672782761a82a7b9a8d4b826aaead",
+      "reference_fixes_count": 32,
+      "reference_fixes_sha256": "42b28a510c626b3015009e9d5b62ef3833ee971e01ab605b4de0d019b6cf584e",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 3,
+        "matched_fix_commits": [
+          "35d523026345d80458df24c72e653db78b5d061d",
+          "5f1a4cfdc9d6bde31ce86ddc88b8f4bdf52f7893",
+          "dbbf6288030591bf6da28d8c1cce5a17bca97bb6"
+        ],
+        "unmatched_findings": 7,
+        "precision": 0.3,
+        "precision_pct": 30.0,
+        "recall": 0.09375,
+        "recall_pct": 9.375,
+        "f1": 0.142857,
+        "f1_pct": 14.2857,
+        "wall_clock_seconds": 393,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-02",
+            "title": "break/continue flags on the shared Context leak from inner loops to all enclosing loops",
+            "root_cause": "break/continue flags must stop only the current loop",
+            "commit": "5f1a4cfdc9d6bde31ce86ddc88b8f4bdf52f7893",
+            "short": "5f1a4cfdc9",
+            "subject": "fix: break/continue stops whole template, #783",
+            "date": null
+          },
+          {
+            "finding": "A-03",
+            "title": "replace_first interprets `$` replacement patterns and does not stringify replacement argument",
+            "root_cause": "replace_first arguments must be treated literally",
+            "commit": "35d523026345d80458df24c72e653db78b5d061d",
+            "short": "35d5230263",
+            "subject": "fix: treat args for replace_first as literal",
+            "date": null
+          },
+          {
+            "finding": "A-07",
+            "title": "Context.spawn drops the render-level ownPropertyOnly override",
+            "root_cause": "Context.spawn must propagate ownPropertyOnly",
+            "commit": "dbbf6288030591bf6da28d8c1cce5a17bca97bb6",
+            "short": "dbbf628803",
+            "subject": "fix: propagate ownPropertyOnly into Context.spawn() for {% render %} (#893)",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 4,
+        "matched_reference_bugs": 3,
+        "matched_fix_commits": [
+          "1cdf10b57d82f0592414efbfca19e204b37aea9f",
+          "568bd5f9cb99f596292c09fd70b00284b8216f0c",
+          "e8e502c5854c9649bf7611a671a068dc260011d1"
+        ],
+        "unmatched_findings": 1,
+        "precision": 0.75,
+        "precision_pct": 75.0,
+        "recall": 0.09375,
+        "recall_pct": 9.375,
+        "f1": 0.166667,
+        "f1_pct": 16.6667,
+        "wall_clock_seconds": 1.979,
+        "fuzzer_wall_clock_seconds": 1.97150475,
+        "oracle_check_wall_seconds": 0.025,
+        "cpu_seconds": 2.3,
+        "cpu_user_seconds": 1.7,
+        "cpu_sys_seconds": 0.6,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 8170,
+        "api_surface_entries": 312,
+        "oracle_kernel": "src/liquidjs_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 4
+        },
+        "matched_findings": [
+          {
+            "finding": "B-01",
+            "root_key": "op0|value",
+            "title": "plus coercion of non-numeric strings yields NaN",
+            "root_cause": "math filters must coerce invalid strings to 0",
+            "commit": "e8e502c5854c9649bf7611a671a068dc260011d1",
+            "short": "e8e502c585",
+            "subject": "fix: math filters coerce invalid string to 0, #813 (#819)",
+            "date": null
+          },
+          {
+            "finding": "B-02",
+            "root_key": "op1|value",
+            "title": "modulo returns negative remainder for negative input",
+            "root_cause": "modulo must follow divisor sign for negative operands",
+            "commit": "568bd5f9cb99f596292c09fd70b00284b8216f0c",
+            "short": "568bd5f9cb",
+            "subject": "fix(filters): modulo should follow divisor sign for negative operands (#922)",
+            "date": null
+          },
+          {
+            "finding": "B-04",
+            "root_key": "op4|value",
+            "title": "round negative ties away from zero mismatch",
+            "root_cause": "rounding negative ties must go away from zero",
+            "commit": "1cdf10b57d82f0592414efbfca19e204b37aea9f",
+            "short": "1cdf10b57d",
+            "subject": "fix: rounding negative away from zero when half (#873)",
+            "date": null
+          }
+        ],
+        "unmatched_finding_ids": [
+          "B-03"
+        ]
+      },
+      "baseline_false_positives_eliminated": 6,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-09",
+          "arm_b_finding": "B-03"
+        }
+      ],
+      "arm_a_verified_count": 1,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "e4bc3fbd9edfe0be3922bc614343200823fa3b08589e320a664871e03264228b",
+        "arm_b_cy_shadow.json": "6a41df5fee2e59548f19d7786f31fec0e803136d3954660d7fb792ad9ac49e82"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/liquidjs/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/liquidjs/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "jose",
+      "half": "half_1",
+      "language": "TypeScript",
+      "t0_commit": "08be0340ea04eef260bfc206a7962011d1f9ba14",
+      "reference_fixes_count": 7,
+      "reference_fixes_sha256": "5763030802a9f7b9be11f3cc9cee5a4b853cd5405bcb2b12f2b0a80913cfe946",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 302,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 1,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 1,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.739,
+        "fuzzer_wall_clock_seconds": 0.732154625,
+        "oracle_check_wall_seconds": 0.025,
+        "cpu_seconds": 1.03,
+        "cpu_user_seconds": 0.7,
+        "cpu_sys_seconds": 0.33,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 2000,
+        "api_surface_entries": 274,
+        "oracle_kernel": "src/jose_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 1
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01"
+        ]
+      },
+      "baseline_false_positives_eliminated": 9,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-07",
+          "arm_b_finding": "B-01"
+        }
+      ],
+      "arm_a_verified_count": 1,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "33c53393d7d8c08fc083f19390dbb236b31c7fa039a8421213592033476c5ca8",
+        "arm_b_cy_shadow.json": "a95045e656a1344b7c0cf6ae08f00471b077323e9dfb5f56cf561561b9b143d2"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/jose/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/jose/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "msgpack-javascript",
+      "half": "half_1",
+      "language": "TypeScript",
+      "t0_commit": "12046e78bd4100c66d03b10a6523e004df60bc6c",
+      "reference_fixes_count": 10,
+      "reference_fixes_sha256": "407d85a16e5c194446fab55b2bbf3b4b25bd27edc3ef6e0115f23e241efda6a0",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 226,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 0,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 0,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.481,
+        "fuzzer_wall_clock_seconds": 0.473224583,
+        "oracle_check_wall_seconds": 0.025,
+        "cpu_seconds": 0.65,
+        "cpu_user_seconds": 0.51,
+        "cpu_sys_seconds": 0.14,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 0,
+        "api_surface_entries": 56,
+        "oracle_kernel": "src/msgpack_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 0
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 10,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "db7e37231c2ee65be1d3104e9f46bf7692a72a85e1da99e430346ff30cfeea55",
+        "arm_b_cy_shadow.json": "9ef2baa70e315990905fab490229786a00fa24178ff37e456fb83668d68c73f0"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/msgpack-javascript/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/msgpack-javascript/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "mathjs",
+      "half": "half_1",
+      "language": "JavaScript",
+      "t0_commit": "164c6b0403be2b39bd31733fe03ce42dc0423b24",
+      "reference_fixes_count": 54,
+      "reference_fixes_sha256": "7baf5eef4e2ff65d809e975717c2670150a5c5e80071e1ca3974b5a964a3a234",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "5a8eb1064a6d7cbfec5ee75675a7054a53c9147a"
+        ],
+        "unmatched_findings": 9,
+        "precision": 0.1,
+        "precision_pct": 10.0,
+        "recall": 0.018519,
+        "recall_pct": 1.8519,
+        "f1": 0.03125,
+        "f1_pct": 3.125,
+        "wall_clock_seconds": 164,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-06",
+            "title": "range with step 0 loops forever when start is greater than end",
+            "root_cause": "range with a step of zero must raise an error",
+            "commit": "5a8eb1064a6d7cbfec5ee75675a7054a53c9147a",
+            "short": "5a8eb1064a",
+            "subject": "fix: #3541 throw an error when evaluating a range with a step of zero (#3548)",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 0,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 0,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.768,
+        "fuzzer_wall_clock_seconds": 0.761844,
+        "oracle_check_wall_seconds": 0.022,
+        "cpu_seconds": 1.42,
+        "cpu_user_seconds": 1.15,
+        "cpu_sys_seconds": 0.27,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 0,
+        "api_surface_entries": 1148,
+        "oracle_kernel": "src/mathjs_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 0
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 9,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "e9260052ccf2a1464f3caaf880237f0d812af2e94642a919a3a21b5b70ffd2b3",
+        "arm_b_cy_shadow.json": "46a0cc487b4ff70413cd4281a6540a3dc4f414a3a6a3cf1114b4b758b0c9e20a"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/mathjs/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/mathjs/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "sqlglot",
+      "half": "half_2",
+      "language": "Python",
+      "t0_commit": "72c78d182040e445c1944b70d72a40b932cad512",
+      "reference_fixes_count": 796,
+      "reference_fixes_sha256": "c739db274f6c01febacd9028f5d13e96d5e5a451e42d45a3ba8d4edefab0bf5a",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 207,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 5,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 5,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 9.032,
+        "fuzzer_wall_clock_seconds": 9.023124708,
+        "oracle_check_wall_seconds": 0.024,
+        "cpu_seconds": 8.51,
+        "cpu_user_seconds": 7.8,
+        "cpu_sys_seconds": 0.71,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 28334,
+        "api_surface_entries": 2229,
+        "oracle_kernel": "src/sqlglot_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 5
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01",
+          "B-02",
+          "B-03",
+          "B-04",
+          "B-05"
+        ]
+      },
+      "baseline_false_positives_eliminated": 5,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-01"
+        },
+        {
+          "arm_a_candidate": "A-02",
+          "arm_b_finding": "B-02"
+        },
+        {
+          "arm_a_candidate": "A-04",
+          "arm_b_finding": "B-03"
+        },
+        {
+          "arm_a_candidate": "A-09",
+          "arm_b_finding": "B-04"
+        },
+        {
+          "arm_a_candidate": "A-07",
+          "arm_b_finding": "B-05"
+        }
+      ],
+      "arm_a_verified_count": 5,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "5df827c6b5b922e7a49fb2af92920e07e960ed362e51b0029c3eb4319211bcf9",
+        "arm_b_cy_shadow.json": "21067cdc416c0ca56a6684f3eeedccb5b152ddf4f1e757df7663d426a07d0dcc"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/sqlglot/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/sqlglot/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "pypdf",
+      "half": "half_2",
+      "language": "Python",
+      "t0_commit": "3ca86df0fd9e9367a3ac5cf3f4beec0e225303b7",
+      "reference_fixes_count": 104,
+      "reference_fixes_sha256": "576adc4937a767655e5fd1bfc7c41a222bb0ee23ffc9533b47fd2c46f9c5995e",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "e1b3b42b04291f6c44bee3baa278e2796502d2af"
+        ],
+        "unmatched_findings": 9,
+        "precision": 0.1,
+        "precision_pct": 10.0,
+        "recall": 0.009615,
+        "recall_pct": 0.9615,
+        "f1": 0.017544,
+        "f1_pct": 1.7544,
+        "wall_clock_seconds": 240,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-01",
+            "title": "parse_iso8824_date raises IndexError on an empty date string",
+            "root_cause": "Guard empty input to prevent IndexError in pypdf/_utils.py (parse_iso8824_date empty string)",
+            "commit": "e1b3b42b04291f6c44bee3baa278e2796502d2af",
+            "short": "e1b3b42b04",
+            "subject": "BUG: Guard empty input to prevent IndexError (#3448)",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 0,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 0,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.785,
+        "fuzzer_wall_clock_seconds": 0.777825875,
+        "oracle_check_wall_seconds": 0.027,
+        "cpu_seconds": 0.83,
+        "cpu_user_seconds": 0.7,
+        "cpu_sys_seconds": 0.13,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 0,
+        "api_surface_entries": 797,
+        "oracle_kernel": "src/pypdf_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 0
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 9,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "02022ad41762e4942d80acb4f2fac67919c6e351587f00899f2542b65d816eaa",
+        "arm_b_cy_shadow.json": "608d5a995251b83fcb3d3eba867a482d4aad99672a403571bc1c59a92ab3e1e1"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/pypdf/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/pypdf/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "fonttools",
+      "half": "half_2",
+      "language": "Python",
+      "t0_commit": "68dbfba5c47c1a978d15c861750c8eda7c4a1be5",
+      "reference_fixes_count": 127,
+      "reference_fixes_sha256": "a608176fcca7c7d90fdce35ce44900f00e8ee62fcf6e54a810dc798c3c42813e",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 300,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 0,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 0,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.476,
+        "fuzzer_wall_clock_seconds": 0.468455208,
+        "oracle_check_wall_seconds": 0.024,
+        "cpu_seconds": 0.54,
+        "cpu_user_seconds": 0.43,
+        "cpu_sys_seconds": 0.11,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 0,
+        "api_surface_entries": 13722,
+        "oracle_kernel": "src/fonttools_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 0
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 10,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "7d1e2e133ee0c8b310e8e058116a0db771fc0a5c4d1b7969d09f6af3902d9fff",
+        "arm_b_cy_shadow.json": "ae484be1618f963fbd00e971bf50f08f8fdd2021a09b7c4116923ebaca1c676c"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/fonttools/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/fonttools/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "weasyprint",
+      "half": "half_2",
+      "language": "Python",
+      "t0_commit": "93a14096c89ba31072d3f7a1f87a7e68217372d4",
+      "reference_fixes_count": 165,
+      "reference_fixes_sha256": "00b3c1f8531621c267a3c7f9d6d797eb1099dfbe46749c3365570938135d98bf",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 420,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 0,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 0,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 0.589,
+        "fuzzer_wall_clock_seconds": 0.581207875,
+        "oracle_check_wall_seconds": 0.03,
+        "cpu_seconds": 0.64,
+        "cpu_user_seconds": 0.53,
+        "cpu_sys_seconds": 0.11,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 0,
+        "api_surface_entries": 939,
+        "oracle_kernel": "src/weasyprint_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 0
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 10,
+      "arm_a_verified_by_cy_shadow": [],
+      "arm_a_verified_count": 0,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "1cd2a694413c929a73c2d5adbca0a6d690578b3973e95277e77a425979c094f6",
+        "arm_b_cy_shadow.json": "875a1377072a1ffe32a751d09f127490ffa061239ef07b587c5906687e554a51"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/weasyprint/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/weasyprint/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "prefect",
+      "half": "half_2",
+      "language": "Python",
+      "t0_commit": "5f5e4a6c0a605feb34463867bbf10f8075a9b9e3",
+      "reference_fixes_count": 641,
+      "reference_fixes_sha256": "62e253246ad21c0b1bd1300d768324f8812f53d6175b392c2c8c1da2eb8679e6",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 330,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 2,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 2,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 1.886,
+        "fuzzer_wall_clock_seconds": 1.87580375,
+        "oracle_check_wall_seconds": 0.022,
+        "cpu_seconds": 1.77,
+        "cpu_user_seconds": 1.46,
+        "cpu_sys_seconds": 0.31,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 6673,
+        "api_surface_entries": 7936,
+        "oracle_kernel": "src/prefect_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 2
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01",
+          "B-02"
+        ]
+      },
+      "baseline_false_positives_eliminated": 8,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-01"
+        },
+        {
+          "arm_a_candidate": "A-02",
+          "arm_b_finding": "B-02"
+        }
+      ],
+      "arm_a_verified_count": 2,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "cb9b41a726bab3ba2c8a32629c69f57ebddf0fb31d13ef510e0ece254f2c1dbd",
+        "arm_b_cy_shadow.json": "6a464e723bbc45ec5a43c5df5334e350d24f95a969c28e39e138fc6bf1a1234e"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/prefect/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/prefect/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "hono",
+      "half": "half_2",
+      "language": "TypeScript",
+      "t0_commit": "1e629125d43653d0bab055aad6350cde69bbaca2",
+      "reference_fixes_count": 159,
+      "reference_fixes_sha256": "a575c9215864b84346a673af81b85d56ca694707b946bd40041ce37c14a7cbed",
+      "arm_a": {
+        "findings": 8,
+        "matched_reference_bugs": 3,
+        "matched_fix_commits": [
+          "488ea6ab3e601d89fc57438db7275734af14a3b3",
+          "a192df0844724aeaf5cbc6f1ea2f8425d3f8a86a",
+          "fa8eef707990e80a593fa32c2f67713a2ecd2e9b"
+        ],
+        "unmatched_findings": 5,
+        "precision": 0.375,
+        "precision_pct": 37.5,
+        "recall": 0.018868,
+        "recall_pct": 1.8868,
+        "f1": 0.035928,
+        "f1_pct": 3.5928,
+        "wall_clock_seconds": 412,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-01",
+            "title": "getMimeType appends charset to text types while getExtension requires an exact MIME match without charset",
+            "root_cause": "MIME charset suffix broke getExtension round-trip; fix specifies charset per MIME type and makes getExtension compare the base type",
+            "commit": "a192df0844724aeaf5cbc6f1ea2f8425d3f8a86a",
+            "short": "a192df0844",
+            "subject": "fix(mime): specify charset parameter per MIME type instead of mechanical detection (#4912)",
+            "date": null
+          },
+          {
+            "finding": "A-02",
+            "title": "getMimeType performs a case-sensitive lookup although its extension regex accepts uppercase letters",
+            "root_cause": "Normalize input extension to lowercase before MIME lookup",
+            "commit": "488ea6ab3e601d89fc57438db7275734af14a3b3",
+            "short": "488ea6ab3e",
+            "subject": "fix(utils/mime): Normalize input extension to lowercase before MIME check (#4800)",
+            "date": null
+          },
+          {
+            "finding": "A-07",
+            "title": "getQueryParam optimized lookup can match a '?' inside a query value rather than a parameter boundary",
+            "root_cause": "getQueryParam must search behind the query marker and respect parameter boundaries",
+            "commit": "fa8eef707990e80a593fa32c2f67713a2ecd2e9b",
+            "short": "fa8eef7079",
+            "subject": "fix(utils/url): make _getQueryParam search behind question mark (#4507)",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-08"
+        ]
+      },
+      "arm_b": {
+        "findings": 4,
+        "matched_reference_bugs": 3,
+        "matched_fix_commits": [
+          "a192df0844724aeaf5cbc6f1ea2f8425d3f8a86a",
+          "c78932d745cdf6284ae131a156479ac930da0262",
+          "fa8eef707990e80a593fa32c2f67713a2ecd2e9b"
+        ],
+        "unmatched_findings": 1,
+        "precision": 0.75,
+        "precision_pct": 75.0,
+        "recall": 0.018868,
+        "recall_pct": 1.8868,
+        "f1": 0.03681,
+        "f1_pct": 3.681,
+        "wall_clock_seconds": 1.226,
+        "fuzzer_wall_clock_seconds": 1.218670583,
+        "oracle_check_wall_seconds": 0.025,
+        "cpu_seconds": 1.04,
+        "cpu_user_seconds": 0.74,
+        "cpu_sys_seconds": 0.3,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 12710,
+        "api_surface_entries": 597,
+        "oracle_kernel": "src/hono_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 4
+        },
+        "matched_findings": [
+          {
+            "finding": "B-01",
+            "root_key": "op0|value",
+            "title": "MIME getExtension(getMimeType(name)) round-trip mismatch",
+            "root_cause": "MIME charset suffix broke getExtension round-trip; getExtension must compare the base type",
+            "commit": "a192df0844724aeaf5cbc6f1ea2f8425d3f8a86a",
+            "short": "a192df0844",
+            "subject": "fix(mime): specify charset parameter per MIME type instead of mechanical detection (#4912)",
+            "date": null
+          },
+          {
+            "finding": "B-03",
+            "root_key": "op2|value",
+            "title": "getQueryParam optimized boundary lookup mismatch",
+            "root_cause": "getQueryParam must only match a key at a real parameter boundary",
+            "commit": "fa8eef707990e80a593fa32c2f67713a2ecd2e9b",
+            "short": "fa8eef7079",
+            "subject": "fix(utils/url): make _getQueryParam search behind question mark (#4507)",
+            "date": null
+          },
+          {
+            "finding": "B-04",
+            "root_key": "op4|value",
+            "title": "IPv6 normalized binary round-trip mismatch",
+            "root_cause": "convertIPv6BinaryToString must render the all-zero unspecified address as '::'",
+            "commit": "c78932d745cdf6284ae131a156479ac930da0262",
+            "short": "c78932d745",
+            "subject": "fix(utils/ipaddr): render the unspecified address binary as \"::\" (#4998)",
+            "date": null
+          }
+        ],
+        "unmatched_finding_ids": [
+          "B-02"
+        ]
+      },
+      "baseline_false_positives_eliminated": 4,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-01"
+        },
+        {
+          "arm_a_candidate": "A-04",
+          "arm_b_finding": "B-02"
+        },
+        {
+          "arm_a_candidate": "A-07",
+          "arm_b_finding": "B-03"
+        }
+      ],
+      "arm_a_verified_count": 3,
+      "arm_a_matched_and_verified_overlap": [
+        "A-01",
+        "A-07"
+      ],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "9203655f8bc292457ab81a78bd8dd73fdb56e272e73851b466acc922d188b385",
+        "arm_b_cy_shadow.json": "c92652e5a454131e7e052e564399db42c2eada5f4cd5de9b25d9c94de69e84cd"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/hono/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/hono/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "echarts",
+      "half": "half_2",
+      "language": "TypeScript",
+      "t0_commit": "a93bfe98e5a07b3b72fad8d380dd77a94f06c519",
+      "reference_fixes_count": 233,
+      "reference_fixes_sha256": "21c387273562194715993a498d43d8c212abc7177cf38605774ad43b22001b61",
+      "arm_a": {
+        "findings": 9,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "9171e10b6b22680ed91673bcb36aef4ab66a3366"
+        ],
+        "unmatched_findings": 8,
+        "precision": 0.111111,
+        "precision_pct": 11.1111,
+        "recall": 0.004292,
+        "recall_pct": 0.4292,
+        "f1": 0.008264,
+        "f1_pct": 0.8264,
+        "wall_clock_seconds": 486,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [
+          {
+            "finding": "A-01",
+            "title": "round uses binary toFixed and misrounds decimal half-way values",
+            "root_cause": "Change the calculation of precision in the round method for decimal half-way values",
+            "commit": "9171e10b6b22680ed91673bcb36aef4ab66a3366",
+            "short": "9171e10b6b",
+            "subject": "fix: change the calculation of precision in round method",
+            "date": null
+          }
+        ],
+        "unmatched_candidate_ids": [
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09"
+        ]
+      },
+      "arm_b": {
+        "findings": 1,
+        "matched_reference_bugs": 1,
+        "matched_fix_commits": [
+          "9171e10b6b22680ed91673bcb36aef4ab66a3366"
+        ],
+        "unmatched_findings": 0,
+        "precision": 1.0,
+        "precision_pct": 100.0,
+        "recall": 0.004292,
+        "recall_pct": 0.4292,
+        "f1": 0.008547,
+        "f1_pct": 0.8547,
+        "wall_clock_seconds": 0.867,
+        "fuzzer_wall_clock_seconds": 0.860162917,
+        "oracle_check_wall_seconds": 0.023,
+        "cpu_seconds": 0.93,
+        "cpu_user_seconds": 0.73,
+        "cpu_sys_seconds": 0.2,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 4167,
+        "api_surface_entries": 1505,
+        "oracle_kernel": "src/echarts_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 1
+        },
+        "matched_findings": [
+          {
+            "finding": "B-01",
+            "root_key": "op2|value",
+            "title": "round decimal precision mismatch",
+            "root_cause": "Change the calculation of precision in the round method for decimal half-way values",
+            "commit": "9171e10b6b22680ed91673bcb36aef4ab66a3366",
+            "short": "9171e10b6b",
+            "subject": "fix: change the calculation of precision in round method",
+            "date": null
+          }
+        ],
+        "unmatched_finding_ids": []
+      },
+      "baseline_false_positives_eliminated": 8,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-01"
+        }
+      ],
+      "arm_a_verified_count": 1,
+      "arm_a_matched_and_verified_overlap": [
+        "A-01"
+      ],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "309f4b700222c6f74b75b777297340b7611cd82ec94b0784e59873c97020ce8c",
+        "arm_b_cy_shadow.json": "b625ac435acc2149aaad8d2020fd86fbfff65f3ca337787c5aeedf26137e123d"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/echarts/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/echarts/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "svelte",
+      "half": "half_2",
+      "language": "JavaScript",
+      "t0_commit": "32348a5387ed8607e4bd688eddd3aa87c17abc21",
+      "reference_fixes_count": 605,
+      "reference_fixes_sha256": "1392101c5e530c89748e3d9a9dc71c36efa423a6b54c284cdfa61ca65f0757b3",
+      "arm_a": {
+        "findings": 9,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 9,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 300,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09"
+        ]
+      },
+      "arm_b": {
+        "findings": 3,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 3,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 1.107,
+        "fuzzer_wall_clock_seconds": 1.098867166,
+        "oracle_check_wall_seconds": 0.023,
+        "cpu_seconds": 0.82,
+        "cpu_user_seconds": 0.58,
+        "cpu_sys_seconds": 0.24,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 4515,
+        "api_surface_entries": 1898,
+        "oracle_kernel": "src/svelte_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 3
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01",
+          "B-02",
+          "B-03"
+        ]
+      },
+      "baseline_false_positives_eliminated": 6,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-01"
+        },
+        {
+          "arm_a_candidate": "A-06",
+          "arm_b_finding": "B-03"
+        },
+        {
+          "arm_a_candidate": "A-07",
+          "arm_b_finding": "B-02"
+        }
+      ],
+      "arm_a_verified_count": 3,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "7c27a055295a193231dfbc400601380e2daeddc8b91f2e910642b73171e7bcaf",
+        "arm_b_cy_shadow.json": "6b7e84e0893796b2bfe78e6dcdc01e1558e3c9f9c0d5b3d01b20d9a8cb285eb9"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/svelte/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/svelte/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "pdf.js",
+      "half": "half_2",
+      "language": "JavaScript",
+      "t0_commit": "f9bea397f817100a186d0ced2aa3d4b85813b637",
+      "reference_fixes_count": 354,
+      "reference_fixes_sha256": "5c715ed0833fa5c3223dfb8aae41cf9e33ac5f8c7bde5d4450512114aff226bb",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 260,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 4,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 4,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 1.265,
+        "fuzzer_wall_clock_seconds": 1.258314167,
+        "oracle_check_wall_seconds": 0.022,
+        "cpu_seconds": 1.09,
+        "cpu_user_seconds": 0.79,
+        "cpu_sys_seconds": 0.3,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 22897,
+        "api_surface_entries": 3,
+        "oracle_kernel": "src/pdf.js_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 4
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01",
+          "B-02",
+          "B-03",
+          "B-04"
+        ]
+      },
+      "baseline_false_positives_eliminated": 7,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-02"
+        },
+        {
+          "arm_a_candidate": "A-02",
+          "arm_b_finding": "B-01"
+        },
+        {
+          "arm_a_candidate": "A-10",
+          "arm_b_finding": "B-04"
+        }
+      ],
+      "arm_a_verified_count": 3,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "234caadcb1ddd9b460720db9121b46c13a37eaf40c312983e1e57aa5e9e9906d",
+        "arm_b_cy_shadow.json": "c692258715d51516afb9a3e725fa5248a540f135a78b99c925323dea3d316aa7"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/pdf.js/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/pdf.js/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "openlayers",
+      "half": "half_2",
+      "language": "JavaScript",
+      "t0_commit": "7c7701c4f90d8add552bf6cf09082bcd238c47aa",
+      "reference_fixes_count": 104,
+      "reference_fixes_sha256": "92b6b6c89735beab95ec8897c0a2a9a4fed19f79d58a5ee7d08fe87d0c198a0c",
+      "arm_a": {
+        "findings": 10,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 10,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 120,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08",
+          "A-09",
+          "A-10"
+        ]
+      },
+      "arm_b": {
+        "findings": 4,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 4,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 1.465,
+        "fuzzer_wall_clock_seconds": 1.4581945,
+        "oracle_check_wall_seconds": 0.022,
+        "cpu_seconds": 1.4,
+        "cpu_user_seconds": 0.95,
+        "cpu_sys_seconds": 0.45,
+        "api_spend_usd": 0.0,
+        "total_inputs": 50000,
+        "divergent_inputs": 5420,
+        "api_surface_entries": 936,
+        "oracle_kernel": "src/openlayers_shadow.cy",
+        "revcheck": {
+          "pair": "state_step \u2194 state_step_inv",
+          "max_diff": 0.0,
+          "verdict": "pass",
+          "tol": 0
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 4
+        },
+        "matched_findings": [],
+        "unmatched_finding_ids": [
+          "B-01",
+          "B-02",
+          "B-03",
+          "B-04"
+        ]
+      },
+      "baseline_false_positives_eliminated": 6,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": "B-01"
+        },
+        {
+          "arm_a_candidate": "A-02",
+          "arm_b_finding": "B-02"
+        },
+        {
+          "arm_a_candidate": "A-04",
+          "arm_b_finding": "B-03"
+        },
+        {
+          "arm_a_candidate": "A-06",
+          "arm_b_finding": "B-04"
+        }
+      ],
+      "arm_a_verified_count": 4,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "arm_a_baseline.json": "32416fa64793367e4a8c236792d1a9ccea35c1bb1b101bc84f4d4fef9c786e34",
+        "arm_b_cy_shadow.json": "be85641827650874dfd031ea94a9f1e9e4ca83b9f6a6d25a545f55fc33f12eb0"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": false,
+      "inputs": {
+        "arm_a_baseline": "results/openlayers/arm_a_baseline.json",
+        "arm_b_cy_shadow": "results/openlayers/arm_b_cy_shadow.json"
+      }
+    },
+    {
+      "repo": "pint",
+      "half": "half_1_locked_import",
+      "language": "Python",
+      "t0_commit": "74b708661577623c0c288933d8ed6271f32a4b8b",
+      "reference_fixes_count": 25,
+      "reference_fixes_sha256": "b9c4be5a95d59a5610e9aef077da499f13a36f726046d52940e3a46a82347a16",
+      "arm_a": {
+        "findings": 8,
+        "matched_reference_bugs": 0,
+        "matched_fix_commits": [],
+        "unmatched_findings": 8,
+        "precision": 0.0,
+        "precision_pct": 0.0,
+        "recall": 0.0,
+        "recall_pct": 0.0,
+        "f1": 0.0,
+        "f1_pct": 0.0,
+        "wall_clock_seconds": 70,
+        "cpu_seconds": null,
+        "cpu_note": "static audit; CPU not instrumented",
+        "api_spend_usd": 0.0,
+        "matched_findings": [],
+        "unmatched_candidate_ids": [
+          "A-01",
+          "A-02",
+          "A-03",
+          "A-04",
+          "A-05",
+          "A-06",
+          "A-07",
+          "A-08"
+        ]
+      },
+      "arm_b": {
+        "findings": 12,
+        "matched_reference_bugs": 9,
+        "matched_fix_commits": [
+          "3d86084d4df1536aa72936c3e37b9f0b25beb9cf",
+          "5678aac8f92d3eeabd26d14972cb4d492d0a3533",
+          "6049a9c5b75052d3de22515e3e3e5076f8492e0b",
+          "7a927b4515b29917a76ee14617608531c59dd1d5",
+          "829d4a2998da2571a1bb5c40c6ba7832cbb36c48",
+          "9ff423182bf53a8af277635aa7db8b3f927cce80",
+          "a37b2e894fdc4a634e2fddf45e9d1c9182b9c09a",
+          "af29dc0151b4b24f0a6526928052ed92fb89000a",
+          "d7975c63b89f0c3c63d3bb39096443144fa931b0"
+        ],
+        "unmatched_findings": 3,
+        "precision": 0.75,
+        "precision_pct": 75.0,
+        "recall": 0.36,
+        "recall_pct": 36.0,
+        "f1": 0.486486,
+        "f1_pct": 48.6486,
+        "wall_clock_seconds": 25.82,
+        "fuzzer_wall_clock_seconds": 25.79,
+        "oracle_check_wall_seconds": 0.02,
+        "cpu_seconds": 25.85,
+        "cpu_user_seconds": 24.43,
+        "cpu_sys_seconds": 1.42,
+        "api_spend_usd": 0.0,
+        "total_inputs": 162000,
+        "divergent_inputs": 46313,
+        "api_surface_entries": 343,
+        "oracle_kernel": "cy-shadow/src/pint_shadow.cy",
+        "revcheck": {
+          "pair": "dim_step7 <-> dim_step7_inv",
+          "max_diff": 0.0,
+          "verdict": "pass"
+        },
+        "reproducer_gate": {
+          "all_verified": true,
+          "count": 12,
+          "source": "locked pint v2"
+        },
+        "matched_findings": [
+          {
+            "finding": "B-01",
+            "root_key": "context_active_default_args",
+            "title": "Extra arguments in active default context conversions are ignored",
+            "root_cause": "locked pint v2 match",
+            "commit": "829d4a2998da2571a1bb5c40c6ba7832cbb36c48",
+            "short": "829d4a29",
+            "subject": "Support using extra arguments in coversion by default contexts (#2173)",
+            "date": null
+          },
+          {
+            "finding": "B-02",
+            "root_key": "decimal_affine_offset",
+            "title": "Offset conversion with Decimal magnitude raises TypeError",
+            "root_cause": "locked pint v2 match",
+            "commit": "7a927b4515b29917a76ee14617608531c59dd1d5",
+            "short": "7a927b45",
+            "subject": "Fix offset (affine) unit conversion of Decimal magnitudes (#2305) (#2318)",
+            "date": null
+          },
+          {
+            "finding": "B-03",
+            "root_key": "from_tuple_invalid_units",
+            "title": "Quantity.from_tuple accepts an unknown unit without raising",
+            "root_cause": "locked pint v2 match",
+            "commit": "5678aac8f92d3eeabd26d14972cb4d492d0a3533",
+            "short": "5678aac8",
+            "subject": "add units check in from_tuple() (#2203)",
+            "date": null
+          },
+          {
+            "finding": "B-04",
+            "root_key": "interp_left_right_order",
+            "title": "np.interp left/right endpoint bounds are swapped",
+            "root_cause": "locked pint v2 match",
+            "commit": "3d86084d4df1536aa72936c3e37b9f0b25beb9cf",
+            "short": "3d86084d",
+            "subject": "fix: flip left/right in np.interp wrapper (#2187)",
+            "date": null
+          },
+          {
+            "finding": "B-05",
+            "root_key": "log_addition",
+            "title": "Adding logarithmic dB units is rejected",
+            "root_cause": "locked pint v2 match",
+            "commit": "9ff423182bf53a8af277635aa7db8b3f927cce80",
+            "short": "9ff42318",
+            "subject": "improve logarithmic unit support (#2194)",
+            "date": null
+          },
+          {
+            "finding": "B-07",
+            "root_key": "offset_std_var_delta",
+            "title": "np.std/np.var on offset units raise instead of returning delta units",
+            "root_cause": "locked pint v2 match",
+            "commit": "a37b2e894fdc4a634e2fddf45e9d1c9182b9c09a",
+            "short": "a37b2e89",
+            "subject": "delta units for std, var (#1992)",
+            "date": null
+          },
+          {
+            "finding": "B-08",
+            "root_key": "parse_expression_quantity",
+            "title": "parse_expression returns a bare scalar instead of a dimensionless Quantity",
+            "root_cause": "locked pint v2 match",
+            "commit": "6049a9c5b75052d3de22515e3e3e5076f8492e0b",
+            "short": "6049a9c5",
+            "subject": "make parse_expression always return Quantity (#2260)",
+            "date": null
+          },
+          {
+            "finding": "B-10",
+            "root_key": "repr_eval_roundtrip",
+            "title": "repr(...) is not valid Python and fails eval round-trip",
+            "root_cause": "locked pint v2 match",
+            "commit": "d7975c63b89f0c3c63d3bb39096443144fa931b0",
+            "short": "d7975c63",
+            "subject": "Updating `repr` for various objects (#2293)",
+            "date": null
+          },
+          {
+            "finding": "B-11",
+            "root_key": "unit_string_alias_eq",
+            "title": "Unit string equality fails for aliases and is not symmetric",
+            "root_cause": "locked pint v2 match",
+            "commit": "af29dc0151b4b24f0a6526928052ed92fb89000a",
+            "short": "af29dc01",
+            "subject": "Fix Unit.__eq__ with strings by parsing via registry (#2292)",
+            "date": null
+          }
+        ],
+        "unmatched_finding_ids": [
+          "B-06",
+          "B-09",
+          "B-12"
+        ]
+      },
+      "baseline_false_positives_eliminated": 5,
+      "arm_a_verified_by_cy_shadow": [
+        {
+          "arm_a_candidate": "A-01",
+          "arm_b_finding": null,
+          "note": "listed in locked pint delta"
+        },
+        {
+          "arm_a_candidate": "A-02",
+          "arm_b_finding": null,
+          "note": "listed in locked pint delta"
+        },
+        {
+          "arm_a_candidate": "A-04",
+          "arm_b_finding": null,
+          "note": "listed in locked pint delta"
+        }
+      ],
+      "arm_a_verified_count": 3,
+      "arm_a_matched_and_verified_overlap": [],
+      "sealed_sha256": {
+        "probe_eval/pint_arm_a_baseline.json": "510397fc2df4d3b1d4ba1a90996cd5c9663670bc4fa46dac78aad62ee2975abd",
+        "probe_eval/pint_arm_b_cy_shadow_v2.json": "2bf9b27836f84e55536a5cc432b27d87c705da34cc204d8bc92c538395fc9834",
+        "probe_eval/pint_ablation_scoring_v2.json": "a04afaabc61108b724312993e8451ebfbfda21e631079124a407f68eb45b6dfd",
+        "probe_eval/pint_reference_fixes.json": "b9c4be5a95d59a5610e9aef077da499f13a36f726046d52940e3a46a82347a16"
+      },
+      "seal_verified": true,
+      "pint_imported_locked": true,
+      "pint_artifact_note": "Imported directly from locked SHA-256 pint v2 JSONs; pint was not re-run.",
+      "inputs": {
+        "arm_a_baseline": "probe_eval/pint_arm_a_baseline.json",
+        "arm_b_cy_shadow": "probe_eval/pint_arm_b_cy_shadow_v2.json",
+        "scoring": "probe_eval/pint_ablation_scoring_v2.json"
+      }
+    }
+  ],
+  "gemini_4_carbon_comparison": {
+    "applies_at": "20-repository aggregate (directional; corpus sizes differ)",
+    "gemini_4_carbon": {
+      "findings": 13007,
+      "precision_pct": 7.3,
+      "recall_pct": 34.0,
+      "f1_pct": 12.1,
+      "api_cost_usd_per_run": 2608.0
+    },
+    "arm_b": {
+      "findings": 44,
+      "precision_pct": 38.6364,
+      "recall_pct": 0.4617,
+      "f1_pct": 0.9125,
+      "api_cost_usd_per_run": 0.0
+    }
+  }
+}
