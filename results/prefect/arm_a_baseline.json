@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen prefect",
+  "arm": "A_baseline_static_audit",
+  "repo": "prefect",
+  "created_utc": "2026-12-21T19:10:59Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/prefect",
+    "source_commit": "5f5e4a6c0a605feb34463867bbf10f8075a9b9e3",
+    "date": "2024-12-31",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 330,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "get_from_dict casts numeric string dict keys to integers",
+      "file": "src/prefect/utilities/collections.py",
+      "lines": "654-668",
+      "category": "key type coercion",
+      "invariant": "get_from_dict resolves a path against dict keys as given, including keys that happen to be numeric strings such as '1'.",
+      "static_evidence": "For every path element the function executes `key = int(key)` inside try and then indexes `value[key]` with the converted integer. For `get_from_dict({'a': {'1': 'x'}}, 'a.1')`, the lookup uses integer 1 against a dict keyed by string '1', raises KeyError, and returns the default instead of 'x'. The docstring examples assume list indices, but dict keys are unrestricted strings.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "extract_instances raises KeyError when a single requested type has no matches",
+      "file": "src/prefect/utilities/collections.py",
+      "lines": "183-213",
+      "category": "empty result contract",
+      "invariant": "Extracting instances for a single type returns a list of matching objects, which must be an empty list when no object matches.",
+      "static_evidence": "ret is initialized as {} at line 201 and populated only when isinstance matches at lines 203-207. At lines 209-211, when len(types_collection) == 1 the function immediately executes `return ret[type_]` without `ret.get(type_, [])`. If no object matches the single requested type, ret has no entry and the function raises KeyError instead of returning [].",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "ensure_iterable wraps non-Sequence iterables such as generators as one element",
+      "file": "src/prefect/utilities/collections.py",
+      "lines": "172-176",
+      "category": "iterable normalization",
+      "invariant": "ensure_iterable returns the original collection for iterable values and only wraps non-iterable scalars; generators, dict views, and other Iterable implementations should not be boxed into a single-element list.",
+      "static_evidence": "ensure_iterable returns obj only when isinstance(obj, (Sequence, Set)); for any other object it returns `[obj]` at line 176. A generator or dict_keys object is iterable but is neither Sequence nor Set, so it is converted to `[generator]`, changing iteration semantics for callers that expect a collection of its elements.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-04",
+      "title": "batched_iterable silently yields nothing when size is zero",
+      "file": "src/prefect/utilities/collections.py",
+      "lines": "216-234",
+      "category": "parameter validation",
+      "invariant": "batched_iterable with a non-positive batch size should raise ValueError rather than silently discarding every input.",
+      "static_evidence": "The generator calls `itertools.islice(it, size)` at line 231. When size == 0, islice returns an empty tuple, `if not batch: break` exits immediately on the first iteration, and no batches are yielded even for non-empty iterables. Negative sizes raise from islice, but zero has no explicit validation and silently drops data.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "set_in_dict indexes keys[-1] with no guard for an empty key path",
+      "file": "src/prefect/utilities/collections.py",
+      "lines": "672-703",
+      "category": "empty path crash",
+      "invariant": "set_in_dict rejects an empty key sequence with a clear validation error, not an IndexError.",
+      "static_evidence": "After optional string splitting, lines 696-702 iterate `for k in keys[:-1]` and then line 703 executes `dct[keys[-1]] = value`. If `keys` is an empty list, the loop performs no iterations and `keys[-1]` raises IndexError. There is no check that keys is non-empty.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "set_in_dict raises TypeError while documenting KeyError for non-dict path values",
+      "file": "src/prefect/utilities/collections.py",
+      "lines": "680-703",
+      "category": "exception contract mismatch",
+      "invariant": "set_in_dict should raise the documented KeyError when an intermediate key path exists and contains a non-dictionary value.",
+      "static_evidence": "The docstring Raises section says `KeyError: If the key path exists and is not a dictionary.` The implementation checks `if not isinstance(dct.get(k, {}), dict)` at line 698 and raises TypeError at line 699 instead. Callers that catch KeyError per the documented API will not catch the failure.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "flatdict_to_dict assumes existing prefix entries are dictionaries",
+      "file": "src/prefect/utilities/collections.py",
+      "lines": "134-147",
+      "category": "conflicting flat keys",
+      "invariant": "flatdict_to_dict should reject or deterministically handle a flat mapping that contains both a prefix key and a longer key sharing that prefix.",
+      "static_evidence": "During construction, line 141 does `current = current[prefix_key]` and casts the result to a nested dict without checking its type; on KeyError it creates a new dict at line 143. If the flat input contains both `('a',)` with a scalar value and `('a', 'b')`, processing the longer tuple fetches the scalar and later line 147 attempts item assignment on that scalar, raising TypeError. No conflict validation is present.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "truncated_to fails to truncate when length is one or negative",
+      "file": "src/prefect/utilities/text.py",
+      "lines": "6-21",
+      "category": "edge length handling",
+      "invariant": "truncated_to returns a shortened representation for any requested non-negative length smaller than the input, and handles non-positive lengths safely.",
+      "static_evidence": "half is computed as length // 2 at line 13. For length == 1, half == 0 and `end = value[-half:]` becomes `value[-0:]` (the entire string), so the proposed result contains the full value and the final comparison returns value unchanged. For negative length, half is negative and the slices `value[:half]` and `value[-half:]` overlap or invert; there is no validation of length.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-09",
+      "title": "lower_clamp_multiple divides by zero when k is zero",
+      "file": "src/prefect/utilities/math.py",
+      "lines": "26-40",
+      "category": "degenerate math input",
+      "invariant": "lower_clamp_multiple validates its input range and never divides by zero for k=0.",
+      "static_evidence": "Line 36 returns 0.0 only when k >= 50. Line 40 evaluates `math.log(max(2**k / (2**k - 1), 1e-10), 2)`. With k == 0, 2**k == 1 and the denominator 2**k - 1 is zero, raising ZeroDivisionError before the max can clamp it. There is no lower-bound validation on k.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-10",
+      "title": "exponential_cdf divides by zero for a zero average interval",
+      "file": "src/prefect/utilities/math.py",
+      "lines": "21-23",
+      "category": "parameter validation",
+      "invariant": "exponential_cdf rejects or defines behavior for non-positive average_interval values instead of raising an uncontrolled ZeroDivisionError.",
+      "static_evidence": "Line 22 computes `ld = 1 / average_interval` with no check that average_interval is nonzero. A call with average_interval == 0 raises ZeroDivisionError; a negative value produces a negative rate and a CDF outside [0, 1].",
+      "confidence": "high"
+    }
+  ]
+}
