@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen pypdf",
+  "arm": "A_baseline_static_audit",
+  "repo": "pypdf",
+  "created_utc": "2026-12-21T19:09:09Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/pypdf",
+    "source_commit": "3ca86df0fd9e9367a3ac5cf3f4beec0e225303b7",
+    "date": "2024-12-27",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 240,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "parse_iso8824_date raises IndexError on an empty date string",
+      "file": "pypdf/_utils.py",
+      "lines": "76-81",
+      "category": "input validation / wrong exception",
+      "invariant": "An invalid PDF date string must raise ValueError(\"Can not convert date: ...\"), not IndexError.",
+      "static_evidence": "Line 78 returns None only for None. Line 80 immediately evaluates text[0].isdigit() without checking for an empty string; an empty string therefore raises IndexError before the ValueError loop at lines 97-106 can report the malformed date.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "parse_iso8824_date rejects a valid timezone with a single-digit hour offset",
+      "file": "pypdf/_utils.py",
+      "lines": "84-91",
+      "category": "date/time parsing / timezone offset",
+      "invariant": "PDF date strings with a signed timezone offset should be parsed into the represented instant (or reject only truly malformed offsets).",
+      "static_evidence": "The code appends \"00\" when the sign is not at len(text)-5, handling a two-digit hour offset (for example +05 -> +0500), but a single-digit offset such as +5 is padded to +500 and then fails all strptime patterns, raising ValueError even though PDF date offsets are interpreted flexibly elsewhere.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-03",
+      "title": "read_until_whitespace ignores maxchars <= 0 and reads until whitespace or EOF",
+      "file": "pypdf/_utils.py",
+      "lines": "132-154",
+      "category": "bounds / max length off-by-one",
+      "invariant": "The maxchars argument is the maximum number of bytes returned; maxchars=0 must return b\"\" without consuming input.",
+      "static_evidence": "Lines 146-154 read one byte and append it before checking len(txt) == maxchars. For maxchars=0, len(txt) becomes 1 and never equals 0, so the loop runs until whitespace or EOF; for negative maxchars the same behavior occurs.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "check_if_whitespace_only treats a non-ASCII byte as whitespace when it matches a byte of the whitespace table",
+      "file": "pypdf/_utils.py",
+      "lines": "128-129,194-205",
+      "category": "byte classification / membership type",
+      "invariant": "Only PDF whitespace bytes (space, LF, CR, TAB, NUL) should make the predicate true.",
+      "static_evidence": "WHITESPACES_AS_BYTES is a bytes object b\" \\n\\r\\t\\x00\"; the comprehension iterates integer byte values and evaluates b in WHITESPACES_AS_BYTES. Python bytes membership with an int checks whether that integer value appears, which is correct for single bytes, but the intent relies on this implicit int-in-bytes behavior; any refactor to a tuple/list comparison or memoryview would change results. Candidate is a fragile-contract issue rather than a confirmed runtime defect.",
+      "confidence": "low"
+    },
+    {
+      "id": "A-05",
+      "title": "FloatObject.myrepr raises ValueError for infinite and NaN values accepted by the constructor",
+      "file": "pypdf/generic/_base.py",
+      "lines": "462-515",
+      "category": "numeric formatting / non-finite values",
+      "invariant": "FloatObject should serialize every value it accepts, including nan and inf, using a finite PDF fallback representation.",
+      "static_evidence": "FloatObject.__new__ accepts float(\"nan\") and float(\"inf\") unchanged. myrepr at lines 502-507 returns \"0.0\" only when self == 0, otherwise calls int(log10(abs(self))); log10(nan) or log10(inf) raises ValueError before formatting, so repr()/write_to_stream() crashes.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "NumberObject.__new__ only catches ValueError and leaks TypeError for None or other non-convertible inputs",
+      "file": "pypdf/generic/_base.py",
+      "lines": "522-533",
+      "category": "input validation / wrong exception",
+      "invariant": "Malformed numeric PDF objects should fall back to 0 with a warning, consistently for every invalid value.",
+      "static_evidence": "The constructor catches only ValueError around int(value). NumberObject(None) or NumberObject([1]) raises TypeError instead of the documented fallback to 0, unlike the FloatObject constructor at lines 465-475 which catches Exception.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "ASCIIHexDecode.decode raises AssertionError instead of PdfStreamError on an odd trailing hex nibble",
+      "file": "pypdf/filters.py",
+      "lines": "286-310",
+      "category": "filter decoder / odd-length input",
+      "invariant": "ASCIIHexDecode should either pad an odd final nibble with 0 (PDF convention) or raise the declared PdfStreamError; it must not leak AssertionError.",
+      "static_evidence": "The loop accumulates one character in hex_pair until length 2, and stops at \">\" or EOF. If the input ends after an odd number of hex digits (or before \">\"), line 309 asserts hex_pair == b\"\", raising AssertionError. The docstring lists PdfStreamError as the error type.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "RunLengthDecode.decode silently truncates literal runs at EOF instead of raising PdfStreamError",
+      "file": "pypdf/filters.py",
+      "lines": "349-372",
+      "category": "filter decoder / truncated input",
+      "invariant": "A literal run declaring more bytes than remain, or a repeat run missing its data byte, must raise PdfStreamError rather than return a short result or IndexError.",
+      "static_evidence": "Line 366 slices data[index:index+length] without checking the slice length, so a truncated literal run is accepted. Line 370 indexes data[index] directly for repeat runs, which raises IndexError at EOF instead of the documented PdfStreamError.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-09",
+      "title": "Version equality treats trailing zero components as significant",
+      "file": "pypdf/_utils.py",
+      "lines": "553-599",
+      "category": "version comparison semantics",
+      "invariant": "Numeric version components should compare semantically so that 1.0 and 1.0.0 are equal and neither is ordered before the other.",
+      "static_evidence": "__eq__ compares the tuple lists directly and __lt__ returns len(self.components) < len(other.components) after equal common components. Version(\"1.0\") != Version(\"1.0.0\") and Version(\"1.0\") < Version(\"1.0.0\") is True, contrary to standard dotted-version numeric equivalence.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "XMP _converter_date flips sign of timezone hour but only flips minutes when hours is negative",
+      "file": "pypdf/xmp.py",
+      "lines": "97-105",
+      "category": "date/time parsing / timezone sign",
+      "invariant": "A UTC offset of -05:30 must subtract 5 hours 30 minutes from local time; +05:30 must add 5 hours 30 minutes, and a zero-hour negative offset such as -00:30 must subtract 30 minutes.",
+      "static_evidence": "tzd_hours, tzd_minutes are parsed from the offset. tzd_hours is negated, and minutes are negated only if tzd_hours < 0. For an offset written as \"-00:30\", tzd_hours becomes 0 (not < 0), so tzd_minutes stays +30 and the timestamp moves forward by 30 minutes instead of backward.",
+      "confidence": "medium"
+    }
+  ]
+}
