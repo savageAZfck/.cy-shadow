@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen T0 pygments",
+  "arm": "A_baseline_static_audit",
+  "repo": "pygments",
+  "created_utc": "2026-12-21T17:53:01Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/pygments",
+    "source_commit": "94ac46c2b2635f3793054c34dc7d0c726a927e12",
+    "date": "2024-12-25T12:23:25+08:00",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 348,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "guess_decode computes the preferred locale encoding but decodes with the default UTF-8 codec again",
+      "file": "pygments/util.py",
+      "lines": "275-293",
+      "category": "encoding fallback contract",
+      "invariant": "After UTF-8 decoding fails, guess_decode must try the preferred locale encoding and report that encoding; for bytes that are not valid UTF-8, the function must use prefencoding rather than silently falling through to latin1.",
+      "static_evidence": "Line 288 assigns prefencoding = locale.getpreferredencoding(), but line 289 calls text.decode() with no argument. bytes.decode() defaults to 'utf-8' (strict), so the second attempt repeats the failed UTF-8 decode, always raises UnicodeDecodeError when the first attempt did, and the except block returns latin1. The preferred encoding is never passed to decode and its returned label is unreachable for non-UTF-8 input.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "find_lexer_class_for_filename passes the guess_decode tuple to analyse_text",
+      "file": "pygments/lexers/__init__.py",
+      "lines": "189-204",
+      "category": "API contract / lexer selection",
+      "invariant": "When code is bytes, find_lexer_class_for_filename must decode it to a unicode string before rating candidate lexers; analyse_text expects str and must receive the decoded text.",
+      "static_evidence": "Line 192 does code = guess_decode(code) without unpacking the (text, encoding) tuple. Line 203 then calls cls.analyse_text(code) with a tuple. The guard if code: passes because the tuple is truthy. LexerMeta wraps analyse_text in make_analysator, which catches the TypeError/AttributeError caused by str operations on a tuple and returns 0.0. Thus content-based disambiguation is silently disabled for every bytes input and lexer selection falls back to filename bonus/priority/class name only.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "Bytes input decoded with the default guess encoding keeps a leading UTF-8 BOM",
+      "file": "pygments/lexer.py",
+      "lines": "209-238",
+      "category": "input normalization",
+      "invariant": "A leading U+FEFF BOM must be stripped consistently for str input, explicit-encoding bytes input, and default guess-encoded bytes input before tokens are produced.",
+      "static_evidence": "In _preprocess_lexer_input, the else branch for explicit encoding (lines 232-234) strips \\ufeff after decode, and the str branch (lines 235-237) strips it too. The encoding == 'guess' branch (lines 212-213) only calls guess_decode(text) and never removes a leading \\ufeff. guess_decode decodes UTF-8 bytes b'\\xef\\xbb\\xbf...' successfully to '\\ufeff...', so the BOM survives preprocessing and is handed to the lexer as source text.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "Terminal256 xterm-256 palette table is truncated and shifted for cube and grayscale indices",
+      "file": "pygments/formatters/terminal256.py",
+      "lines": "172-203",
+      "category": "color table arithmetic",
+      "invariant": "The xterm-256 palette has 16 base colors, a 6x6x6 cube at indices 16..231 (216 colors), and 24 grayscale colors at 232..255 with component values 8,18,...,238; _closest_color must search all 256 entries.",
+      "static_evidence": "Line 176 uses range(217) for the cube, adding an extra black entry at index 232 instead of stopping at 231. Line 184 uses range(1, 22), which appends only 21 gray entries with v = 18..218 at indices 233..253, omitting the standard grayscale v = 8..238 range (24 entries, indices 232..255). Line 192 scans only range(0, 254), matching the truncated 254-entry list. Nearest-color indices returned by _color_index therefore do not correspond to the standard xterm-256 palette and the last three gray entries cannot be selected.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "Dark ANSI yellow maps to 7f7fe0 instead of 7f7f00",
+      "file": "pygments/style.py",
+      "lines": "11-24",
+      "category": "color constant",
+      "invariant": "The _ansimap entry for ansiyellow must hold the dark yellow RGB triple 7f7f00 (consistent with ansired 7f0000 and ansigreen 007f00).",
+      "static_evidence": "Line 19 defines 'ansiyellow': '7f7fe0'. The blue channel is 0xe0 rather than 0x00, producing a blue-violet color. Every other dark ANSI color uses 0x7f in its active channel(s), and #ansibrown/#ansiyellow styles inherit this value through _deprecated_ansicolors, so all dark-yellow output is rendered with the wrong RGB value.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "HTML formatter writes filename and title into HTML without escaping",
+      "file": "pygments/formatters/html.py",
+      "lines": "76-104, 640-650, 702-709, 808-812",
+      "category": "output escaping",
+      "invariant": "All user-controlled text embedded in HTML output (title, filename) must be HTML-escaped so characters such as <, >, & and quotes cannot break the document or inject markup.",
+      "static_evidence": "self.title and self.filename are stored from options (lines 413, 424) and inserted verbatim: DOC_HEADER/DOC_HEADER_EXTERNALCSS contain <title>%(title)s</title> and are formatted with dict(title=self.title, ...) at lines 643 and 648; filename_tr concatenates '<span class=\"filename\">' + self.filename + '</span>' at lines 707-708; _wrap_pre does the same at line 811. No escape_html() call is applied to either value, although code tokens are escaped through _escape_html_table.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-07",
+      "title": "Zero linenostep is accepted and causes modulo by zero",
+      "file": "pygments/formatters/html.py:444,674,735; pygments/formatters/rtf.py:125,306",
+      "lines": "html.py 444, 674, 735; rtf.py 125, 306",
+      "category": "option validation / arithmetic",
+      "invariant": "linenostep must be a positive integer (or normalized to 1 when zero) so line-number placement never divides by zero.",
+      "static_evidence": "HtmlFormatter line 444 and RtfFormatter line 125 compute self.linenostep = abs(get_int_opt(options, 'linenostep', 1)). abs(0) is 0, so an explicit linenostep=0 passes through. HtmlFormatter then evaluates i % st at line 674 and num % st at line 735; RtfFormatter evaluates (lineno-self.linenostart+1) % self.linenostep at line 306. Each raises ZeroDivisionError instead of rejecting the option or defaulting to 1.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "CodeTagFilter with an empty codetags list builds a zero-width-matching regex",
+      "file": "pygments/filters/__init__.py",
+      "lines": "52-63, 78-91",
+      "category": "edge-case regex construction",
+      "invariant": "When the resolved codetags list is empty, the filter must not treat every word boundary as a code-tag match; it should match nothing or disable itself.",
+      "static_evidence": "Lines 80-84 build regex r'\\b({})\\b'.format('|'.join(re.escape(tag) for tag in tags if tag)). With codetags='' or an empty list, the join is empty and the pattern becomes \\b()\\b. That pattern matches every zero-width word boundary. _replace_special then iterates those matches and yields an empty Comment.Special token at each boundary (replacefunc returns ''), splitting the original comment text into many tokens and emitting empty special tokens.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "GroffFormatter._wrap_line duplicates a character when wrapping a final line without a newline and leaves _linelen stale",
+      "file": "pygments/formatters/groff.py",
+      "lines": "96-116",
+      "category": "line wrapping arithmetic",
+      "invariant": "Wrapping must emit exactly the characters of the input line once, and the tracked line length must reflect the remainder of the last wrapped line, including when the remainder is zero.",
+      "static_evidence": "In _wrap_line, `remainder = length % self.wrap` and the tail is appended with `line[-remainder-1:]`. That slice assumes line ends with a newline: for an unwrapped final line 'abcd' with wrap=3, one chunk 'abc' is emitted and line[-2:] yields 'cd', duplicating 'c'. When remainder == 0 the assignment `self._linelen = remainder` is inside the `if remainder > 0:` block, so _linelen keeps its old value instead of being reset to 0, which can force a premature wrap on the following line.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-10",
+      "title": "regex_opt on an empty string list produces a regex that matches every string",
+      "file": "pygments/regexopt.py",
+      "lines": "26-31, 82-91",
+      "category": "empty-domain contract",
+      "invariant": "regex_opt([]) must produce a regex that matches no string (for example an impossible pattern), since the input set of literal words is empty.",
+      "static_evidence": "regex_opt_inner returns '' for an empty list (lines 29-31), and regex_opt always wraps the result in '(' ... ')' (line 91). For strings=[] this returns '()' (or prefix + '()' + suffix), which Python re treats as a valid capturing group matching the empty string; re.compile('()').match('') succeeds. An empty keyword set therefore matches every input at position 0 instead of nothing.",
+      "confidence": "medium"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T18:37:01Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen pygments",
+  "findings": [
+    {
+      "divergence_kind": "status: legacy=err:AttributeError oracle=err:OptionError",
+      "id": "B-01",
+      "input": "3,0,0,0,0,0,-1",
+      "legacy_output": "status=err:AttributeError value=",
+      "minimized_reproducer": "#!/Applications/Xcode.app/Contents/Developer/usr/bin/python3\nimport sys\nsys.dont_write_bytecode = True\nFROZEN = '/Users/adamclark/bad_apple/.cy-shadow/frozen/pygments'\nsys.path.insert(0, FROZEN)\nfrom pygments import util\nSTR_TABLE = ['1', '0', 'yes', 'YES', 'no', 'No', 'true', 'TRUE', 'false', 'off', 'on', 'maybe', '', ' 1 ', '2', 'a', 'A', 'b', 'B', '  a  b ', 'a\\tb', '3.5', ' 4 ', '-2', '0 1', 'x y z']\nALLOWED_TABLES = [['a', 'b'], ['A', 'B'], ['1', '2'], ['yes', 'no']]\ndef pick_str(i):\n    return STR_TABLE[abs(int(i)) % len(STR_TABLE)]\nfields = [3, 0, 0, 0, 0, 0, -1]\nop, a, b, c, d, e, f = fields\nopts = {}\nstatus, payload = \"ok\", \"\"\ntry:\n    if op == 0:\n        vk = abs(e) % 5\n        val = [None, int(a), pick_str(b), (a % 2 == 1), None][vk] if vk != 0 else \"<absent>\"\n        if vk != 0: opts[\"k\"] = val\n        dk = abs(c) % 4\n        default = None if dk == 0 else (False if dk == 1 else (True if dk == 2 else int(d)))\n        r = util.get_bool_opt(opts, \"k\", default)\n        status, payload = \"ok\", \"1\" if r else \"0\"\n    elif op == 1:\n        vk = abs(e) % 6\n        val = [[None, int(a), pick_str(b), (a % 2 == 1), None, float(a)/2.0][vk]][0] if vk != 0 else \"<absent>\"\n        if vk != 0: opts[\"k\"] = val\n        dk = abs(c) % 2\n        default = None if dk == 0 else int(d)\n        r = util.get_int_opt(opts, \"k\", default)\n        status, payload = \"ok\", str(r)\n    elif op == 2:\n        vk = abs(e) % 6\n        if vk == 1: val = pick_str(b)\n        elif vk == 2: val = [int(a), int(b)]\n        elif vk == 3: val = (int(a), int(b))\n        elif vk == 4: val = None\n        elif vk == 5: val = int(a)\n        else: val = \"<absent>\"\n        if vk != 0: opts[\"k\"] = val\n        default = None if abs(c) % 2 == 0 else [int(d)]\n        r = util.get_list_opt(opts, \"k\", default)\n        status, payload = \"ok\", \"S:\" + \"|\".join(str(x) for x in r) + \":E\"\n    elif op == 3:\n        vk = abs(e) % 4\n        if vk == 1: val = pick_str(b)\n        elif vk == 2: val = int(a)\n        elif vk == 3: val = None\n        else: val = \"<absent>\"\n        if vk != 0: opts[\"k\"] = val\n        default = None if abs(c) % 2 == 0 else pick_str(d)\n        allowed = ALLOWED_TABLES[abs(a) % len(ALLOWED_TABLES)]\n        r = util.get_choice_opt(opts, \"k\", allowed, default, (f % 2) == 1)\n        status, payload = \"ok\", \"S:\" + r + \":E\"\n    elif op == 4:\n        cp = abs(a) % 0x110000\n        hi, lo = util.surrogatepair(cp)\n        status, payload = \"ok\", f\"S:{hi}:{lo}:E\"\n    elif op == 5:\n        seq = [abs(x) % 5 for x in (a, b, c, d, f)]\n        seen = [e] if 0 <= e <= 4 else []\n        r = util.duplicates_removed(seq, seen)\n        status, payload = \"ok\", \"S:\" + \",\".join(str(x) for x in r) + \":E\"\nexcept Exception as exc:\n    status, payload = \"err:\" + type(exc).__name__, \"\"\nEXPECTED_STATUS = 'err:OptionError'\nEXPECTED_PAYLOAD = ''\nprint(\"LEGACY:\", status, payload)\nprint(\"EXPECTED:\", EXPECTED_STATUS, EXPECTED_PAYLOAD)\nif (status, payload) != (EXPECTED_STATUS, EXPECTED_PAYLOAD):\n    print(\"REPRODUCED\")\n    raise SystemExit(0)\nraise SystemExit(1)\n",
+      "reproducer_output": "LEGACY: err:AttributeError \nEXPECTED: err:OptionError \nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/pygments/reproducers/pygments_B-01.py",
+      "reproducer_sha256": "137813e8913c88e3adab890f7c8be144c3c148d0012ba1c7daedb0b06d3db8d6",
+      "reproducer_verified": true,
+      "root_key": "op3|status",
+      "shadow_oracle_output": "status=err:OptionError value=",
+      "source": "fuzzer",
+      "title": "get_choice_opt validation/normcase mismatch",
+      "trigger_count": 1718,
+      "violated_invariant": "get_choice_opt must normalize by case when requested and raise OptionError for invalid values."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 0.95,
+    "divergence_groups": 1,
+    "divergence_rate": 0.03436,
+    "divergent_inputs": 1718,
+    "total_inputs": 50000,
+    "unique_findings": 1,
+    "wall_clock_seconds": 0.921865375
+  },
+  "oracle_verification": {
+    "api_surface_entries": 1566,
+    "coyote_check": "pass",
+    "kernel": "src/pygments_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "pygments",
+  "snapshot": {
+    "date": "2024-12-25T12:23:25+08:00",
+    "git_history_present": false,
+    "path": "frozen/pygments",
+    "source_commit": "94ac46c2b2635f3793054c34dc7d0c726a927e12"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.023,
+    "fuzzer_wall_clock_seconds": 0.921865375,
+    "incremental_wall_clock_seconds": 0.929,
+    "cpu_seconds": 0.95,
+    "cpu_user_seconds": 0.76,
+    "cpu_sys_seconds": 0.19,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 1
+  }
+}
