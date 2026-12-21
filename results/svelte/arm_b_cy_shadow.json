@@ -1,0 +1,108 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:15:57Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen svelte",
+  "findings": [
+    {
+      "divergence_kind": "value: legacy=0 oracle=1",
+      "id": "B-01",
+      "input": "1,5,0,0,0,0,0",
+      "legacy_output": "status=ok value=0",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as S from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/utils.js\";\nimport { escape_html } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/escaping.js\";\nimport { list } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/compiler/utils/string.js\";\nimport { find_matching_bracket } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/compiler/phases/1-parse/utils/bracket.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const CH = [\"&\", \"<\", \">\", '\"', \"'\", \"a\"], s = CH[norm(a, 6)] + CH[norm(b, 6)] + CH[norm(c, 6)] + CH[norm(d, 6)], isAttr = norm(e, 2) === 1;\n      return [\"ok\", \"S:\" + escape_html(s, isAttr) + \":E\"];\n    }\n    if (op === 1) {\n      const NAMES = [\"br\", \"img\", \"area\", \"input\", \"div\", \"BR\", \"!DOCTYPE\", \"foo\"];\n      return [\"ok\", S.is_void(NAMES[norm(a, 8)]) ? \"1\" : \"0\"];\n    }\n    if (op === 2) {\n      const WORDS = [\"a\", \"bb\", \"ccc\"], n = norm(a, 4), arr = [b, c, d].slice(0, n).map((x) => WORDS[norm(x, 3)]), conj = norm(e, 2) === 0 ? \"or\" : \"and\";\n      return [\"ok\", \"S:\" + list(arr, conj).replaceAll(\" \", \"_\") + \":E\"];\n    }\n    if (op === 3) {\n      const tpl = [\"{a+b}\", \"{a{b}c}\", \"{a / b}\", \"[x,y]\", \"(x)\", \"{a + b\"][norm(a, 6)], out = find_matching_bracket(tpl, 1, tpl[0]);\n      return [\"ok\", out === void 0 ? \"-1\" : String(out)];\n    }\n    if (op === 4) {\n      const NAMES = [\"READONLY\", \"readonly\", \"formnovalidate\", \"class\", \"DATA-FOO\", \"ismap\", \"defaultvalue\"];\n      return [\"ok\", \"S:\" + S.normalize_attribute(NAMES[norm(a, 7)]) + \":E\"];\n    }\n    if (op === 5) {\n      const NAMES = [\"checked\", \"disabled\", \"open\", \"value\", \"readonly\", \"selected\", \"foo\"];\n      return [\"ok\", S.is_boolean_attribute(NAMES[norm(a, 7)]) ? \"1\" : \"0\"];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [1,5,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"1\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok 0\nEXPECTED: ok 1\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/svelte/reproducers/svelte_B-01.ts",
+      "reproducer_sha256": "1a4cb2bf555a97e2719ea810f4173a6d28c4bc63bec94e7f61d5e782e0bb0ffe",
+      "reproducer_verified": true,
+      "root_key": "op1|value",
+      "shadow_oracle_output": "status=ok value=1",
+      "source": "fuzzer",
+      "title": "is_void fails to classify mixed-case void element names",
+      "trigger_count": 1042,
+      "violated_invariant": "HTML void element names are case-insensitive; is_void('BR') must equal is_void('br')."
+    },
+    {
+      "divergence_kind": "payload: legacy=S:_or_undefined:E oracle=S::E",
+      "id": "B-02",
+      "input": "2,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=S:_or_undefined:E",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as S from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/utils.js\";\nimport { escape_html } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/escaping.js\";\nimport { list } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/compiler/utils/string.js\";\nimport { find_matching_bracket } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/compiler/phases/1-parse/utils/bracket.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const CH = [\"&\", \"<\", \">\", '\"', \"'\", \"a\"], s = CH[norm(a, 6)] + CH[norm(b, 6)] + CH[norm(c, 6)] + CH[norm(d, 6)], isAttr = norm(e, 2) === 1;\n      return [\"ok\", \"S:\" + escape_html(s, isAttr) + \":E\"];\n    }\n    if (op === 1) {\n      const NAMES = [\"br\", \"img\", \"area\", \"input\", \"div\", \"BR\", \"!DOCTYPE\", \"foo\"];\n      return [\"ok\", S.is_void(NAMES[norm(a, 8)]) ? \"1\" : \"0\"];\n    }\n    if (op === 2) {\n      const WORDS = [\"a\", \"bb\", \"ccc\"], n = norm(a, 4), arr = [b, c, d].slice(0, n).map((x) => WORDS[norm(x, 3)]), conj = norm(e, 2) === 0 ? \"or\" : \"and\";\n      return [\"ok\", \"S:\" + list(arr, conj).replaceAll(\" \", \"_\") + \":E\"];\n    }\n    if (op === 3) {\n      const tpl = [\"{a+b}\", \"{a{b}c}\", \"{a / b}\", \"[x,y]\", \"(x)\", \"{a + b\"][norm(a, 6)], out = find_matching_bracket(tpl, 1, tpl[0]);\n      return [\"ok\", out === void 0 ? \"-1\" : String(out)];\n    }\n    if (op === 4) {\n      const NAMES = [\"READONLY\", \"readonly\", \"formnovalidate\", \"class\", \"DATA-FOO\", \"ismap\", \"defaultvalue\"];\n      return [\"ok\", \"S:\" + S.normalize_attribute(NAMES[norm(a, 7)]) + \":E\"];\n    }\n    if (op === 5) {\n      const NAMES = [\"checked\", \"disabled\", \"open\", \"value\", \"readonly\", \"selected\", \"foo\"];\n      return [\"ok\", S.is_boolean_attribute(NAMES[norm(a, 7)]) ? \"1\" : \"0\"];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [2,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"S::E\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok S:_or_undefined:E\nEXPECTED: ok S::E\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/svelte/reproducers/svelte_B-02.ts",
+      "reproducer_sha256": "7c3ae7dd66536e1ddfeb657fbf9a5e43f9e6f69d025e950b3054076d81eac00f",
+      "reproducer_verified": true,
+      "root_key": "op2|value",
+      "shadow_oracle_output": "status=ok value=S::E",
+      "source": "fuzzer",
+      "title": "list formats empty array as ' or undefined'",
+      "trigger_count": 2084,
+      "violated_invariant": "list([]) must return an empty string; non-empty lists join with conjunction."
+    },
+    {
+      "divergence_kind": "value: legacy=-1 oracle=6",
+      "id": "B-03",
+      "input": "3,2,0,0,0,0,0",
+      "legacy_output": "status=ok value=-1",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as S from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/utils.js\";\nimport { escape_html } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/escaping.js\";\nimport { list } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/compiler/utils/string.js\";\nimport { find_matching_bracket } from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte/packages/svelte/src/compiler/phases/1-parse/utils/bracket.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const CH = [\"&\", \"<\", \">\", '\"', \"'\", \"a\"], s = CH[norm(a, 6)] + CH[norm(b, 6)] + CH[norm(c, 6)] + CH[norm(d, 6)], isAttr = norm(e, 2) === 1;\n      return [\"ok\", \"S:\" + escape_html(s, isAttr) + \":E\"];\n    }\n    if (op === 1) {\n      const NAMES = [\"br\", \"img\", \"area\", \"input\", \"div\", \"BR\", \"!DOCTYPE\", \"foo\"];\n      return [\"ok\", S.is_void(NAMES[norm(a, 8)]) ? \"1\" : \"0\"];\n    }\n    if (op === 2) {\n      const WORDS = [\"a\", \"bb\", \"ccc\"], n = norm(a, 4), arr = [b, c, d].slice(0, n).map((x) => WORDS[norm(x, 3)]), conj = norm(e, 2) === 0 ? \"or\" : \"and\";\n      return [\"ok\", \"S:\" + list(arr, conj).replaceAll(\" \", \"_\") + \":E\"];\n    }\n    if (op === 3) {\n      const tpl = [\"{a+b}\", \"{a{b}c}\", \"{a / b}\", \"[x,y]\", \"(x)\", \"{a + b\"][norm(a, 6)], out = find_matching_bracket(tpl, 1, tpl[0]);\n      return [\"ok\", out === void 0 ? \"-1\" : String(out)];\n    }\n    if (op === 4) {\n      const NAMES = [\"READONLY\", \"readonly\", \"formnovalidate\", \"class\", \"DATA-FOO\", \"ismap\", \"defaultvalue\"];\n      return [\"ok\", \"S:\" + S.normalize_attribute(NAMES[norm(a, 7)]) + \":E\"];\n    }\n    if (op === 5) {\n      const NAMES = [\"checked\", \"disabled\", \"open\", \"value\", \"readonly\", \"selected\", \"foo\"];\n      return [\"ok\", S.is_boolean_attribute(NAMES[norm(a, 7)]) ? \"1\" : \"0\"];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [3,2,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"6\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok -1\nEXPECTED: ok 6\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/svelte/reproducers/svelte_B-03.ts",
+      "reproducer_sha256": "c081a885fdd9f902540cee3767444db2e563fc113a57ec0c526f449683b75ec6",
+      "reproducer_verified": true,
+      "root_key": "op3|value",
+      "shadow_oracle_output": "status=ok value=6",
+      "source": "fuzzer",
+      "title": "find_matching_bracket treats division slash as a regex literal",
+      "trigger_count": 1389,
+      "violated_invariant": "find_matching_bracket must ignore brackets inside strings/comments/regexes but not swallow a closing bracket after a division operator."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 0.82,
+    "divergence_groups": 3,
+    "divergence_rate": 0.0903,
+    "divergent_inputs": 4515,
+    "total_inputs": 50000,
+    "unique_findings": 3,
+    "wall_clock_seconds": 1.098867166
+  },
+  "oracle_verification": {
+    "api_surface_entries": 1898,
+    "coyote_check": "pass",
+    "kernel": "src/svelte_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "svelte",
+  "snapshot": {
+    "date": "2024-12-28T21:59:21Z",
+    "git_history_present": false,
+    "path": "frozen/svelte",
+    "source_commit": "32348a5387ed8607e4bd688eddd3aa87c17abc21"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.023,
+    "fuzzer_wall_clock_seconds": 1.098867166,
+    "incremental_wall_clock_seconds": 1.107,
+    "cpu_seconds": 0.82,
+    "cpu_user_seconds": 0.58,
+    "cpu_sys_seconds": 0.24,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 3
+  }
+}

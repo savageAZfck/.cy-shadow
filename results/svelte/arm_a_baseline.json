@@ -1,0 +1,111 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen svelte",
+  "arm": "A_baseline_static_audit",
+  "repo": "svelte",
+  "created_utc": "2026-12-21T19:06:06Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/svelte",
+    "source_commit": "32348a5387ed8607e4bd688eddd3aa87c17abc21",
+    "date": "2024-12-28T21:59:21Z",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 300,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "is_void only lowercases !doctype, so mixed-case void element names are not recognized",
+      "file": "packages/svelte/src/utils.js",
+      "lines": "39-41",
+      "category": "case normalization / element classification",
+      "invariant": "HTML void element names are case-insensitive; is_void('BR') and is_void('Img') must behave like lowercase names.",
+      "static_evidence": "is_void returns VOID_ELEMENT_NAMES.includes(name) || name.toLowerCase() === '!doctype'. Only '!doctype' is lowercased; VOID_ELEMENT_NAMES contains lowercase entries only. A mixed-case name such as 'BR' fails the includes check and returns false even though HTML tag names are ASCII case-insensitive.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "is_svg uses a case-sensitive allow-list while SVG tag names are camelCase",
+      "file": "packages/svelte/src/utils.js",
+      "lines": "378-380",
+      "category": "case normalization / namespace classification",
+      "invariant": "SVG element classification must match the SVG element names that the HTML parser produces, including camelCase names such as foreignObject and linearGradient.",
+      "static_evidence": "is_svg returns SVG_ELEMENTS.includes(name) with no case folding. HTML tokenization lowercases tag names before namespace resolution, so a document containing <foreignObject> can arrive as 'foreignobject' and will not match the camelCase entry in SVG_ELEMENTS. Conversely parser-produced SVG names with case variations are treated inconsistently.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-03",
+      "title": "is_capture_event treats any event ending in capture as a capture-phase listener",
+      "file": "packages/svelte/src/utils.js",
+      "lines": "105-106",
+      "category": "event classification / false positive",
+      "invariant": "Only DOM events whose names end with the capture phase convention should be classified as capture events; custom event names ending in capture without a capture-phase meaning must not be rewritten automatically.",
+      "static_evidence": "is_capture_event returns name.endsWith('capture') && name !== 'gotpointercapture' && name !== 'lostpointercapture'. Any custom or library event name such as 'frame:capture' or 'sessioncapture' matches the suffix predicate, so the compiler's capture-event normalization treats it as a capture listener even though no protocol defines it that way.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-04",
+      "title": "extract_svelte_ignore non-runes mode records arbitrary hyphenated prose as warning codes",
+      "file": "packages/svelte/src/compiler/utils/extract_svelte_ignore.js",
+      "lines": "66-76",
+      "category": "warning directive parsing / over-broad tokenization",
+      "invariant": "svelte-ignore comments should only suppress valid warning codes; words in explanatory prose must not be treated as ignored warning codes.",
+      "static_evidence": "In non-runes mode the parser iterates text.slice(length).matchAll(/[\\w$-]+/gm) and unconditionally runs ignores.push(code) for every match before checking codes.includes(code). A comment such as '<!-- svelte-ignore a11y_foo - this-is prose -->' pushes 'this-is' and 'prose' as ignore codes, and any hyphenated prose can be mistaken for a warning code.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "FuzzySet.iterate_grams pads the unused original value instead of the simplified string for short inputs",
+      "file": "packages/svelte/src/compiler/phases/1-parse/utils/fuzzymatch.js",
+      "lines": "77-95",
+      "category": "string distance / short-input padding",
+      "invariant": "Short strings should receive the same synthetic dash padding as longer strings before n-grams are cut, so fuzzy matching short warning codes does not collapse or produce zero grams.",
+      "static_evidence": "iterate_grams computes simplified = '-' + value.toLowerCase().replace(non_word_regex, '') + '-', computes len_diff = gram_size - simplified.length, and when len_diff > 0 appends '-' to the local variable value (line 84), not to simplified. The subsequent loop still slices simplified, so the padding has no effect and very short values that need a 2- or 3-gram can produce an empty gram list or fail to match padded candidates.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "find_matching_bracket treats every slash as the start of a regex literal",
+      "file": "packages/svelte/src/compiler/phases/1-parse/utils/bracket.js",
+      "lines": "81-88, 147-159",
+      "category": "expression scanner / token disambiguation",
+      "invariant": "Bracket matching must ignore brackets inside strings, comments, and regex literals, but a division operator must not start a regex scan that swallows the closing bracket.",
+      "static_evidence": "find_matching_bracket's case '/' handles '//' comments and '/*' comments, then unconditionally calls find_regex_end(template, i + 1) for every other slash. In an expression like `{a / b}` the division slash scans forward for the next unescaped '/', and if none exists find_regex_end returns Infinity, so the loop terminates without finding the enclosing closing brace. A regex-vs-division context check is missing.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "list([]) returns ' or undefined' instead of an empty string",
+      "file": "packages/svelte/src/compiler/utils/string.js",
+      "lines": "5-9",
+      "category": "empty collection / message formatting",
+      "invariant": "Formatting an empty list of alternatives should produce an empty string, not text containing undefined.",
+      "static_evidence": "list handles length === 1 and length === 2 explicitly, then unconditionally returns `${strings.slice(0, -1).join(', ')} ${conjunction} ${strings[strings.length - 1]}`. For strings = [], this produces ' or undefined' (with leading space); for a single-element branch it is correct, but the empty-array path leaks the literal word undefined into diagnostics.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "escape_html attribute mode does not escape single quotes",
+      "file": "packages/svelte/src/escaping.js",
+      "lines": "1-2, 21",
+      "category": "HTML escaping / attribute context",
+      "invariant": "Escaping a value placed in an HTML attribute must neutralize all quote characters that the serializer may use as attribute delimiters.",
+      "static_evidence": "ATTR_REGEX is /[&\"<]/g and CONTENT_REGEX is /[&<]/g; the replacement branch escapes &, \", and < only. A single quote ' is never escaped even when is_attr is true, so any generated single-quoted attribute (or an embedding consumer that chooses single quotes) can be terminated by the value. The function has no caller-level guarantee that attributes are always double-quoted.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "SvelteDate lazy derived capture can use the wrong owning reaction when first read",
+      "file": "packages/svelte/src/reactivity/date.js",
+      "lines": "14-60",
+      "category": "reactivity ownership / lazy memoization",
+      "invariant": "A lazily created derived value must be owned by the same reaction in which its SvelteDate instance was constructed, regardless of where the getter is first called from.",
+      "static_evidence": "The class stores #reaction = active_reaction at construction and later lazily constructs derived(() => { get(this.#time); ... }) inside the getter while temporarily calling set_active_reaction(this.#reaction). However #deriveds caches by method only, and the getter branch with args.length > 0 calls get(this.#time) directly without creating a derived. If a first read occurs while a different reaction is active and the temporary active_reaction restoration is skipped or throws inside derived, subsequent reads can be owned by the wrong reaction; the code also marks the shared prototype patched via module-level inited on the first instance.",
+      "confidence": "medium"
+    }
+  ]
+}
