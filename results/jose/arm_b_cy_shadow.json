@@ -1,0 +1,74 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T18:37:07Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen jose",
+  "findings": [
+    {
+      "divergence_kind": "status: legacy=ok oracle=err:TypeError",
+      "id": "B-01",
+      "input": "1,5,0,0,0,0,0",
+      "legacy_output": "status=ok value=f9a6dc",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as jose from \"/tmp/cy_shadow_runtime/jose/src/index.ts\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst enc = (o) => jose.base64url.encode(new TextEncoder().encode(JSON.stringify(o)));\nlet VERIFY_CACHE = null;\nconst buildVerify = async function buildVerify() {\n  const secret = new TextEncoder().encode(\"secret\"), wrong = new TextEncoder().encode(\"wrong\"), mk = async (payload, key, exp) => {\n    let j = new jose.SignJWT(payload).setProtectedHeader({ alg: \"HS256\" }).setIssuedAt(1000);\n    if (exp !== void 0)\n      j = j.setExpirationTime(exp);\n    return j.sign(key);\n  }, tokens = [];\n  tokens.push(await mk({ sub: \"s\" }, secret, 3000));\n  tokens.push(await mk({ sub: \"s\" }, secret, 1500));\n  tokens.push(await mk({ sub: \"s\" }, wrong, 3000));\n  tokens.push(await mk({ sub: \"s\" }, secret, 2000));\n  tokens.push(await mk({ sub: \"s\", nbf: 2500 }, secret, void 0));\n  tokens.push(await mk({ sub: \"s\" }, secret, 1800));\n  tokens.push(await mk({ sub: \"s\", nbf: 2500 }, secret, void 0));\n  return { secret, tokens, now: [2000, 2000, 2000, 2000, 2000, 2000, 2000], tol: [0, 0, 0, 0, 0, 500, 600] };\n};\nconst logic = async function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const n = norm(a, 6), bytes = [b, c, d, e, f].slice(0, n).map((x) => norm(x, 256));\n      return [\"ok\", jose.base64url.encode(new Uint8Array(bytes))];\n    }\n    if (op === 1) {\n      const s = [\"AQID\", \"AA\", \"AAA\", \"AAAA\", \"_-8\", \"+abc\", \"abc=\", \"a\", \"!!!!\", \"\"][norm(a, 10)], out = jose.base64url.decode(s);\n      return [\"ok\", Buffer.from(out).toString(\"hex\")];\n    }\n    if (op === 2) {\n      const toks = [\n        enc({ alg: \"none\" }) + \".\" + enc({ sub: \"a\", n: 1 }) + \".\",\n        enc({ alg: \"HS256\", typ: \"JWT\" }) + \".\" + enc({ sub: \"b\", n: 2, exp: 100 }) + \".x\",\n        enc({ alg: \"HS256\" }) + \".\" + enc({ sub: \"c\", n: -3 }) + \".x\",\n        \"abc\",\n        enc({ alg: \"HS256\" }) + \".\" + jose.base64url.encode(new TextEncoder().encode(\"notjson\")) + \".x\"\n      ], p = jose.decodeJwt(toks[norm(a, 5)]);\n      return [\"ok\", \"S:sub=\" + p.sub + \",n=\" + p.n + \":E\"];\n    }\n    if (op === 3) {\n      if (!VERIFY_CACHE)\n        VERIFY_CACHE = await buildVerify();\n      const vc = VERIFY_CACHE, idx = norm(a, 7), opts = { currentDate: new Date(vc.now[idx] * 1000) };\n      if (vc.tol[idx] > 0)\n        opts.clockTolerance = vc.tol[idx];\n      return [\"ok\", \"S:sub=\" + (await jose.jwtVerify(vc.tokens[idx], vc.secret, opts)).payload.sub + \":E\"];\n    }\n    if (op === 4) {\n      const tok = enc([\n        { alg: \"HS256\", typ: \"JWT\" },\n        { alg: \"none\" },\n        { alg: \"RS256\", kid: \"k1\" },\n        { alg: \"HS512\", typ: \"JWT\" },\n        { alg: \"ES256\", kid: \"k2\" }\n      ][norm(a, 5)]) + \".\" + enc({}) + \".x\", h = jose.decodeProtectedHeader(tok);\n      return [\"ok\", \"S:\" + String(h.alg) + \"|\" + (h.typ === void 0 ? \"\" : String(h.typ)) + \":E\"];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [1,5,0,0,0,0,0];\nconst r = await logic(...fields);\nconst expected = [\"err:TypeError\", \"\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok f9a6dc\nEXPECTED: err:TypeError \nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/jose/reproducers/jose_B-01.ts",
+      "reproducer_sha256": "6ab94adfc693a109132b456f9b27dc30bbef5ad3186dd19389b53910e6005614",
+      "reproducer_verified": true,
+      "root_key": "op1|status",
+      "shadow_oracle_output": "status=err:TypeError value=",
+      "source": "fuzzer",
+      "title": "base64url decode accepts invalid alphabet/padding",
+      "trigger_count": 2000,
+      "violated_invariant": "base64url.decode rejects non-base64url characters, padding and impossible lengths with TypeError."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 1.03,
+    "divergence_groups": 1,
+    "divergence_rate": 0.04,
+    "divergent_inputs": 2000,
+    "total_inputs": 50000,
+    "unique_findings": 1,
+    "wall_clock_seconds": 0.732154625
+  },
+  "oracle_verification": {
+    "api_surface_entries": 274,
+    "coyote_check": "pass",
+    "kernel": "src/jose_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "jose",
+  "snapshot": {
+    "date": "2024-12-03T11:36:05+01:00",
+    "git_history_present": false,
+    "path": "frozen/jose",
+    "source_commit": "08be0340ea04eef260bfc206a7962011d1f9ba14"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.025,
+    "fuzzer_wall_clock_seconds": 0.732154625,
+    "incremental_wall_clock_seconds": 0.739,
+    "cpu_seconds": 1.03,
+    "cpu_user_seconds": 0.7,
+    "cpu_sys_seconds": 0.33,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 1
+  }
+}

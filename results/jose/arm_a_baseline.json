@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen jose",
+  "arm": "A_baseline_static_audit",
+  "repo": "jose",
+  "created_utc": "2026-12-21T17:43:35Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/jose",
+    "source_commit": "08be0340ea04eef260bfc206a7962011d1f9ba14",
+    "date": "2024-12-03",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 302,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "requiredClaims presence check uses the `in` operator and accepts inherited Object.prototype keys",
+      "file": "src/lib/jwt_claims_set.ts",
+      "lines": "61-75",
+      "category": "claim presence validation",
+      "invariant": "requiredClaims must require own JSON properties of the JWT Claims Set; inherited members such as constructor, toString, and __proto__ must not satisfy a required claim.",
+      "static_evidence": "The loop checks `if (!(claim in payload))`. The `in` operator traverses the prototype chain, so a token payload such as `{}` satisfies requiredClaims entries `['constructor']`, `['toString']`, or `['__proto__']` even though JSON.parse created no own claim with that name.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "maxTokenAge age validation is gated by truthiness, so maxTokenAge 0 or NaN skips the age check",
+      "file": "src/lib/jwt_claims_set.ts",
+      "lines": "63, 130, 157-173",
+      "category": "truthiness vs presence",
+      "invariant": "maxTokenAge must be enforced for every defined numeric option value, including 0, with a consistent definedness predicate between the required-iat check and the age-bounds check.",
+      "static_evidence": "Line 63 pushes 'iat' into presenceCheck when `maxTokenAge !== undefined`, but line 130 uses `|| maxTokenAge` and line 157 uses `if (maxTokenAge)`. For `maxTokenAge: 0` (and NaN, which is falsy), the age computation and both bounds checks at lines 161-170 are skipped entirely, so a token with an old iat is accepted.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "Empty-string issuer, subject, audience, and typ options bypass value comparison while still triggering presence checks",
+      "file": "src/lib/jwt_claims_set.ts",
+      "lines": "45-53, 64-66, 79-105",
+      "category": "truthiness vs presence",
+      "invariant": "When issuer, subject, audience, or typ options are defined, the claim/header value must be compared against the option (including empty-string values); presence and value checks must use the same predicate.",
+      "static_evidence": "presenceCheck pushes 'aud', 'sub', 'iss' when the options are `!== undefined`, but the value checks use `if (typ && ...)`, `if (issuer && ...)`, `if (subject && ...)`, and `if (audience && ...)`. Passing `issuer: ''` requires an `iss` claim to exist but accepts any value for it; the same bypass applies to `subject: ''`, `audience: ''`, and `typ: ''`.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "clockTolerance accepts NaN and Infinity, which disable nbf, exp, and maxTokenAge comparisons",
+      "file": "src/lib/jwt_claims_set.ts",
+      "lines": "113-124, 134-173",
+      "category": "unhandled degenerate value",
+      "invariant": "clockTolerance must be a finite non-negative number of seconds (or a valid duration string); non-finite numeric values must not disable time-based claim validation.",
+      "static_evidence": "The switch takes `options.clockTolerance` for any `typeof === 'number'` without Number.isFinite or a non-negative check. With tolerance NaN, all comparisons (`payload.nbf > now + tolerance`, `payload.exp <= now - tolerance`, `age - tolerance > max`, `age < 0 - tolerance`) evaluate false, so expired and not-yet-valid tokens pass; Infinity similarly disables the checks.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-05",
+      "title": "Protected header JSON is not required to be an object in flattened JWS/JWE verification",
+      "file": "src/jws/flattened/verify.ts, src/jwe/flattened/decrypt.ts",
+      "lines": "111-127 (verify), 123-139 (decrypt), src/jwt/verify.ts:156",
+      "category": "header shape validation",
+      "invariant": "A protected header must decode to a JSON object as required by RFC 7515/7516; JSON values such as null, arrays, or strings must be rejected with JWSInvalid/JWEInvalid.",
+      "static_evidence": "Both functions do `parsedProt = JSON.parse(decoder.decode(protectedHeader))` without an isObject(parsedProt) check. For a protected header of `bnVsbA` (JSON null) or `W10` ([]), isDisjoint/spread do not fail, flattenedVerify later returns protectedHeader: null, and jwtVerify line 156 (`verified.protectedHeader.crit`) throws a TypeError instead of a JOSE error; a non-object protected header can also be combined with an unprotected header supplying alg.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "Empty protected header string is silently ignored in flattened JWE decryption",
+      "file": "src/jwe/flattened/decrypt.ts",
+      "lines": "123-127, 247-249",
+      "category": "unhandled degenerate value",
+      "invariant": "A present protected header member must be valid base64url-encoded JSON object; an empty string is invalid and must raise JWEInvalid rather than being treated as absent.",
+      "static_evidence": "`if (jwe.protected)` is falsy for '', so base64url decoding and JSON parsing are skipped and `parsedProt` stays undefined. Later, because `jwe.protected !== undefined`, result.protectedHeader is assigned `parsedProt` (undefined), so an explicitly present empty protected header is accepted and returned as undefined instead of rejected.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-07",
+      "title": "Node and browser base64url decoders disagree on malformed input: Node silently accepts invalid characters",
+      "file": "src/runtime/node/base64url.ts, src/runtime/browser/base64url.ts",
+      "lines": "17-18 (node), 30-42 (browser)",
+      "category": "cross-runtime parity",
+      "invariant": "base64url decoding must validate input consistently across runtimes and reject malformed base64url input with TypeError.",
+      "static_evidence": "The Node decoder calls `new Uint8Array(Buffer.from(normalize(input), 'base64url'))`, and Buffer's base64url decoder silently ignores characters outside the alphabet and accepts bad padding. The browser decoder calls `atob(encoded)` after whitespace stripping and converts failures to TypeError. Inputs such as '!!!' or 'A' decode to zero bytes in Node but throw in the browser, changing JWS/JWE/JWK rejection behavior by runtime.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "generalVerify swallows all per-signature errors and always reports JWSSignatureVerificationFailed",
+      "file": "src/jws/general/verify.ts",
+      "lines": "89-105",
+      "category": "swallowed or mislabelled error",
+      "invariant": "generalVerify must preserve the real failure classification (e.g. JWSInvalid, JOSEAlgNotAllowed) when no signature verifies, rather than converting every failure into signature verification failure.",
+      "static_evidence": "Each signature is verified inside `try { return await flattenedVerify(...) } catch {}` with an empty catch, and the function always ends with `throw new JWSSignatureVerificationFailed()`. Errors such as ERR_JWS_INVALID, ERR_JOSE_ALG_NOT_ALLOWED, and key-type TypeErrors from flattenedVerify are silently converted to ERR_JWS_SIGNATURE_VERIFICATION_FAILED.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "generalDecrypt swallows all per-recipient errors and always reports JWEDecryptionFailed",
+      "file": "src/jwe/general/decrypt.ts",
+      "lines": "91-111",
+      "category": "swallowed or mislabelled error",
+      "invariant": "generalDecrypt must preserve structural/algorithm errors such as JWEInvalid, JOSEAlgNotAllowed, and JOSENotSupported instead of collapsing every recipient failure into JWEDecryptionFailed.",
+      "static_evidence": "The recipient loop uses `try { return await flattenedDecrypt(...) } catch {}` and then `throw new JWEDecryptionFailed()`. If a recipient header is malformed, uses a disallowed algorithm, or requests unsupported zip/alg, the caller receives ERR_JWE_DECRYPTION_FAILED rather than the specific error code produced by flattenedDecrypt.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "CompactSign b64:false rejection is unreachable because FlattenedSign always sets payload to an empty string",
+      "file": "src/jws/compact/sign.ts, src/jws/flattened/sign.ts",
+      "lines": "50-54 (compact), 137-143 (flattened)",
+      "category": "wrong condition / dead guard",
+      "invariant": "CompactSign must reject unencoded payload signing (b64:false) with the documented TypeError because compact serialization cannot safely carry an unencoded payload.",
+      "static_evidence": "CompactSign checks `if (jws.payload === undefined) throw new TypeError('use the flattened module for creating JWS with b64: false')`, but FlattenedSign initializes `jws` with `payload: ''` and only overwrites it when b64 is true. Therefore jws.payload is never undefined, and signing with protected header `{ alg: 'HS256', b64: false, crit: ['b64'] }` returns a compact JWS with an empty payload field instead of throwing.",
+      "confidence": "medium"
+    }
+  ]
+}
