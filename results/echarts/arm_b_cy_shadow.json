@@ -1,0 +1,74 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:15:02Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen echarts",
+  "findings": [
+    {
+      "divergence_kind": "value: legacy=1 oracle=1.01",
+      "id": "B-01",
+      "input": "2,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=1",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as ec from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/echarts/dist/echarts.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const d0 = norm(a, 9) - 4, span = norm(b, 6) + 1, d1 = d0 + span, r0 = norm(c, 21) - 10, k = norm(d, 7) - 3, r1 = r0 + span * k, val = d0 - 2 + norm(e, span + 5), clamp = norm(f, 2) === 1, res = ec.number.linearMap(val, [d0, d1], [r0, r1], clamp), out = Math.abs(res) < 0.000000001 ? 0 : res;\n      return [\"ok\", String(out)];\n    }\n    if (op === 1) {\n      const arr = [norm(a, 13) - 6, norm(b, 13) - 6, norm(c, 13) - 6, norm(d, 13) - 6, norm(e, 13) - 6];\n      return [\"ok\", \"S:\" + ec.number.asc(arr).join(\",\") + \":E\"];\n    }\n    if (op === 2) {\n      const cs = [\n        [1.005, 2],\n        [2.675, 2],\n        [1.25, 1],\n        [2.5, 0],\n        [1.234, 2],\n        [0.615, 2],\n        [10.075, 2],\n        [0.125, 2],\n        [1.235, 2],\n        [1.015, 2]\n      ][norm(a, 10)];\n      return [\"ok\", String(ec.number.round(cs[0], cs[1]))];\n    }\n    if (op === 3) {\n      const NUMS = [1234, 1234567, -1234567, 999, 1000, 1234567.89, -0.5, 0, 123456789012, 42];\n      return [\"ok\", ec.format.addCommas(NUMS[norm(a, 10)])];\n    }\n    if (op === 4) {\n      const STRS = [\"foo-bar\", \"foo-bar-baz\", \"FOO-BAR\", \"hello-world-foo\", \"a-b\", \"my-var-name\", \"x\", \"\", \"foo-bar-baz-qux\", \"abc-def\"], up = norm(f, 2) === 1;\n      return [\"ok\", ec.format.toCamelCase(STRS[norm(a, 10)], up)];\n    }\n    if (op === 5) {\n      const PS = [\"0.1\", \"0.01\", \"1.25\", \"10\", \"0.001\", \"3.4e-12\", \"1e-3\", \"0.0000001\", \"-0.25\", \"0\", \"abc\", \"1.2300\"];\n      return [\"ok\", String(ec.number.getPrecision(PS[norm(a, 12)]))];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [2,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"1.01\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok 1\nEXPECTED: ok 1.01\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/echarts/reproducers/echarts_B-01.ts",
+      "reproducer_sha256": "b9a4f708731951a542c6c1e855dfa7059e0dcae8bb24c286946f77452504d10b",
+      "reproducer_verified": true,
+      "root_key": "op2|value",
+      "shadow_oracle_output": "status=ok value=1.01",
+      "source": "fuzzer",
+      "title": "round decimal precision mismatch",
+      "trigger_count": 4167,
+      "violated_invariant": "round(x, precision) must round a decimal value to the nearest value at the requested precision."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 0.93,
+    "divergence_groups": 1,
+    "divergence_rate": 0.08334,
+    "divergent_inputs": 4167,
+    "total_inputs": 50000,
+    "unique_findings": 1,
+    "wall_clock_seconds": 0.860162917
+  },
+  "oracle_verification": {
+    "api_surface_entries": 1505,
+    "coyote_check": "pass",
+    "kernel": "src/echarts_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "echarts",
+  "snapshot": {
+    "date": "2024-12-30T17:48:20+08:00",
+    "git_history_present": false,
+    "path": "frozen/echarts",
+    "source_commit": "a93bfe98e5a07b3b72fad8d380dd77a94f06c519"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.023,
+    "fuzzer_wall_clock_seconds": 0.860162917,
+    "incremental_wall_clock_seconds": 0.867,
+    "cpu_seconds": 0.93,
+    "cpu_user_seconds": 0.73,
+    "cpu_sys_seconds": 0.2,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 1
+  }
+}

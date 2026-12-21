@@ -1,0 +1,111 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen echarts",
+  "arm": "A_baseline_static_audit",
+  "repo": "echarts",
+  "created_utc": "2026-12-21T19:10:11Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/echarts",
+    "source_commit": "a93bfe98e5a07b3b72fad8d380dd77a94f06c519",
+    "date": "2024-12-30",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 486,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "round uses binary toFixed and misrounds decimal half-way values",
+      "file": "src/util/number.ts",
+      "lines": "136-148",
+      "category": "floating-point rounding",
+      "invariant": "round(x, precision) should return the nearest decimal value at the requested precision, including half-up cases such as 1.005 at 2 digits.",
+      "static_evidence": "Line 146 implements round as `(+x).toFixed(precision)` and line 145 explicitly records 'PENDING: 1.005.toFixed(2) is 1.00 rather than 1.01'. Binary representation of 1.005 is slightly below the decimal tie, so the documented helper returns 1 for round(1.005, 2) rather than 1.01.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "nice(0) returns 1 instead of a zero-centered nice value",
+      "file": "src/util/number.ts",
+      "lines": "429-497",
+      "category": "degenerate numeric input",
+      "invariant": "nice(val, round) should preserve zero as the natural nice value for a zero extent.",
+      "static_evidence": "quantityExponent(0) returns 0 (line 430-432), so exp10=1, f=val/exp10=0. In both branches of nice (round=true line 464 f<1.5 -> nf=1; round=false line 479 f<1 -> nf=1), nf becomes 1 and line 493 returns nf*exp10 = 1. The doc says val is non-negative but does not exclude zero, and axis extent calculation can call nice(0).",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "quickSelect does not validate empty arrays or out-of-range nth indices",
+      "file": "src/util/quickSelect.ts",
+      "lines": "37-93",
+      "category": "bounds validation",
+      "invariant": "quickSelect(arr, nth) should reject nth outside [0, arr.length-1] and should not return a fabricated index for an empty array.",
+      "static_evidence": "select loops while right > left (line 41); for an empty array left=0 and right=-1, so the loop is skipped and line 65 returns left (0) even though no element exists. For nth beyond right, the loop narrows left/right until equal and returns that index without checking that nth was reached or valid.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "reformIntervals sort comparator is inconsistent for equal intervals",
+      "file": "src/util/number.ts",
+      "lines": "543-595",
+      "category": "comparator contract violation",
+      "invariant": "Array.prototype.sort comparators must be antisymmetric and return 0 for equivalent items to avoid implementation-dependent ordering.",
+      "static_evidence": "Line 544 sorts with `return littleThan(a, b, 0) ? -1 : 1`, so two identical interval items compare as 1 in both directions and never return 0. littleThan (lines 582-595) also recurses through close flags and coordinates, making the comparator non-transitive on overlapping intervals while mutating list in place.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-05",
+      "title": "addCommas only groups digits in plain decimal form and misses scientific notation",
+      "file": "src/util/format.ts",
+      "lines": "35-43",
+      "category": "numeric formatting edge case",
+      "invariant": "addCommas should place thousands separators on the integer digits of any numeric value accepted by isNumeric.",
+      "static_evidence": "Lines 40-43 split `(x + '').split('.')` and run the grouping regex on parts[0]; a numeric value formatted in exponential notation such as 1e21 has no decimal point and its string '1e21' does not match the grouped-digit pattern, so no commas are inserted despite isNumeric(1e21) being true.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "toCamelCase lowercases the whole input and destroys existing camelCase",
+      "file": "src/util/format.ts",
+      "lines": "45-55",
+      "category": "string normalization",
+      "invariant": "toCamelCase called on an already-camelCased identifier should preserve its interior capitals.",
+      "static_evidence": "Line 46 begins with `(str || '').toLowerCase().replace(/-./g, ...)`, so the function is not limited to dash-separated input. 'fooBar' is converted to 'foobar' and 'myURLValue' to 'myurlvalue' before the optional first-character uppercase step.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "quantile accepts probabilities outside [0,1] and empty arrays without validation",
+      "file": "src/util/number.ts",
+      "lines": "509-514",
+      "category": "bounds validation",
+      "invariant": "quantile(ascArr, p) should require 0 <= p <= 1 and at least one element, or return a defined error for invalid inputs.",
+      "static_evidence": "quantile computes H = (ascArr.length - 1) * p + 1 and indexes ascArr[h-1] and ascArr[h] with no guard for p<0, p>1, or an empty array (lines 510-513). For p=1.5 or an empty array the computed indices become undefined, returning NaN or reading undefined instead of raising a clear input error.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "formatTime chain replaces tokens non-globally and can substitute letters inside literal text",
+      "file": "src/util/format.ts",
+      "lines": "254-293",
+      "category": "template formatting edge case",
+      "invariant": "Date template substitution should replace every occurrence of a placeholder and should not rewrite ordinary literal characters.",
+      "static_evidence": "The return expression at lines 275-293 uses String.prototype.replace with string patterns and no /g flags, so only the first occurrence of each token is replaced. Each single-letter token (M, d, h, m, s) is replaced after its doubled form, allowing letters in surrounding literal text to be consumed as tokens.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "getTooltipMarker defaults every rich-text marker to the same markerId",
+      "file": "src/util/format.ts",
+      "lines": "220-245",
+      "category": "rich-text identifier collision",
+      "invariant": "Multiple tooltip markers rendered in rich-text mode should receive distinct marker IDs or require caller-unique IDs.",
+      "static_evidence": "When renderMode is not html, line 236 selects `opt.markerId || 'markerX'`, a single constant default, and returns content '{markerX|}  ' (line 239). Two marker calls without explicit markerId therefore produce identical rich-text style placeholders, so the tooltip cannot distinguish their styles even though the branch's own comment warns against duplicate auto-generated names.",
+      "confidence": "medium"
+    }
+  ]
+}
