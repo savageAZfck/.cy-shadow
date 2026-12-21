@@ -1,0 +1,56 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T18:37:00Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen opshin",
+  "findings": [],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 1.79,
+    "divergence_groups": 0,
+    "divergence_rate": 0.0,
+    "divergent_inputs": 0,
+    "total_inputs": 50000,
+    "unique_findings": 0,
+    "wall_clock_seconds": 1.812846583
+  },
+  "oracle_verification": {
+    "api_surface_entries": 661,
+    "coyote_check": "pass",
+    "kernel": "src/opshin_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "opshin",
+  "snapshot": {
+    "date": "2024-11-28T17:08:31+01:00",
+    "git_history_present": false,
+    "path": "frozen/opshin",
+    "source_commit": "400757fa3fde2374dadd6d08c4b875d33d04faf7"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.023,
+    "fuzzer_wall_clock_seconds": 1.812846583,
+    "incremental_wall_clock_seconds": 1.819,
+    "cpu_seconds": 1.79,
+    "cpu_user_seconds": 1.54,
+    "cpu_sys_seconds": 0.25,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 0
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen opshin",
+  "arm": "A_baseline_static_audit",
+  "repo": "opshin",
+  "created_utc": "2026-12-21T17:46:30Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/opshin",
+    "source_commit": "400757fa3fde2374dadd6d08c4b875d33d04faf7",
+    "date": "2024-11-28",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 341,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "to_uplc_builtin iterates a dict instead of dict.items() when converting to UPLC",
+      "file": "opshin/bridge.py",
+      "lines": "20-23",
+      "category": "argument conversion",
+      "invariant": "A Python dict passed to a wrapped UPLC builtin must be converted into a list of (Builtin key, Builtin value) pairs using dict.items().",
+      "static_evidence": "The dict branch builds `[(to_uplc_builtin(k), to_uplc_builtin(v)) for k, v in a]`. Iterating over a dict yields keys only, so each key is unpacked into k and v; this raises TypeError for scalar keys or silently splits 2-tuple keys instead of converting key/value pairs.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "equals_string builtin wrapper is annotated to return str instead of bool",
+      "file": "opshin/std/builtins.py",
+      "lines": "164-167",
+      "category": "type contract / builtin annotation",
+      "invariant": "equals_string(x: str, y: str) returns the boolean result of string equality and must be typed as bool so that type inference and code generation agree with the UPLC EqualsString builtin.",
+      "static_evidence": "The function is declared `def equals_string(x: str, y: str) -> str:`. RewriteImportUPLCBuiltins uses node.typ.typ.rettyp as the RawPlutoExpr type (rewrite_import_uplc_builtins.py:46-47) while replacing the body with the EqualsString builtin, which returns BoolString. The resulting expression is typed as StringType but produces a bool.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "Any bare-name function decorator is treated as wraps_builtin",
+      "file": "opshin/rewrite/rewrite_import_uplc_builtins.py",
+      "lines": "32-37",
+      "category": "decorator dispatch",
+      "invariant": "Only a decorator that resolves to the imported wraps_builtin marker must trigger UPLC builtin body replacement; other decorators must be rejected or preserved.",
+      "static_evidence": "`is_wrapped = any(isinstance(n, Name) and n.id for n in node.decorator_list)` checks only that a decorator is a Name with a truthy id. It does not compare n.orig_id/id to DECORATOR_NAME ('wraps_builtin'). Any function with a different bare-name decorator enters the builtin path, asserts imports_uplc_builtins, then looks up CamelCaseFunName in plt.__dict__, which raises KeyError or replaces the body with the wrong intrinsic.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-04",
+      "title": "Importing only typing.Self leaves imports_typing false and breaks class definitions",
+      "file": "opshin/rewrite/rewrite_import_typing.py",
+      "lines": "23-25, 39-42",
+      "category": "import state",
+      "invariant": "A module that imports `from typing import Self` has imported typing and may define PlutusData classes; class validation must not fail solely because Dict/List/Union were not imported in the same statement.",
+      "static_evidence": "In visit_ImportFrom, the Self-only branch sets `self.imports_Self = True` and returns None without setting `self.imports_typing = True`. visit_ClassDef then asserts `self.imports_typing` for every class definition. A file with `from typing import Self` and no separate `from typing import Dict, List, Union` fails the assertion despite the valid typing import.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-05",
+      "title": "Chained comparison rewrite evaluates the middle operand twice",
+      "file": "opshin/rewrite/rewrite_comparison_chaining.py",
+      "lines": "14-29",
+      "category": "evaluation order / side effects",
+      "invariant": "Python chained comparisons evaluate each operand once, left to right, and reuse the middle value; rewriting must preserve single evaluation.",
+      "static_evidence": "The comparison chain [left, c1, c2, ...] is expanded into [(left op c1), (c1 op c2), ...] by reusing the same AST nodes for c1 in two Compare nodes. No temporary assignment is introduced, so the compiled code evaluates c1 (for example a function call or subscript) twice. For stateful or expensive expressions this changes semantics and duplicates side effects.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "Tuple assignment rewrite ignores additional assignment targets",
+      "file": "opshin/rewrite/rewrite_tuple_assign.py",
+      "lines": "18-36",
+      "category": "assignment rewriting",
+      "invariant": "Chained assignments with a tuple target, such as `a = (b, c) = value`, must preserve every target or be rejected; no target may be silently dropped.",
+      "static_evidence": "visit_Assign only inspects node.targets[0]. If it is not a Tuple, the node is returned unchanged even when a later target is a Tuple. If it is a Tuple, only node.targets[0].elts are emitted, dropping every other target in node.targets. The pair of cases yields either an unrewritten tuple target (later rejected by type inference) or silently lost assignments.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-07",
+      "title": "Constant folding tracks import aliases with ast.alias objects instead of names",
+      "file": "opshin/optimize/optimize_const_folding.py",
+      "lines": "160-166, 282-290",
+      "category": "constant tracking / dead logic",
+      "invariant": "Import bookkeeping must key on the imported identifier strings (n.name / n.asname) so import names are classified consistently with variable-name constants.",
+      "static_evidence": "DefinedTimesVisitor.visit_Import/visit_ImportFrom store `self.vars[n]` where n is an ast.alias, while all other visitors key self.vars by node.id strings. OptimizeConstantFolding.visit_Import/visit_ImportFrom check `all(n in self.constants for n in node.names)` against a set of string names, so the membership test is always false for alias objects and import constant folding can never trigger.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "Union parameter parsing catches the wrong exception and aborts on first mismatch",
+      "file": "opshin/__main__.py",
+      "lines": "104-112, 135-138, 163-177",
+      "category": "error handling / union decoding",
+      "invariant": "When parsing a parameter annotated as a Union, each alternative should be attempted in order and a mismatch should fall through to the next alternative, raising only if no alternative matches.",
+      "static_evidence": "Both plutus_data_from_json and plutus_data_from_cbor loop over Union args in a try block that catches only pycardano.DeserializeException. Their recursive calls catch (KeyError, ValueError) and re-raise a plain ValueError (outer handlers lines 135-138 and 174-177). A failed first Union alternative therefore propagates ValueError instead of being caught, so later alternatives are never tried.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-09",
+      "title": "CBOR dict decoding re-encodes keys but passes raw values to the recursive parser",
+      "file": "opshin/__main__.py",
+      "lines": "149-162",
+      "category": "decoder inconsistency",
+      "invariant": "Both keys and values of a CBOR-decoded map must be passed to plutus_data_from_cbor in the same encoded-byte form expected by its annotation (int/bytes use cbor2.loads on bytes, PlutusData uses from_cbor on bytes).",
+      "static_evidence": "The list branch calls plutus_data_from_cbor(annotation_ann, cbor2.dumps(k)) for every decoded element. The dict branch does the same for keys (`cbor2.dumps(k)`) but calls plutus_data_from_cbor(annotation_val, v) with the raw decoded Python value. For int/bytes or PlutusData value annotations this passes a non-bytes object to cbor2.loads/from_cbor, raising TypeError/deserialize errors or decoding incorrectly.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "Branch scope merge makes variables assigned in only one branch visible after if/while",
+      "file": "opshin/type_inference.py",
+      "lines": "255-273, 630-680",
+      "category": "definite assignment / typing soundness",
+      "invariant": "A variable is only guaranteed initialized after an if/else if it is assigned on every reachable path; a variable assigned only in one branch (or only inside a while body that may run zero times) must not be treated as definitely defined.",
+      "static_evidence": "merge_scope builds `keys = OrderedSet(s1.keys()).union(s2.keys())` and copies the entry when a name exists in only one scope. visit_If and visit_While then assign `self.scopes[-1] = merge_scope(final_scope_body, final_scope_else)`. Consequently names assigned only in the body branch or only in the loop body enter the enclosing scope with a type, so subsequent loads pass variable_type checks instead of raising an uninitialized-variable error (and codegen emits a reference that may be unbound on the other path).",
+      "confidence": "medium"
+    }
+  ]
+}
