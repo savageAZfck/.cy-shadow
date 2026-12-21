@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen T0 liquidjs (PROBE Half 1)",
+  "arm": "A_baseline_static_audit",
+  "repo": "liquidjs",
+  "created_utc": "2026-12-21T17:53:30Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/liquidjs",
+    "source_commit": "8c32ab4f42a672782761a82a7b9a8d4b826aaead",
+    "date": "2024-12-28T13:53:20Z",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 393,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "cycle tag fingerprint serializes Token objects with Array.join, so cycles with different candidates share state",
+      "file": "src/tags/cycle.ts",
+      "lines": "29-39",
+      "category": "state key collision",
+      "invariant": "Two cycle tags with different candidate lists must keep independent cycle indices; a cycle's register key must depend on the candidate values, not just their count.",
+      "static_evidence": "Line 29 builds `const fingerprint = `cycle:${group}:` + this.candidates.join(',')`. `this.candidates` holds ValueToken objects, and Token (src/tokens/token.ts) defines no toString override, so Array.prototype.join coerces every token to '[object Object]'. Any two cycles with the same candidate count and no explicit group produce the same fingerprint (e.g. 'cycle:undefined:[object Object],[object Object]') and read/write the same `groups[fingerprint]` index (lines 30-39). For `{% cycle 'a','b' %}{% cycle 'x','y' %}`, the second tag starts at index 1 and returns 'y' instead of 'x'. Also group values are coerced via template string, colliding objects/undefined.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "break/continue flags on the shared Context leak from inner loops to all enclosing loops",
+      "file": "src/tags/break.ts, src/render/render.ts, src/tags/for.ts",
+      "lines": "break.ts 4-6; render.ts 19-26; for.ts 70-76",
+      "category": "control-flow state leak",
+      "invariant": "A `break` or `continue` inside an inner for loop must stop only the innermost loop, not sibling templates or enclosing loops.",
+      "static_evidence": "break.ts sets `ctx.breakCalled = true` on the shared Context and continue.ts does the same for `continueCalled`. render.ts line 26 breaks its template loop when `ctx.breakCalled || ctx.continueCalled`. for.ts line 72 clears the flags only at the start of each iteration of its own loop, and line 74 breaks its own loop when `ctx.breakCalled` is true. When an inner `{% for %}` finishes after a break, the flag is still true when it returns to the outer loop's renderTemplates call, which then breaks the outer template list, and the outer for loop also sees `breakCalled` and breaks. The flags are not scoped or restored per loop.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "replace_first interprets `$` replacement patterns and does not stringify replacement argument",
+      "file": "src/filters/string.ts",
+      "lines": "130-134",
+      "category": "string filter replacement semantics",
+      "invariant": "replace_first must insert the replacement text literally and treat a missing/nil replacement consistently with the other string filters (empty string), matching replace and replace_last.",
+      "static_evidence": "Line 133 returns `str.replace(stringify(arg1), arg2)`. String.prototype.replace with a string pattern still processes special replacement patterns in arg2 (`$&`, `$1`, `$``, `$'`), so a replacement containing `$&` expands the matched text instead of inserting it literally. Unlike line 127 (`replace` uses `split(...).join(replacement)`) and lines 136-146 (`replace_last` concatenates substrings), arg2 is not passed through `stringify`: when the argument is undefined, `str.replace(pattern, undefined)` inserts the literal text 'undefined' rather than an empty string.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "url_decode turns percent-encoded plus (%2B) into a space",
+      "file": "src/filters/url.ts",
+      "lines": "3",
+      "category": "URL decoding order",
+      "invariant": "url_decode must map '+' to space only before percent-decoding, so that a literal encoded plus `%2B` decodes to '+'.",
+      "static_evidence": "Line 3 is `decodeURIComponent(stringify(x)).replace(/\\+/g, ' ')`. decodeURIComponent runs first, converting `%2B` to '+', and the subsequent replace converts both original '+' and decoded `%2B` to spaces. For input 'a%2Bb' the filter returns 'a b' instead of 'a+b'; decode of application/x-www-form-urlencoded should replace '+' with space first and then percent-decode.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "slugify latin mode does not strip accents from uppercase accented characters",
+      "file": "src/filters/url.ts",
+      "lines": "22-45",
+      "category": "Unicode case handling",
+      "invariant": "slugify with mode 'latin' must transliterate all Latin accented letters, including uppercase, to their ASCII equivalents.",
+      "static_evidence": "slugify calls `removeAccents(str)` at line 27 before lowercasing at line 31, and removeAccents (lines 34-45) only matches lowercase accented characters (`[àáâãäå]`, `[ç]`, `[èéêë]`, etc., plus uppercase ẞ/Œ/Þ at the end of the chain shown in the file). Uppercase forms such as 'É', 'À', 'Ç', 'Ö' are not matched; `rSlugifyDefault` keeps Unicode letters (`[^\\p{M}\\p{L}\\p{Nd}]+`), and then toLowerCase turns 'É' into 'é' after removeAccents has already run. `slugify('École', 'latin')` therefore yields 'école' instead of 'ecole'. The existing test only covers lowercase 'cönfig'.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "%N subsecond formatting pads to the right, producing wrong nanoseconds when milliseconds < 100",
+      "file": "src/util/strftime.ts",
+      "lines": "95-99",
+      "category": "date/time formatting arithmetic",
+      "invariant": "%N must render fractional seconds as zero-padded nanosecond digits (3-digit millisecond value scaled by 10^6), so timestamp .005 prints 005000000.",
+      "static_evidence": "The N handler does `const str = String(d.getMilliseconds()).slice(0, width)` then `return padEnd(str, width, '0')`. This only happens to work when getMilliseconds() has 3 digits (the test uses 129 -> '129000000'). For 5 ms, String(5) is '5' and padEnd(9,'0') returns '500000000' (0.5 s) instead of '005000000'; for 50 ms it returns '50000000' (missing leading zero). The string should be left-padded to 3 digits before padding right to the requested width.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "Context.spawn drops the render-level ownPropertyOnly override",
+      "file": "src/context/context.ts",
+      "lines": "47, 105-113",
+      "category": "state propagation",
+      "invariant": "Contexts spawned for filter evaluation must preserve the effective render options of the parent context, including a per-render ownPropertyOnly override.",
+      "static_evidence": "The constructor resolves `this.ownPropertyOnly = renderOptions.ownPropertyOnly ?? opts.ownPropertyOnly` (line 47), and context.spec.ts explicitly tests that renderOptions.ownPropertyOnly overrides options.ownPropertyOnly. spawn() (lines 105-113) constructs a new Context with render options `{ sync, globals, strictVariables }` only, omitting ownPropertyOnly. Array filters such as where/map/sort/group_by call `this.context.spawn(item)` (src/filters/array.ts) to evaluate item properties, so with `render(tpl, scope, { ownPropertyOnly: false })` (or true while opts is the opposite) the spawned scope resolution uses opts.ownPropertyOnly and behaves inconsistently with the parent template.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "case tag renders every matching when branch instead of stopping at the first match",
+      "file": "src/tags/case.ts",
+      "lines": "61-70",
+      "category": "control-flow logic",
+      "invariant": "A case tag must execute at most one matching when branch (the first match), as in Liquid and standard switch semantics.",
+      "static_evidence": "In render(), the loop `for (const branch of this.branches)` contains an inner comparison loop that on a match renders branch.templates, sets branchHit = true, and executes `break` (lines 64-68). That break exits only the inner `for (const valueToken ...)` loop; there is no break or return in the outer branch loop. If two when branches contain the same value (e.g. `{% case x %}{% when 1 %}A{% when 1 %}B{% endcase %}`), both branches render. Likewise duplicated values within the same branch only break the inner loop (expected), but duplicate across branches is not guarded.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "slice filter double-applies negative indexing when begin < -length",
+      "file": "src/filters/array.ts",
+      "lines": "111-118",
+      "category": "boundary arithmetic",
+      "invariant": "A negative slice start must be clamped to the beginning of the string/array; begin = -5 on length 3 should behave as start 0, not as another negative JS slice index.",
+      "static_evidence": "Line 115 converts negative begin once: `begin = begin < 0 ? v.length + begin : begin`. When begin is less than -v.length, the result is still negative (e.g. length 3, begin -5 -> begin -2). Line 117 then calls `v.slice(begin, begin + length)` with that negative value, and JavaScript's slice interprets negative indices relative to the end a second time. For `'abc' | slice: -5, 2`, begin becomes -2 and `'abc'.slice(-2, 0)` returns '' instead of 'ab'. The negative result should be clamped to 0 before calling slice.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "to_integer filter returns fractional numbers instead of truncating to an integer",
+      "file": "src/filters/misc.ts",
+      "lines": "28-30",
+      "category": "conversion contract",
+      "invariant": "to_integer must return an integer value; decimal strings and fractional numbers should be truncated (Jekyll/Liquid to_integer casts to int), and non-numeric strings should not silently produce NaN.",
+      "static_evidence": "to_integer is implemented as `Number(value)` (lines 28-30). Number('3.9') returns 3.9 and Number(3.9) returns 3.9, so the filter named to_integer emits a fractional value; Number('12abc') returns NaN (rendered as 'NaN'), and booleans map to 1/0. The only test covers '123' (test/integration/filters/misc.spec.ts:59-61), leaving decimal and invalid inputs untested.",
+      "confidence": "medium"
+    }
+  ]
+}
