@@ -1,0 +1,56 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T18:46:25Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen mathjs",
+  "findings": [],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 1.42,
+    "divergence_groups": 0,
+    "divergence_rate": 0.0,
+    "divergent_inputs": 0,
+    "total_inputs": 50000,
+    "unique_findings": 0,
+    "wall_clock_seconds": 0.761844
+  },
+  "oracle_verification": {
+    "api_surface_entries": 1148,
+    "coyote_check": "pass",
+    "kernel": "src/mathjs_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "mathjs",
+  "snapshot": {
+    "date": "2024-12-18T17:59:43+01:00",
+    "git_history_present": false,
+    "path": "frozen/mathjs",
+    "source_commit": "164c6b0403be2b39bd31733fe03ce42dc0423b24"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.022,
+    "fuzzer_wall_clock_seconds": 0.761844,
+    "incremental_wall_clock_seconds": 0.768,
+    "cpu_seconds": 1.42,
+    "cpu_user_seconds": 1.15,
+    "cpu_sys_seconds": 0.27,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 0
+  }
+}

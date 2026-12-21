@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen T0 snapshots",
+  "arm": "A_baseline_static_audit",
+  "repo": "mathjs",
+  "created_utc": "2026-12-21T18:01:16Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/mathjs",
+    "source_commit": "164c6b0403be2b39bd31733fe03ce42dc0423b24",
+    "date": "2024-12-18",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 164,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "isPrime returns true for non-integer numbers between 1 and 3 or above 3",
+      "file": "src/function/utils/isPrime.js",
+      "lines": "37-50",
+      "category": "numeric domain validation",
+      "invariant": "isPrime(x) must return false for every non-integer value; primality is defined only for integers greater than 1.",
+      "static_evidence": "The number signature checks only `if (x <= 3) return x > 1` and then tests divisibility by 2, 3 and odd candidates with `x % i === 0`. It never checks isInteger(x). For x=1.5 the early branch returns true, and for x=4.5 or 5.5 the loop condition `i*i <= x` is false on the first iteration so the function returns true.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "BigNumber isPrime Miller-Rabin fallback pushes max instead of each base candidate",
+      "file": "src/function/utils/isPrime.js",
+      "lines": "104-113",
+      "category": "probabilistic primality test loop",
+      "invariant": "For n above the deterministic base bound, the Miller-Rabin base list must contain distinct integers in [2, min(n-2, max)].",
+      "static_evidence": "The loop `for (let i = 2; i <= max; i += 1) { bases.push(max) }` ignores the loop variable i and pushes the same upper bound max repeatedly. Every witness test then uses the same base, so composites that pass this base are reported as prime.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "BigInt mod returns wrong residue for negative divisors",
+      "file": "src/function/arithmetic/mod.js",
+      "lines": "75-86",
+      "category": "modulo arithmetic",
+      "invariant": "mod(x, y) is defined as x - y * floor(x / y) and must have the sign of y (or be zero) for every sign combination, including bigint inputs.",
+      "static_evidence": "The bigint branch only adjusts when `x < 0`: `const m = x % y; return m === 0n ? m : m + y`. JavaScript's bigint `%` has the sign of the dividend. For x=5n, y=-3n it returns 5n % -3n = 2n, but 5 - (-3)*floor(5/-3) = -1. The positive-x branch also returns x % y unchanged rather than using floor division.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "cbrt mutates the input Unit in place for negative values",
+      "file": "src/function/arithmetic/cbrt.js",
+      "lines": "112-140",
+      "category": "input mutation",
+      "invariant": "Pure math functions must not mutate their arguments; cbrt(unit) must return a new Unit and leave the input Unit value unchanged.",
+      "static_evidence": "In `_cbrtUnit`, when the value is negative the code executes `x.value = unaryMinus(x.value)` on the caller's Unit object before calling `x.pow(third)`. The original Unit therefore has its sign flipped as a side effect of calling math.cbrt.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "mode stores counts in a plain object, colliding types and prototype keys",
+      "file": "src/function/statistics/mode.js",
+      "lines": "54-75",
+      "category": "key construction / prototype handling",
+      "invariant": "Frequency counting must distinguish values of different types and must not treat inherited Object.prototype keys as existing counts.",
+      "static_evidence": "`const count = {}` is indexed directly with `value`; `if (!(value in count))` is true for inherited keys such as `__proto__` and `constructor`, and `count[value]++` then operates on a non-numeric inherited member. Distinct values that stringify identically, such as 1 and \"1\", share one counter and overwrite each other's winning mode entry.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "range with step 0 loops forever when start is greater than end",
+      "file": "src/function/matrix/range.js",
+      "lines": "135-146",
+      "category": "loop termination / boundary validation",
+      "invariant": "range(start, end, step) must terminate for all finite inputs, or reject step=0 with an error.",
+      "static_evidence": "`_range` chooses the continuation predicate from `isPositive(step)`. For step=0 `isPositive(0)` is false, so the predicate is `larger` (or `largerEq`). With start > end, `x > end` is true and `x = add(x, step)` leaves x unchanged, so the while loop never exits and keeps appending x.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "String range drops the includeEnd flag when config.number is BigNumber",
+      "file": "src/function/matrix/range.js",
+      "lines": "105-123",
+      "category": "option propagation",
+      "invariant": "math.range(str, includeEnd) must honor includeEnd for every configured number type, including BigNumber.",
+      "static_evidence": "In the `config.number === 'BigNumber'` branch, `_range(...)` is invoked with only three arguments inside a return expression whose fourth argument `includeEnd` is passed to `_out` instead of `_range`. The numeric branch below correctly calls `_range(r.start, r.end, r.step, includeEnd)`. The BigNumber branch therefore always uses includeEnd=undefined (falsy).",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "Matrix power uses 32-bit bitwise operators on the exponent",
+      "file": "src/function/arithmetic/pow.js",
+      "lines": "189-197",
+      "category": "integer overflow / operator width",
+      "invariant": "A^b for integer exponent b must compute the exponent via exact integer decomposition and reject exponents outside the safe integer range.",
+      "static_evidence": "`_powArray` validates only `isInteger(y)`, then uses `(y & 1) === 1` and `y >>= 1`. JavaScript bitwise operators coerce operands to signed 32-bit integers, so exponents >= 2^31 are truncated or made negative, yielding a wrong matrix power or an incorrect loop count instead of a clear error.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-09",
+      "title": "quantileSeq returns undefined for NaN probability",
+      "file": "src/function/statistics/quantileSeq.js",
+      "lines": "61-95",
+      "category": "degenerate input handling",
+      "invariant": "quantileSeq must reject a NaN probability/N with an error rather than silently returning undefined.",
+      "static_evidence": "The function branches on `smaller(probOrN, 0)`, `smallerEq(probOrN, 1)`, and `larger(probOrN, 1)`. For NaN all three comparisons are false, so execution falls through the function without throwing or returning a value.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "Zero precision is ignored by toPrecision and toExponential",
+      "file": "src/utils/number.js",
+      "lines": "498-518, 530-543",
+      "category": "formatting precision boundary",
+      "invariant": "A precision option of 0 is a valid numeric precision per the documented 0..16 range and must round/limit the output digits consistently.",
+      "static_evidence": "Both functions use the truthiness test `const rounded = precision ? roundDigits(split, precision) : split`. When precision is 0 the branch is skipped, so math.format(value, 0) and notation:'exponential' with precision:0 leave all digits intact instead of applying zero precision. toFixed handles 0 separately, so behavior is also inconsistent across notations.",
+      "confidence": "medium"
+    }
+  ]
+}
