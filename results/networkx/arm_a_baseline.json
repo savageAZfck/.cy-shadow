@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen networkx",
+  "arm": "A_baseline_static_audit",
+  "repo": "networkx",
+  "created_utc": "2026-12-21T17:51:47Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/networkx",
+    "source_commit": "136f4ec804c2e7455e14f978b32e535e58124b95",
+    "date": "2024-12-29",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 275,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "effective_size treats directed sink nodes as isolated and returns NaN",
+      "file": "networkx/algorithms/structuralholes.py",
+      "lines": "144-161",
+      "category": "directed graph neighbor handling / degenerate value",
+      "invariant": "A node with incident edges has a defined effective size; only a node with neither predecessors nor successors is isolated and should get NaN.",
+      "static_evidence": "effective_size checks `if len(G[v]) == 0` at lines 148 and 156 to detect isolated nodes. For a DiGraph, G[v] is the successor adjacency mapping, so a sink node with only incoming edges has len(G[v]) == 0 and is assigned NaN. The non-simplified branch immediately below uses `set(nx.all_neighbors(G, v))`, which includes predecessors, and the docstring describes directed graphs as supported.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "constraint treats directed sink nodes as isolated and returns NaN",
+      "file": "networkx/algorithms/structuralholes.py",
+      "lines": "215-223",
+      "category": "directed graph neighbor handling / degenerate value",
+      "invariant": "Constraint is defined for every vertex with predecessors or successors; N(v) includes both predecessors and successors, so a sink with incoming edges must not be treated as isolated.",
+      "static_evidence": "constraint uses `if len(G[v]) == 0` at line 217 as the isolated-node check. For a DiGraph G[v] only exposes successors; a vertex with in-edges and no out-edges is skipped and set to NaN even though line 220 sums local_constraint over `set(nx.all_neighbors(G, v))`, and the docstring at lines 181-184 states N(v) is the subset of neighbors that are predecessors or successors.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "bipartite.sets skips bipartiteness validation when top_nodes is supplied",
+      "file": "networkx/algorithms/bipartite/basic.py",
+      "lines": "177-214",
+      "category": "API contract / missing validation",
+      "invariant": "bipartite.sets raises NetworkXError when G is not bipartite, including when top_nodes is supplied.",
+      "static_evidence": "The docstring Raises section says NetworkXError is raised if the input graph is not bipartite. Lines 212-214 branch on `if top_nodes is not None:` and immediately return `(set(top_nodes), set(G) - X)` without calling color() or checking bipartiteness. A triangle with top_nodes={0} returns ({0},{1,2}) although edge (1,2) violates bipartiteness.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "is_bipartite_node_set rejects directed bipartite graphs through connected_components",
+      "file": "networkx/algorithms/bipartite/basic.py",
+      "lines": "114-157",
+      "category": "directed graph support inconsistency",
+      "invariant": "Bipartite helpers that accept directed graphs should not raise NetworkXNotImplemented only in is_bipartite_node_set; color() and sets() explicitly support directed graphs.",
+      "static_evidence": "color() branches on G.is_directed() and iterates predecessors plus successors (lines 52-58); sets() uses is_weakly_connected for directed graphs (lines 203-205). is_bipartite_node_set at line 149 unconditionally iterates `connected_components(G)`, whose definition in networkx/algorithms/components/connected.py line 18 is decorated `@not_implemented_for(\"directed\")`, so a DiGraph raises NetworkXNotImplemented.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-05",
+      "title": "efficiency(G, u, u) raises ZeroDivisionError for zero-distance pair",
+      "file": "networkx/algorithms/efficiency_measures.py",
+      "lines": "54-56",
+      "category": "degenerate input / division by zero",
+      "invariant": "Pair efficiency is 1/d(u,v); equal nodes have distance 0 and must be handled consistently with global_efficiency, which ignores distance 0 pairs, instead of raising ZeroDivisionError.",
+      "static_evidence": "Line 56 computes `eff = 1 / nx.shortest_path_length(G, u, v)` inside a try block that only catches NetworkXNoPath. When u == v, shortest_path_length returns 0 and Python raises ZeroDivisionError. global_efficiency guards this case by skipping `distance > 0` in its accumulation loop.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "local_efficiency divides by zero on the null graph",
+      "file": "networkx/algorithms/efficiency_measures.py",
+      "lines": "165-167",
+      "category": "empty graph / division by zero",
+      "invariant": "local_efficiency is an average over vertices and must handle an empty graph without ZeroDivisionError, consistent with global_efficiency which returns 0 when n*(n-1) == 0.",
+      "static_evidence": "Line 167 returns `sum(efficiency_list) / len(G)` with no guard for len(G) == 0. global_efficiency at lines 100-118 computes denom = n * (n - 1), checks `if denom != 0`, and otherwise returns g_eff = 0.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-07",
+      "title": "average_clustering divides by zero on empty graphs and all-zero selections",
+      "file": "networkx/algorithms/cluster.py",
+      "lines": "303-307",
+      "category": "empty input / division by zero",
+      "invariant": "average_clustering must return a numeric average for valid graphs and must not divide by zero when count_zeros=False removes every node from the average.",
+      "static_evidence": "Lines 303-307 set c = clustering(G, nodes, weight=weight).values(), filter c = [v for v in c if abs(v) > 0] when count_zeros is False, then return sum(c) / len(c). For a null graph len(c) == 0; for a graph of isolated nodes or a single edge with count_zeros=False the filtered list is empty and len(c) == 0.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "Weighted clustering divides by max_weight=0 when all edge weights are zero",
+      "file": "networkx/algorithms/cluster.py",
+      "lines": "122-133",
+      "category": "weighted normalization / division by zero",
+      "invariant": "Weighted clustering must not divide by zero when the maximum edge weight is zero; zero weights should be rejected or normalize deterministically.",
+      "static_evidence": "In _weighted_triangles_and_degree_iter, line 126 computes max_weight = max(d.get(weight, 1) for u, v, d in G.edges(data=True)); when every edge carries weight=0, max_weight is 0. The inner function wt at lines 132-133 returns `G[u][v].get(weight, 1) / max_weight`, raising ZeroDivisionError for any triangle evaluation. _directed_weighted_triangles_and_degree_iter repeats the same pattern at lines 201 and 205-206.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "Bipartite average_clustering consumes a nodes iterator twice and divides by zero on empty nodes",
+      "file": "networkx/algorithms/bipartite/cluster.py",
+      "lines": "205-209",
+      "category": "iterable protocol / division by zero",
+      "invariant": "average_clustering should average clustering over exactly the supplied nodes container, without silently exhausting an iterator or dividing by len(nodes) when it is empty.",
+      "static_evidence": "Line 208 calls latapy_clustering(G, nodes=nodes, mode=mode), which iterates `for v in nodes:` and consumes a generator/iterator. Line 209 then evaluates `sum(ccs[v] for v in nodes) / len(nodes)`: the second iteration yields nothing and len(nodes) raises TypeError for a generator, while an empty container causes ZeroDivisionError.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-10",
+      "title": "kemeny_constant accepts zero-weight edges despite positive-weight precondition",
+      "file": "networkx/algorithms/distance_measures.py",
+      "lines": "1008-1031",
+      "category": "precondition validation / numerical correctness",
+      "invariant": "The Kemeny constant models a Markov chain and requires strictly positive edge weights; zero-weight edges must be rejected or treated as undefined rather than silently yielding a finite constant.",
+      "static_evidence": "Line 1014 checks only `nx.is_negatively_weighted(G, weight=weight)`, which returns True only for values < 0 (classes/function.py lines 1116-1156). A zero-weight edge passes the guard; adjacency contains a zero row, diags_sqrt becomes inf and is replaced with 0 at lines 1025-1027, producing zero eigenvalues and a finite result from line 1031 `np.sum(1 / (1 - eig[:-1]))` instead of rejecting the graph.",
+      "confidence": "medium"
+    }
+  ]
+}
