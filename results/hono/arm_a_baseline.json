@@ -1,0 +1,101 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen hono",
+  "arm": "A_baseline_static_audit",
+  "repo": "hono",
+  "created_utc": "2026-12-21T19:10:11Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/hono",
+    "source_commit": "1e629125d43653d0bab055aad6350cde69bbaca2",
+    "date": "2024-12-28",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 412,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "getMimeType appends charset to text types while getExtension requires an exact MIME match without charset",
+      "file": "src/utils/mime.ts",
+      "lines": "6-28",
+      "category": "API round-trip asymmetry",
+      "invariant": "getExtension(getMimeType('file.txt')) should recover the source extension when the MIME table is the inverse of itself.",
+      "static_evidence": "getMimeType appends '; charset=utf-8' whenever the mapped MIME starts with 'text' (lines 16-18). getExtension iterates baseMimes and compares each raw table value to mimeType (lines 22-28), but baseMimes stores 'text/html', 'text/css', and other text types without the charset suffix. Therefore getMimeType('a.html') returns 'text/html; charset=utf-8' and getExtension on that result returns undefined.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "getMimeType performs a case-sensitive lookup although its extension regex accepts uppercase letters",
+      "file": "src/utils/mime.ts",
+      "lines": "6-20",
+      "category": "case sensitivity / missing normalization",
+      "invariant": "Extension extraction should normalize the matched extension before looking it up in the lowercase MIME table.",
+      "static_evidence": "The regex /\\.([a-zA-Z0-9]+?)$/ captures uppercase extensions, but line 15 uses `mimes[match[1]]` without lowercasing; baseMimes keys at lines 34-105 are all lowercase. A filename such as 'index.HTML' matches the regex, yet mimes['HTML'] is undefined and the function returns undefined.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "parseAccept throws TypeError on a media-range parameter that has no equals sign",
+      "file": "src/helper/accepts/accepts.ts",
+      "lines": "20-43",
+      "category": "unvalidated header input",
+      "invariant": "Parsing an Accept header must not throw on valid or malformed parameters; parameters without a value should be ignored or given an empty value.",
+      "static_evidence": "Line 31 splits each parameter with `param.split('=')` and line 32 unconditionally executes `const value = keyValue[1].trim()`. For 'text/html;foo' or an empty parameter after a trailing semicolon, keyValue[1] is undefined and .trim() throws TypeError inside a public header parser.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "parseAccept quality lookup ignores whitespace before q= parameter",
+      "file": "src/helper/accepts/accepts.ts",
+      "lines": "24-38",
+      "category": "header parameter parsing",
+      "invariant": "Quality q must be parsed from the trimmed parameter name so '; q=0.8' has the same weight as ';q=0.8'.",
+      "static_evidence": "Line 25 looks for `param.startsWith('q=')` on the untrimmed parameter string, while the paramsObject loop trims the key and value separately (lines 28-33). With 'text/html; q=0.8', the find returns undefined, so line 38 sets q to 1 instead of 0.8; sorting in defaultMatch then ranks the entry incorrectly.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-05",
+      "title": "mergePath preserves repeated interior slashes instead of collapsing path segment boundaries",
+      "file": "src/utils/url.ts",
+      "lines": "136-164",
+      "category": "path normalization edge case",
+      "invariant": "Joining path segments should produce a path without accidental double separators at the join point.",
+      "static_evidence": "mergePath only removes a single trailing slash from p when the accumulated path ends in '/' (lines 143-146) and then concatenates the next path (line 158). If p itself already ends in multiple slashes or an input segment includes repeated slashes, the loop removes only one and leaves extra separators such as '//' in the returned route path.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-06",
+      "title": "expandIPv6 accepts malformed section counts and can silently truncate or misplace groups",
+      "file": "src/utils/ipaddr.ts",
+      "lines": "13-36",
+      "category": "missing input validation",
+      "invariant": "expandIPv6 should reject IPv6 literals that do not form eight 16-bit groups after expanding '::'.",
+      "static_evidence": "expandIPv6 splits the input on ':' and only expands an empty section into zeros (lines 21-30); it never checks that the resulting section count is exactly eight. Inputs with too many groups, multiple '::' runs, or extra colons (for example '1234:::5678') are accepted and pushed through padStart/join, while convertIPv6ToBinary later assumes eight sections at lines 72-85.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "getQueryParam optimized lookup can match a '?' inside a query value rather than a parameter boundary",
+      "file": "src/utils/url.ts",
+      "lines": "215-257",
+      "category": "URL query parsing edge case",
+      "invariant": "A query-key lookup must only match a key at the start of the query string or directly after an '&' separator.",
+      "static_evidence": "The fast path searches for `?${key}` or `&${key}` with indexOf on the raw URL (lines 225-228) and validates only the character after the key (lines 230-240). It does not verify that the matched '?' is the query delimiter rather than a '?' embedded in an earlier parameter's value, so a value containing '?bar&' can be mistaken for the start of the 'bar' parameter.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-08",
+      "title": "getPattern compiles caller-supplied custom route regex without validation or error handling",
+      "file": "src/utils/url.ts",
+      "lines": "44-76",
+      "category": "route pattern validation",
+      "invariant": "Invalid custom route patterns should be rejected deterministically rather than throwing an uncaught RegExp syntax error at registration time.",
+      "static_evidence": "When a label matches ':name{expr}' (lines 57-66), line 62 runs `new RegExp('^' + match[2] + '$')` with arbitrary caller text and no try/catch. A malformed custom pattern throws during getPattern and also nothing bounds the module-global patternCache (line 44), which grows for every distinct label.",
+      "confidence": "medium"
+    }
+  ]
+}

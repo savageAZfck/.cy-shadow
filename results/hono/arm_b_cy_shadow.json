@@ -1,0 +1,125 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:14:55Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen hono",
+  "findings": [
+    {
+      "divergence_kind": "payload: legacy=undefined oracle=html",
+      "id": "B-01",
+      "input": "0,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=undefined",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as urlUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/url.ts\";\nimport * as ipUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/ipaddr.ts\";\nimport * as cookieUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/cookie.ts\";\nimport * as mimeUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/mime.ts\";\nimport * as acceptsUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/helper/accepts/accepts.ts\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const ext = [\"html\", \"css\", \"js\", \"json\", \"png\", \"svg\", \"wasm\", \"pdf\", \"txt\", \"bogus\"][norm(a, 10)], mime = mimeUtil.getMimeType(\"file.\" + ext), back = mimeUtil.getExtension(mime);\n      return [\"ok\", String(back)];\n    }\n    if (op === 1) {\n      const HEADERS = [\n        \"text/html; q=0.8, application/json; q=0.5\",\n        \"text/html;q=0.8, application/json;q=0.5\",\n        \"application/json; q=0.2, text/html; q=0.9\",\n        \"text/css; q=0.0, image/png; q=0.4\"\n      ];\n      return [\"ok\", acceptsUtil.parseAccept(HEADERS[norm(a, 4)]).map((x) => Math.round(x.q * 100)).join(\",\")];\n    }\n    if (op === 2) {\n      const cs = [\n        [\"http://x/?foo=?bar&bar=1\", \"bar\"],\n        [\"http://x/?a=1&b=2\", \"b\"],\n        [\"http://x/?a=1&a=2\", \"a\"],\n        [\"http://x/?k&other=1\", \"k\"]\n      ][norm(a, 4)], r = urlUtil.getQueryParam(cs[0], cs[1]);\n      return [\"ok\", r === void 0 ? \"undefined\" : String(r)];\n    }\n    if (op === 3) {\n      const oct = [norm(a, 256), norm(b, 256), norm(c, 256), norm(d, 256)].join(\".\");\n      return [\"ok\", ipUtil.convertIPv4BinaryToString(ipUtil.convertIPv4ToBinary(oct))];\n    }\n    if (op === 4) {\n      const addr = [\n        \"::1\",\n        \"1::\",\n        \"2001:db8::1\",\n        \"2001:db8:0:0:0:0:2:1\",\n        \"::ffff:127.0.0.1\",\n        \"fe80::\",\n        \"0:0:0:0:0:0:0:0\",\n        \"2001:2::\"\n      ][norm(a, 8)];\n      return [\"ok\", ipUtil.convertIPv6BinaryToString(ipUtil.convertIPv6ToBinary(addr))];\n    }\n    if (op === 5) {\n      const CKS = [\"a=1; b=2\", \"x=hello; y=ok\", \"bad name=1; good=2\", 'q=\"quoted\"; r=plain'], p = cookieUtil.parse(CKS[norm(a, 4)]);\n      return [\"ok\", [\"a\", \"b\", \"x\", \"y\", \"good\", \"q\", \"r\"].map((k) => k + \"=\" + (p[k] ?? \"\")).join(\",\")];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [0,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"html\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok undefined\nEXPECTED: ok html\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/hono/reproducers/hono_B-01.ts",
+      "reproducer_sha256": "0287e8977418abfcc1a88251882a7b7d159898c00b1c619fa907952a324a3662",
+      "reproducer_verified": true,
+      "root_key": "op0|value",
+      "shadow_oracle_output": "status=ok value=html",
+      "source": "fuzzer",
+      "title": "MIME getExtension(getMimeType(name)) round-trip mismatch",
+      "trigger_count": 3335,
+      "violated_invariant": "For every extension in the MIME table, getExtension(getMimeType('file.'+ext)) must return that extension."
+    },
+    {
+      "divergence_kind": "payload: legacy=100,100 oracle=80,50",
+      "id": "B-02",
+      "input": "1,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=100,100",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as urlUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/url.ts\";\nimport * as ipUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/ipaddr.ts\";\nimport * as cookieUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/cookie.ts\";\nimport * as mimeUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/mime.ts\";\nimport * as acceptsUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/helper/accepts/accepts.ts\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const ext = [\"html\", \"css\", \"js\", \"json\", \"png\", \"svg\", \"wasm\", \"pdf\", \"txt\", \"bogus\"][norm(a, 10)], mime = mimeUtil.getMimeType(\"file.\" + ext), back = mimeUtil.getExtension(mime);\n      return [\"ok\", String(back)];\n    }\n    if (op === 1) {\n      const HEADERS = [\n        \"text/html; q=0.8, application/json; q=0.5\",\n        \"text/html;q=0.8, application/json;q=0.5\",\n        \"application/json; q=0.2, text/html; q=0.9\",\n        \"text/css; q=0.0, image/png; q=0.4\"\n      ];\n      return [\"ok\", acceptsUtil.parseAccept(HEADERS[norm(a, 4)]).map((x) => Math.round(x.q * 100)).join(\",\")];\n    }\n    if (op === 2) {\n      const cs = [\n        [\"http://x/?foo=?bar&bar=1\", \"bar\"],\n        [\"http://x/?a=1&b=2\", \"b\"],\n        [\"http://x/?a=1&a=2\", \"a\"],\n        [\"http://x/?k&other=1\", \"k\"]\n      ][norm(a, 4)], r = urlUtil.getQueryParam(cs[0], cs[1]);\n      return [\"ok\", r === void 0 ? \"undefined\" : String(r)];\n    }\n    if (op === 3) {\n      const oct = [norm(a, 256), norm(b, 256), norm(c, 256), norm(d, 256)].join(\".\");\n      return [\"ok\", ipUtil.convertIPv4BinaryToString(ipUtil.convertIPv4ToBinary(oct))];\n    }\n    if (op === 4) {\n      const addr = [\n        \"::1\",\n        \"1::\",\n        \"2001:db8::1\",\n        \"2001:db8:0:0:0:0:2:1\",\n        \"::ffff:127.0.0.1\",\n        \"fe80::\",\n        \"0:0:0:0:0:0:0:0\",\n        \"2001:2::\"\n      ][norm(a, 8)];\n      return [\"ok\", ipUtil.convertIPv6BinaryToString(ipUtil.convertIPv6ToBinary(addr))];\n    }\n    if (op === 5) {\n      const CKS = [\"a=1; b=2\", \"x=hello; y=ok\", \"bad name=1; good=2\", 'q=\"quoted\"; r=plain'], p = cookieUtil.parse(CKS[norm(a, 4)]);\n      return [\"ok\", [\"a\", \"b\", \"x\", \"y\", \"good\", \"q\", \"r\"].map((k) => k + \"=\" + (p[k] ?? \"\")).join(\",\")];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [1,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"80,50\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok 100,100\nEXPECTED: ok 80,50\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/hono/reproducers/hono_B-02.ts",
+      "reproducer_sha256": "f63f9f3dc9a8873569fcd90306885d92d47300f2beff46883a96c5f8542f8d43",
+      "reproducer_verified": true,
+      "root_key": "op1|value",
+      "shadow_oracle_output": "status=ok value=80,50",
+      "source": "fuzzer",
+      "title": "Accept quality parameter with leading whitespace parsed as q=1",
+      "trigger_count": 6250,
+      "violated_invariant": "A media-range quality parameter must be parsed from the trimmed parameter text so '; q=0.8' gives quality 0.8."
+    },
+    {
+      "divergence_kind": "payload: legacy= oracle=1",
+      "id": "B-03",
+      "input": "2,0,0,0,0,0,0",
+      "legacy_output": "status=ok value=",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as urlUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/url.ts\";\nimport * as ipUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/ipaddr.ts\";\nimport * as cookieUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/cookie.ts\";\nimport * as mimeUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/mime.ts\";\nimport * as acceptsUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/helper/accepts/accepts.ts\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const ext = [\"html\", \"css\", \"js\", \"json\", \"png\", \"svg\", \"wasm\", \"pdf\", \"txt\", \"bogus\"][norm(a, 10)], mime = mimeUtil.getMimeType(\"file.\" + ext), back = mimeUtil.getExtension(mime);\n      return [\"ok\", String(back)];\n    }\n    if (op === 1) {\n      const HEADERS = [\n        \"text/html; q=0.8, application/json; q=0.5\",\n        \"text/html;q=0.8, application/json;q=0.5\",\n        \"application/json; q=0.2, text/html; q=0.9\",\n        \"text/css; q=0.0, image/png; q=0.4\"\n      ];\n      return [\"ok\", acceptsUtil.parseAccept(HEADERS[norm(a, 4)]).map((x) => Math.round(x.q * 100)).join(\",\")];\n    }\n    if (op === 2) {\n      const cs = [\n        [\"http://x/?foo=?bar&bar=1\", \"bar\"],\n        [\"http://x/?a=1&b=2\", \"b\"],\n        [\"http://x/?a=1&a=2\", \"a\"],\n        [\"http://x/?k&other=1\", \"k\"]\n      ][norm(a, 4)], r = urlUtil.getQueryParam(cs[0], cs[1]);\n      return [\"ok\", r === void 0 ? \"undefined\" : String(r)];\n    }\n    if (op === 3) {\n      const oct = [norm(a, 256), norm(b, 256), norm(c, 256), norm(d, 256)].join(\".\");\n      return [\"ok\", ipUtil.convertIPv4BinaryToString(ipUtil.convertIPv4ToBinary(oct))];\n    }\n    if (op === 4) {\n      const addr = [\n        \"::1\",\n        \"1::\",\n        \"2001:db8::1\",\n        \"2001:db8:0:0:0:0:2:1\",\n        \"::ffff:127.0.0.1\",\n        \"fe80::\",\n        \"0:0:0:0:0:0:0:0\",\n        \"2001:2::\"\n      ][norm(a, 8)];\n      return [\"ok\", ipUtil.convertIPv6BinaryToString(ipUtil.convertIPv6ToBinary(addr))];\n    }\n    if (op === 5) {\n      const CKS = [\"a=1; b=2\", \"x=hello; y=ok\", \"bad name=1; good=2\", 'q=\"quoted\"; r=plain'], p = cookieUtil.parse(CKS[norm(a, 4)]);\n      return [\"ok\", [\"a\", \"b\", \"x\", \"y\", \"good\", \"q\", \"r\"].map((k) => k + \"=\" + (p[k] ?? \"\")).join(\",\")];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [2,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"1\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok \nEXPECTED: ok 1\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/hono/reproducers/hono_B-03.ts",
+      "reproducer_sha256": "803f77cc6c368d41c067a33cdffbb5881944640d0ca59d97c334cd66b5a95dab",
+      "reproducer_verified": true,
+      "root_key": "op2|value",
+      "shadow_oracle_output": "status=ok value=1",
+      "source": "fuzzer",
+      "title": "getQueryParam optimized boundary lookup mismatch",
+      "trigger_count": 2084,
+      "violated_invariant": "getQueryParam(url, key) must only match key at a real parameter boundary, not a '?' inside another value."
+    },
+    {
+      "divergence_kind": "payload: legacy=: oracle=::",
+      "id": "B-04",
+      "input": "4,6,0,0,0,0,0",
+      "legacy_output": "status=ok value=:",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as urlUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/url.ts\";\nimport * as ipUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/ipaddr.ts\";\nimport * as cookieUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/cookie.ts\";\nimport * as mimeUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/utils/mime.ts\";\nimport * as acceptsUtil from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/hono/src/helper/accepts/accepts.ts\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const ext = [\"html\", \"css\", \"js\", \"json\", \"png\", \"svg\", \"wasm\", \"pdf\", \"txt\", \"bogus\"][norm(a, 10)], mime = mimeUtil.getMimeType(\"file.\" + ext), back = mimeUtil.getExtension(mime);\n      return [\"ok\", String(back)];\n    }\n    if (op === 1) {\n      const HEADERS = [\n        \"text/html; q=0.8, application/json; q=0.5\",\n        \"text/html;q=0.8, application/json;q=0.5\",\n        \"application/json; q=0.2, text/html; q=0.9\",\n        \"text/css; q=0.0, image/png; q=0.4\"\n      ];\n      return [\"ok\", acceptsUtil.parseAccept(HEADERS[norm(a, 4)]).map((x) => Math.round(x.q * 100)).join(\",\")];\n    }\n    if (op === 2) {\n      const cs = [\n        [\"http://x/?foo=?bar&bar=1\", \"bar\"],\n        [\"http://x/?a=1&b=2\", \"b\"],\n        [\"http://x/?a=1&a=2\", \"a\"],\n        [\"http://x/?k&other=1\", \"k\"]\n      ][norm(a, 4)], r = urlUtil.getQueryParam(cs[0], cs[1]);\n      return [\"ok\", r === void 0 ? \"undefined\" : String(r)];\n    }\n    if (op === 3) {\n      const oct = [norm(a, 256), norm(b, 256), norm(c, 256), norm(d, 256)].join(\".\");\n      return [\"ok\", ipUtil.convertIPv4BinaryToString(ipUtil.convertIPv4ToBinary(oct))];\n    }\n    if (op === 4) {\n      const addr = [\n        \"::1\",\n        \"1::\",\n        \"2001:db8::1\",\n        \"2001:db8:0:0:0:0:2:1\",\n        \"::ffff:127.0.0.1\",\n        \"fe80::\",\n        \"0:0:0:0:0:0:0:0\",\n        \"2001:2::\"\n      ][norm(a, 8)];\n      return [\"ok\", ipUtil.convertIPv6BinaryToString(ipUtil.convertIPv6ToBinary(addr))];\n    }\n    if (op === 5) {\n      const CKS = [\"a=1; b=2\", \"x=hello; y=ok\", \"bad name=1; good=2\", 'q=\"quoted\"; r=plain'], p = cookieUtil.parse(CKS[norm(a, 4)]);\n      return [\"ok\", [\"a\", \"b\", \"x\", \"y\", \"good\", \"q\", \"r\"].map((k) => k + \"=\" + (p[k] ?? \"\")).join(\",\")];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [4,6,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"::\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok :\nEXPECTED: ok ::\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/hono/reproducers/hono_B-04.ts",
+      "reproducer_sha256": "cf686e9aae9c177c913b69dbe1d71ebeca2832719fb9b68a42533e631ea944f3",
+      "reproducer_verified": true,
+      "root_key": "op4|value",
+      "shadow_oracle_output": "status=ok value=::",
+      "source": "fuzzer",
+      "title": "IPv6 normalized binary round-trip mismatch",
+      "trigger_count": 1041,
+      "violated_invariant": "Converting a valid IPv6 address to binary and back must preserve its canonical compressed form."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 1.04,
+    "divergence_groups": 4,
+    "divergence_rate": 0.2542,
+    "divergent_inputs": 12710,
+    "total_inputs": 50000,
+    "unique_findings": 4,
+    "wall_clock_seconds": 1.218670583
+  },
+  "oracle_verification": {
+    "api_surface_entries": 597,
+    "coyote_check": "pass",
+    "kernel": "src/hono_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "hono",
+  "snapshot": {
+    "date": "2024-12-28T16:45:33+09:00",
+    "git_history_present": false,
+    "path": "frozen/hono",
+    "source_commit": "1e629125d43653d0bab055aad6350cde69bbaca2"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.025,
+    "fuzzer_wall_clock_seconds": 1.218670583,
+    "incremental_wall_clock_seconds": 1.226,
+    "cpu_seconds": 1.04,
+    "cpu_user_seconds": 0.74,
+    "cpu_sys_seconds": 0.3,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 4
+  }
+}
