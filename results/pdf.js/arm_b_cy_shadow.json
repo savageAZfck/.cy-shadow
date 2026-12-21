@@ -1,0 +1,125 @@
+{
+  "arm": "B_cy_shadow",
+  "created_utc": "2026-12-21T19:15:59Z",
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen pdf.js",
+  "findings": [
+    {
+      "divergence_kind": "payload: legacy=S:AAA#1:E oracle=S:AAA#01:E",
+      "id": "B-01",
+      "input": "0,0,0,0,3,0,0",
+      "legacy_output": "status=ok value=S:AAA#1:E",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as U from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/util.js\";\nimport * as CU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/core/core_utils.js\";\nimport * as MU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/murmurhash3.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const CH = [\"A\", \"#\", \"(\", \"\\x01\", `\n`, \"/\", \"Z\"], s = CH[norm(a, 7)] + CH[norm(b, 7)] + CH[norm(c, 7)] + CH[norm(d, 7)];\n      return [\"ok\", \"S:\" + CU.escapePDFName(s) + \":E\"];\n    }\n    if (op === 1) {\n      const length = 8192 + norm(b, 16), byte = norm(c, 256), arr = Array(length).fill(byte), out = U.bytesToString(arr);\n      return [\"ok\", out.length + \":\" + out.charCodeAt(0) + \":\" + out.charCodeAt(out.length - 1)];\n    }\n    if (op === 2) {\n      const length = norm(a, 12) + 1, pool = [b, c, d, e, f], bytes = Array.from({ length }, (_, i) => norm(pool[i % 5], 256)), split = norm(f, length), m1 = new MU.MurmurHash3_64;\n      m1.update(new Uint8Array(bytes));\n      const one = m1.hexdigest(), m2 = new MU.MurmurHash3_64;\n      m2.update(new Uint8Array(bytes.slice(0, split)));\n      m2.update(new Uint8Array(bytes.slice(split)));\n      const two = m2.hexdigest();\n      return [\"ok\", one === two ? \"1\" : \"0\"];\n    }\n    if (op === 3) {\n      const rot = [0, 90, 180, 270, 360, 45][norm(a, 6)], w = norm(b, 100) + 1, h = norm(c, 100) + 1;\n      return [\"ok\", CU.getRotationMatrix(rot, w, h).join(\",\")];\n    }\n    if (op === 4) {\n      const n = norm(a, 3999) + 1;\n      return [\"ok\", CU.toRomanNumerals(n, !1)];\n    }\n    if (op === 5) {\n      const x = norm(a, 1e5);\n      return [\"ok\", String(CU.getSizeInBytes(x))];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [0,0,0,0,3,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"S:AAA#01:E\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok S:AAA#1:E\nEXPECTED: ok S:AAA#01:E\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/pdf.js/reproducers/pdf.js_B-01.ts",
+      "reproducer_sha256": "abc77f97ea27928e49a30425f7e70ec74db457d741279b0f494ad005467e978b",
+      "reproducer_verified": true,
+      "root_key": "op0|value",
+      "shadow_oracle_output": "status=ok value=S:AAA#01:E",
+      "source": "fuzzer",
+      "title": "escapePDFName emits unpadded single-digit hex escapes",
+      "trigger_count": 6084,
+      "violated_invariant": "PDF name escaping must encode escaped bytes as two lowercase hex digits after #."
+    },
+    {
+      "divergence_kind": "status: legacy=err:TypeError oracle=ok",
+      "id": "B-02",
+      "input": "1,0,0,0,0,0,0",
+      "legacy_output": "status=err:TypeError value=",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as U from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/util.js\";\nimport * as CU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/core/core_utils.js\";\nimport * as MU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/murmurhash3.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const CH = [\"A\", \"#\", \"(\", \"\\x01\", `\n`, \"/\", \"Z\"], s = CH[norm(a, 7)] + CH[norm(b, 7)] + CH[norm(c, 7)] + CH[norm(d, 7)];\n      return [\"ok\", \"S:\" + CU.escapePDFName(s) + \":E\"];\n    }\n    if (op === 1) {\n      const length = 8192 + norm(b, 16), byte = norm(c, 256), arr = Array(length).fill(byte), out = U.bytesToString(arr);\n      return [\"ok\", out.length + \":\" + out.charCodeAt(0) + \":\" + out.charCodeAt(out.length - 1)];\n    }\n    if (op === 2) {\n      const length = norm(a, 12) + 1, pool = [b, c, d, e, f], bytes = Array.from({ length }, (_, i) => norm(pool[i % 5], 256)), split = norm(f, length), m1 = new MU.MurmurHash3_64;\n      m1.update(new Uint8Array(bytes));\n      const one = m1.hexdigest(), m2 = new MU.MurmurHash3_64;\n      m2.update(new Uint8Array(bytes.slice(0, split)));\n      m2.update(new Uint8Array(bytes.slice(split)));\n      const two = m2.hexdigest();\n      return [\"ok\", one === two ? \"1\" : \"0\"];\n    }\n    if (op === 3) {\n      const rot = [0, 90, 180, 270, 360, 45][norm(a, 6)], w = norm(b, 100) + 1, h = norm(c, 100) + 1;\n      return [\"ok\", CU.getRotationMatrix(rot, w, h).join(\",\")];\n    }\n    if (op === 4) {\n      const n = norm(a, 3999) + 1;\n      return [\"ok\", CU.toRomanNumerals(n, !1)];\n    }\n    if (op === 5) {\n      const x = norm(a, 1e5);\n      return [\"ok\", String(CU.getSizeInBytes(x))];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [1,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"8192:0:0\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: err:TypeError \nEXPECTED: ok 8192:0:0\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/pdf.js/reproducers/pdf.js_B-02.ts",
+      "reproducer_sha256": "54527e706ba397a1d8082ee0a7cb01a40939cab474cad79724fac293ec931361",
+      "reproducer_verified": true,
+      "root_key": "op1|status",
+      "shadow_oracle_output": "status=ok value=8192:0:0",
+      "source": "fuzzer",
+      "title": "bytesToString rejects large plain arrays with TypeError",
+      "trigger_count": 8334,
+      "violated_invariant": "bytesToString must accept plain arrays of byte values just like small array-like inputs."
+    },
+    {
+      "divergence_kind": "value: legacy=0 oracle=1",
+      "id": "B-03",
+      "input": "2,1,0,1,0,0,1",
+      "legacy_output": "status=ok value=0",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as U from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/util.js\";\nimport * as CU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/core/core_utils.js\";\nimport * as MU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/murmurhash3.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const CH = [\"A\", \"#\", \"(\", \"\\x01\", `\n`, \"/\", \"Z\"], s = CH[norm(a, 7)] + CH[norm(b, 7)] + CH[norm(c, 7)] + CH[norm(d, 7)];\n      return [\"ok\", \"S:\" + CU.escapePDFName(s) + \":E\"];\n    }\n    if (op === 1) {\n      const length = 8192 + norm(b, 16), byte = norm(c, 256), arr = Array(length).fill(byte), out = U.bytesToString(arr);\n      return [\"ok\", out.length + \":\" + out.charCodeAt(0) + \":\" + out.charCodeAt(out.length - 1)];\n    }\n    if (op === 2) {\n      const length = norm(a, 12) + 1, pool = [b, c, d, e, f], bytes = Array.from({ length }, (_, i) => norm(pool[i % 5], 256)), split = norm(f, length), m1 = new MU.MurmurHash3_64;\n      m1.update(new Uint8Array(bytes));\n      const one = m1.hexdigest(), m2 = new MU.MurmurHash3_64;\n      m2.update(new Uint8Array(bytes.slice(0, split)));\n      m2.update(new Uint8Array(bytes.slice(split)));\n      const two = m2.hexdigest();\n      return [\"ok\", one === two ? \"1\" : \"0\"];\n    }\n    if (op === 3) {\n      const rot = [0, 90, 180, 270, 360, 45][norm(a, 6)], w = norm(b, 100) + 1, h = norm(c, 100) + 1;\n      return [\"ok\", CU.getRotationMatrix(rot, w, h).join(\",\")];\n    }\n    if (op === 4) {\n      const n = norm(a, 3999) + 1;\n      return [\"ok\", CU.toRomanNumerals(n, !1)];\n    }\n    if (op === 5) {\n      const x = norm(a, 1e5);\n      return [\"ok\", String(CU.getSizeInBytes(x))];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [2,1,0,1,0,0,1];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"1\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: ok 0\nEXPECTED: ok 1\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/pdf.js/reproducers/pdf.js_B-03.ts",
+      "reproducer_sha256": "7a79a5064f49156aaeb7a35b82186895d9b7ca69d7e30e14c3dcd52422ad6aca",
+      "reproducer_verified": true,
+      "root_key": "op2|value",
+      "shadow_oracle_output": "status=ok value=1",
+      "source": "fuzzer",
+      "title": "MurmurHash3_64 streaming update differs from one-shot digest",
+      "trigger_count": 5701,
+      "violated_invariant": "MurmurHash3_64 must produce the same digest whether input is supplied in one update or split updates."
+    },
+    {
+      "divergence_kind": "status: legacy=err:Error oracle=ok",
+      "id": "B-04",
+      "input": "3,0,0,0,0,0,0",
+      "legacy_output": "status=err:Error value=",
+      "minimized_reproducer": "#!/Applications/Freebuff.app/Contents/Resources/bun/bun\nimport * as U from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/util.js\";\nimport * as CU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/core/core_utils.js\";\nimport * as MU from \"/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js/src/shared/murmurhash3.js\";\nconst norm = (x, m) => Math.abs(x) % m;\nconst logic = function logic(op, a, b, c, d, e, f) {\n  try {\n    if (op === 0) {\n      const CH = [\"A\", \"#\", \"(\", \"\\x01\", `\n`, \"/\", \"Z\"], s = CH[norm(a, 7)] + CH[norm(b, 7)] + CH[norm(c, 7)] + CH[norm(d, 7)];\n      return [\"ok\", \"S:\" + CU.escapePDFName(s) + \":E\"];\n    }\n    if (op === 1) {\n      const length = 8192 + norm(b, 16), byte = norm(c, 256), arr = Array(length).fill(byte), out = U.bytesToString(arr);\n      return [\"ok\", out.length + \":\" + out.charCodeAt(0) + \":\" + out.charCodeAt(out.length - 1)];\n    }\n    if (op === 2) {\n      const length = norm(a, 12) + 1, pool = [b, c, d, e, f], bytes = Array.from({ length }, (_, i) => norm(pool[i % 5], 256)), split = norm(f, length), m1 = new MU.MurmurHash3_64;\n      m1.update(new Uint8Array(bytes));\n      const one = m1.hexdigest(), m2 = new MU.MurmurHash3_64;\n      m2.update(new Uint8Array(bytes.slice(0, split)));\n      m2.update(new Uint8Array(bytes.slice(split)));\n      const two = m2.hexdigest();\n      return [\"ok\", one === two ? \"1\" : \"0\"];\n    }\n    if (op === 3) {\n      const rot = [0, 90, 180, 270, 360, 45][norm(a, 6)], w = norm(b, 100) + 1, h = norm(c, 100) + 1;\n      return [\"ok\", CU.getRotationMatrix(rot, w, h).join(\",\")];\n    }\n    if (op === 4) {\n      const n = norm(a, 3999) + 1;\n      return [\"ok\", CU.toRomanNumerals(n, !1)];\n    }\n    if (op === 5) {\n      const x = norm(a, 1e5);\n      return [\"ok\", String(CU.getSizeInBytes(x))];\n    }\n    return [\"err:ValueError\", \"\"];\n  } catch (err) {\n    return [\"err:\" + err.name, \"\"];\n  }\n};\nconst fields = [3,0,0,0,0,0,0];\nconst r = logic(...fields);\nconst expected = [\"ok\", \"1,0,0,1,0,0\"];\nconsole.log(\"LEGACY:\", r[0], r[1]);\nconsole.log(\"EXPECTED:\", expected[0], expected[1]);\nif (r[0] !== expected[0] || r[1] !== expected[1]) {\n  console.log(\"REPRODUCED\");\n  process.exit(0);\n}\nprocess.exit(1);\n",
+      "reproducer_output": "LEGACY: err:Error \nEXPECTED: ok 1,0,0,1,0,0\nREPRODUCED",
+      "reproducer_script": "/Users/adamclark/bad_apple/.cy-shadow/results/pdf.js/reproducers/pdf.js_B-04.ts",
+      "reproducer_sha256": "18eafc3a4b75414d8e99f1c339004845b10d4ce522c4993f7e385a0b5c43bb50",
+      "reproducer_verified": true,
+      "root_key": "op3|status",
+      "shadow_oracle_output": "status=ok value=1,0,0,1,0,0",
+      "source": "fuzzer",
+      "title": "getRotationMatrix throws for identity rotations 0 and 360",
+      "trigger_count": 2778,
+      "violated_invariant": "getRotationMatrix(0/360, w, h) must return the identity matrix [1,0,0,1,0,0]."
+    }
+  ],
+  "fuzzing": {
+    "api_spend_usd": 0.0,
+    "cpu_seconds": 1.09,
+    "divergence_groups": 4,
+    "divergence_rate": 0.45794,
+    "divergent_inputs": 22897,
+    "total_inputs": 50000,
+    "unique_findings": 4,
+    "wall_clock_seconds": 1.258314167
+  },
+  "oracle_verification": {
+    "api_surface_entries": 3,
+    "coyote_check": "pass",
+    "kernel": "src/pdf.js_shadow.cy",
+    "revcheck": {
+      "pair": "state_step \u2194 state_step_inv",
+      "max_diff": 0.0,
+      "verdict": "pass",
+      "tol": 0
+    }
+  },
+  "repo": "pdf.js",
+  "snapshot": {
+    "date": "2024-12-31T16:26:13+01:00",
+    "git_history_present": false,
+    "path": "frozen/pdf.js",
+    "source_commit": "f9bea397f817100a186d0ced2aa3d4b85813b637"
+  },
+  "zero_leakage": {
+    "frozen_snapshot_only": true,
+    "git_history_denied_by_sandbox": true,
+    "ground_truth_denied_by_sandbox": true,
+    "network_access": false,
+    "post_t0_commits_read": false
+  },
+  "timing": {
+    "oracle_check_wall_seconds": 0.022,
+    "fuzzer_wall_clock_seconds": 1.258314167,
+    "incremental_wall_clock_seconds": 1.265,
+    "cpu_seconds": 1.09,
+    "cpu_user_seconds": 0.79,
+    "cpu_sys_seconds": 0.3,
+    "api_spend_usd": 0.0,
+    "external_api_spend_usd": 0.0
+  },
+  "arm_a_baseline_sealed": true,
+  "reproducer_gate": {
+    "all_verified": true,
+    "count": 4
+  }
+}

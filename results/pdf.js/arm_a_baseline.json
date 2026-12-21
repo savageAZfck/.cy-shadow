@@ -1,0 +1,121 @@
+{
+  "experiment": "cy-shadow strict zero-leakage A/B ablation on frozen pdf.js",
+  "arm": "A_baseline_static_audit",
+  "repo": "pdf.js",
+  "created_utc": "2026-12-21T19:06:06Z",
+  "snapshot": {
+    "path": "/Users/adamclark/bad_apple/.cy-shadow/frozen/pdf.js",
+    "source_commit": "f9bea397f817100a186d0ced2aa3d4b85813b637",
+    "date": "2024-12-31T16:26:13+01:00",
+    "git_history_present": false
+  },
+  "zero_leakage": {
+    "post_t0_commits_read": false,
+    "coyote_or_differential_fuzzing_used": false,
+    "network_access": false,
+    "method": "manual static source reading only"
+  },
+  "wall_clock_seconds": 260,
+  "candidates": [
+    {
+      "id": "A-01",
+      "title": "bytesToString calls subarray on large plain arrays",
+      "file": "src/shared/util.js",
+      "lines": "535-550",
+      "category": "input validation / chunking",
+      "invariant": "bytesToString must accept any array-like sequence of byte values, including plain Arrays of length >= 8192, and return the same string as the small-input path.",
+      "static_evidence": "The guard only checks typeof bytes !== 'object' || bytes?.length === undefined. For length >= MAX_ARGUMENT_COUNT (8192), the chunk loop executes bytes.subarray(i, chunkEnd). Plain Arrays have no subarray method, so a large plain Array throws TypeError even though the function's contract and small-input path accept array-like values.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-02",
+      "title": "escapePDFName emits unpadded single-digit hexadecimal escapes",
+      "file": "src/core/core_utils.js",
+      "lines": "313-344",
+      "category": "PDF name serialization",
+      "invariant": "PDF name escapes must use a two-digit hexadecimal escape sequence (#xx) for every escaped byte so the output round-trips unambiguously.",
+      "static_evidence": "For a character needing escape, the code pushes `#${char.toString(16)}` at line 337. For characters below 0x10, such as newline (0x0a), tab (0x09), or control char 0x01, this produces '#a' or '#1' instead of '#0a' or '#01'. A following literal hex digit can then be absorbed into the escape, changing the decoded name.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-03",
+      "title": "stringToUTF8String throws on lone surrogates and does not handle malformed byte strings",
+      "file": "src/shared/util.js",
+      "lines": "1024-1026",
+      "category": "encoding / error handling",
+      "invariant": "stringToUTF8String should decode valid UTF-8 strings deterministically and not throw for malformed or lone-surrogate inputs encountered in PDF strings.",
+      "static_evidence": "stringToUTF8String is `decodeURIComponent(escape(str))`. JavaScript's legacy escape() encodes lone surrogates into malformed percent sequences and decodeURIComponent throws URIError on them; PDF strings are attacker-controlled and can contain arbitrary 16-bit code units. The function has no try/catch or replacement fallback.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-04",
+      "title": "createValidAbsoluteUrl accepts protocol-relative URLs resolved against an allowed base",
+      "file": "src/shared/util.js",
+      "lines": "412-440",
+      "category": "URL validation / security",
+      "invariant": "A URL validator intended to whitelist safe absolute URLs should reject inputs that depend on the base URL to acquire an allowed scheme, unless the caller explicitly permits relative references.",
+      "static_evidence": "When baseUrl is supplied, the code calls new URL(url, baseUrl) and only validates _isValidProtocol(absoluteUrl). An input such as '//example.com/path' inherits the base protocol (for example https:) and is accepted as a valid absolute URL. The addDefaultProtocol branch only handles strings starting with lowercase 'www.'.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-05",
+      "title": "getUuid fallback returns a 32-character raw byte string rather than a UUID",
+      "file": "src/shared/util.js",
+      "lines": "1076-1085",
+      "category": "UUID generation",
+      "invariant": "getUuid must return a valid UUID string in the standard 8-4-4-4-12 hexadecimal format when crypto.randomUUID is unavailable.",
+      "static_evidence": "The fallback allocates new Uint8Array(32), fills it with crypto.getRandomValues(buf), and returns bytesToString(buf). That is a 32-character binary string with no hyphens, no version/variant bits, and arbitrary non-hex characters, unlike crypto.randomUUID() in the primary branch. Any caller that parses or validates the returned UUID can fail.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-06",
+      "title": "recoverJsURL is case-insensitive when matching but case-sensitive for app.launchURL and true",
+      "file": "src/core/core_utils.js",
+      "lines": "576-597",
+      "category": "regex parsing / flag semantics",
+      "invariant": "If the URL-recovery regex is explicitly case-insensitive, the method-name and boolean comparisons on its captures must be normalized consistently.",
+      "static_evidence": "The RegExp ends with the 'i' flag, so 'APP.LAUNCHURL(...)' or 'Window.Open(...)' matches at line 582, but line 594 computes newWindow as jsUrl[1] === \"app.launchURL\" && jsUrl[3] === \"true\". Mixed-case method names or 'TRUE' therefore return newWindow=false despite matching the whitelist. The quote pairs in the regex also permit mismatched quote characters.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-07",
+      "title": "convertBlackAndWhiteToRGBA ignores dest.byteOffset when wrapping dest.buffer",
+      "file": "src/shared/image_utils.js",
+      "lines": "29-45",
+      "category": "typed-array views / buffer offset",
+      "invariant": "Writing converted pixels into a Uint32Array view of dest must respect dest.byteOffset so a caller-provided subarray is not overwritten at the start of its backing buffer.",
+      "static_evidence": "convertBlackAndWhiteToRGBA reassigns dest = new Uint32Array(dest.buffer) at line 45, discarding both dest.byteOffset and dest.length. If the caller passes a view into a larger buffer (a documented pattern for image buffers), pixel data starts at buffer index 0 instead of the view's offset and can overwrite neighboring data.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-08",
+      "title": "parseXFAPath does not trim or unescape field components and accepts malformed bracket suffixes",
+      "file": "src/core/core_utils.js",
+      "lines": "302-311",
+      "category": "XFA path parsing",
+      "invariant": "XFA field paths with repeated elements should parse each dotted component into the exact field name and repeat index, without swallowing brackets into names or rejecting empty names.",
+      "static_evidence": "positionPattern is /(.+)\\[(\\d+)\\]$/ and the path is split on '.'. A component with unmatched or nested brackets such as 'foo[1][2]' yields name 'foo[1]' and pos 2, while a bare '[3]' does not match and returns name '[3]' with pos 0. The greedy (.+) also allows empty or malformed names to pass through silently.",
+      "confidence": "medium"
+    },
+    {
+      "id": "A-09",
+      "title": "ColorConverters.RGB_CMYK does not remove the black component from C/M/Y",
+      "file": "src/shared/scripting_utils.js",
+      "lines": "99-106",
+      "category": "color-space conversion",
+      "invariant": "RGB to CMYK conversion should use a consistent under-color-removal formula so that the tuple round-trips or matches the PDF color conversion contract.",
+      "static_evidence": "RGB_CMYK sets c = 1 - r, m = 1 - g, y = 1 - b, k = Math.min(c, m, y) and returns [\"CMYK\", c, m, y, k] without subtracting k from c, m, and y. For pure black [0,0,0] this returns [1,1,1,1] rather than a minimal [0,0,0,1] K-only representation; the value also exceeds the normalized CMYK range when combined with K in consumers.",
+      "confidence": "high"
+    },
+    {
+      "id": "A-10",
+      "title": "getRotationMatrix throws for 0 degrees and unrestricted rotation values",
+      "file": "src/core/core_utils.js",
+      "lines": "671-682",
+      "category": "page geometry / rotation handling",
+      "invariant": "Page rotation normalization should map 0 or 360-degree rotations to the identity matrix instead of throwing an uncaught generic Error.",
+      "static_evidence": "getRotationMatrix switches only on 90, 180, and 270 and throws new Error('Invalid rotation') in the default branch. Page dictionaries can carry Rotate 0 (or values normalized modulo 360 such as -90/360) and callers may pass the raw value; 0 is a valid no-rotation case and 360 is equivalent to 0, so throwing instead of returning the identity matrix is an API edge-case failure.",
+      "confidence": "medium"
+    }
+  ]
+}
